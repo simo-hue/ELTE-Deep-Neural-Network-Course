@@ -1,105 +1,76 @@
-import copy
 import numpy as np
-import torch
-import torch.nn as nn
-from torch.utils.data import Dataset, DataLoader
 
-import matplotlib.pyplot as plt
+# ==========================================
+# 1. THE DATASETS (Integer NumPy Arrays)
+# ==========================================
+# Dataset A: [User_ID, Age, Score] -> Shape (5, 3)
+dataset_a = np.array([
+    [101, 25, 88],
+    [102, 30, 92],
+    [103, 22, 79],
+    [104, 35, 95],
+    [105, 28, 84]
+], dtype=int)
 
-# implement your solution BELOW
-
-# ---- 1. Setup (fresh model every time this cell runs) ----
-torch.manual_seed(911)
-
-# Instance of the specific object ( with our inputs )
-n_inputs = x_tr.shape[1]
-reg_model = RegressionMLP(n_inputs)
-
-# MSE is our loss function
-loss_fn = nn.MSELoss()
-
-# Setting what the optimizer can adjust
-optimizer = torch.optim.Adam(reg_model.parameters(), lr=0.001)
+# Dataset B: [User_ID, Purchases, Country_Code, Tier] -> Shape (4, 4)
+# Note: User_IDs are shuffled, and User 103 is missing!
+dataset_b = np.array([
+    [104, 12, 1, 3],
+    [101, 5,  2, 1],
+    [105, 8,  1, 2],
+    [102, 20, 3, 3]
+], dtype=int)
 
 
-N_EPOCHS = 55
-
-train_losses, val_losses = [], []
-
-# ---- 2. Training loop ----
-for epoch in range(N_EPOCHS):
-    # need to swithc the training flag
-    reg_model.train()
+# ==========================================
+# 2. YOUR EXERCISE
+# ==========================================
+def merge_datasets(arr_a: np.ndarray, arr_b: np.ndarray) -> np.ndarray:
+    """
+    Perform a LEFT JOIN on arr_a and arr_b using column 0 (User_ID).
     
-    # I want to save them
-    batch_losses = []
+    Requirements:
+    1. Keep all rows from arr_a in their original order.
+    2. Shift the non-ID columns of arr_b (columns 1, 2, 3) to the right 
+       of arr_a's columns.
+    3. If a User_ID from arr_a does not exist in arr_b, fill the shifted 
+       columns with -1.
+    4. The output must be a 2D integer NumPy array of shape (5, 6):
+       [User_ID, Age, Score, Purchases, Country_Code, Tier]
+    """
+    # TODO: Write your merging logic here
     
-    for xb, yb in dataloader_reg_train:
-        # 1. forward
-        pred = reg_model(xb)                       
-        
-        # 2. loss
-        loss = loss_fn(pred, yb)        
-        
-        # 3. gradients accumulate, so reset them before each new backward()
-        optimizer.zero_grad()                  
-        
-        # 4. compute gradients -> Backward step
-        loss.backward()           
-        
-        # 5. update weights
-        optimizer.step()
-        
-        # Save the losses                  
-        batch_losses.append(loss.item())
-        
-    train_losses.append(np.mean(batch_losses))
-
-    # validation -> Turn off the training flag
-    reg_model.eval()
+    merged_array = np.zeros((arr_a.shape[0], 6), dtype=int)
     
-    batch_losses = []
-    
-    # I'm not training
-    with torch.no_grad():
-        for xb, yb in dataloader_reg_val:
-            batch_losses.append(loss_fn(reg_model(xb), yb).item())
-            
-    val_losses.append(np.mean(batch_losses))
+    return merged_array
 
-    if epoch % 9 == 0:
-        print(f"epoch {epoch:3d}   train {train_losses[-1]:7.3f}   val {val_losses[-1]:7.3f}")
 
-# ---- 3. Plot ----
-plt.plot(train_losses, label="Train Loss")
-plt.plot(val_losses, label="Validation Loss")
-plt.xlabel('epoch')
-plt.ylabel('MSE loss')
-plt.ylim(0, 15)                         
-plt.legend()
-plt.show()
+# ==========================================
+# 3. AUTOMATED TESTER (Do not modify)
+# ==========================================
+def run_tests():
+    expected = np.array([
+        [101, 25, 88,  5, 2, 1],
+        [102, 30, 92, 20, 3, 3],
+        [103, 22, 79, -1, -1, -1],
+        [104, 35, 95, 12, 1, 3],
+        [105, 28, 84,  8, 1, 2]
+    ], dtype=int)
 
-# ---- 4. Test MSE on the FULL test set ----
-reg_model.eval()
-preds, trues = [], []
+    result = merge_datasets(dataset_a, dataset_b)
 
-with torch.no_grad():
-    for xb, yb in dataloader_reg_test:
-        preds.append(reg_model(xb))
-        trues.append(yb)
+    print("Your output:\n", result)
+    print("-" * 40)
+
+    try:
+        assert isinstance(result, np.ndarray), "Output must be a NumPy array."
+        assert np.issubdtype(result.dtype, np.integer), f"Expected integer dtype, got {result.dtype}."
+        assert result.shape == expected.shape, f"Wrong shape! Expected {expected.shape}, got {result.shape}."
+        assert np.array_equal(result, expected), f"Values do not match!\nExpected:\n{expected}"
         
-preds = torch.cat(preds, axis=0)
-trues = torch.cat(trues, axis=0)
-test_mse = loss_fn(preds, trues).item()
+        print("✅ SUCCESS! You correctly shifted and merged the datasets.")
+    except AssertionError as e:
+        print(f"❌ TEST FAILED: {e}")
 
-print("test MSE:", test_mse)
-
-# ---- 5. Check the example predictions ----
-for p, t in zip(preds[:10, 0], trues[:10, 0]):
-    print(f"predicted {p.item():5.2f}   true {t.item():4.0f}")
-
-print()
-    
-# implement your solution ABOVE
-
-tester.test('reg_model_learning', test_mse)
+if __name__ == "__main__":
+    run_tests()
