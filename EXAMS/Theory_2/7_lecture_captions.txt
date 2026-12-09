@@ -1,0 +1,4279 @@
+1
+00:00:00,720 --> 00:00:05,520
+Welcome to lecture number seven of the deep network development course.
+
+2
+00:00:05,520 --> 00:00:08,800
+Let's start with a quick recap.
+
+3
+00:00:08,800 --> 00:00:12,880
+Two weeks ago we learned about our first neural network architecture.
+
+4
+00:00:12,880 --> 00:00:17,679
+This was the multilayer perceptron or MLP in short.
+
+5
+00:00:17,679 --> 00:00:22,719
+And these networks are made up of several consecutive fully connected layers.
+
+6
+00:00:23,039 --> 00:00:28,560
+There can be more than two layers and of course more neurons than just these three.
+
+7
+00:00:28,560 --> 00:00:35,679
+Besides the visual representation of the multilayer perceptron, we also formulated its hypothesis function.
+
+8
+00:00:35,679 --> 00:00:49,120
+And in order to simplify this hypothesis function, we could turn to matrix notation, where all the parameters of the different neurons in the layer could be arranged into a weight matrix and a bias vector.
+
+9
+00:00:49,120 --> 00:01:01,920
+This way the hypothesis function is much simpler, for example, a fully connected layer can be expressed as W times x plus b and maybe some activation function is applied.
+
+10
+00:01:01,920 --> 00:01:06,959
+Now, even though this hypothesis function in this matrix form is much nicer to look at.
+
+11
+00:01:06,960 --> 00:01:12,239
+We can still formulate the hypothesis function and also the loss function in scalar form.
+
+12
+00:01:12,239 --> 00:01:26,319
+So we can expand this formula above and we can just refer to each parameter in these matrices and these bias vectors, and also the individual variables of the input vector.
+
+13
+00:01:26,320 --> 00:01:33,519
+So, well, two weeks ago we learned about the structure and the capabilities of the multilayer perceptron network.
+
+14
+00:01:33,519 --> 00:01:39,519
+In the previous lecture, we discussed how actually can we train such a network.
+
+15
+00:01:39,519 --> 00:01:48,159
+To train neural networks, and I'm not only talking about the MLP variants, but also those architectures that we will learn about later.
+
+16
+00:01:48,159 --> 00:01:55,840
+We almost always use some gradient descent based algorithm and more precisely a stochastic gradient descent based algorithm.
+
+17
+00:01:55,840 --> 00:02:11,439
+As we have discussed several times when we want to use gradient descent based optimization, first we have to define some sort of loss function that expresses the error of our model and of course it has to be a function of the model parameters.
+
+18
+00:02:11,439 --> 00:02:18,080
+And of course, our objective is to find such parameters that minimize the value of this loss function.
+
+19
+00:02:18,080 --> 00:02:29,120
+And then this loss function can be defined in a way that is that is differentiable with respect to the model parameters, then we can use the gradient descent algorithm.
+
+20
+00:02:29,120 --> 00:02:38,080
+The derivative of the loss function with respect to the parameters will tell us that given some current actual parameter values.
+
+21
+00:02:38,080 --> 00:02:44,480
+How do we have to change these parameters to increase the value of the loss function the most?
+
+22
+00:02:44,479 --> 00:02:53,600
+And of course, this information is local, it will only describe the slope of the loss function at exactly the point of the actual parameters.
+
+23
+00:02:53,599 --> 00:03:06,159
+So in order to take a constantly increasing path, a path where the loss value is constantly increasing in the parameter space, we have to form this path out of very very small steps.
+
+24
+00:03:06,159 --> 00:03:15,600
+So we are taking many of these steps and in each step we have to recalculate the slope of the loss function in that exact point of parameters.
+
+25
+00:03:15,599 --> 00:03:20,080
+And that is why we have an iterative algorithm of two alternating steps.
+
+26
+00:03:20,080 --> 00:03:33,520
+In each iteration, we first have to find the optimal direction to move with the parameters, and then we have to take a very small step, we have to modify the parameters with the derivatives or other in other words the gradient.
+
+27
+00:03:33,520 --> 00:03:43,120
+And of course, what I just described was the gradient ascent algorithm, where we are taking steps in the direction of the highest increase in the loss value.
+
+28
+00:03:43,120 --> 00:03:47,360
+But in our formulation, we want to minimize this loss value.
+
+29
+00:03:47,360 --> 00:04:01,280
+So as a result, we are going to take steps in the opposite direction, and that is why we subtract the gradient from the current parameter values, of course, multiplied with some small step size the learning rate.
+
+30
+00:04:01,280 --> 00:04:13,120
+So if we have some differentiable function with some parameters and we want we want to just find those parameters that minimize the value of the loss function, we can universally use the gradient descent algorithm.
+
+31
+00:04:13,120 --> 00:04:24,879
+This algorithm is of course only going to find locally optimal parameter combinations, so we are only guaranteed to reach local optimums with appropriately small step sizes.
+
+32
+00:04:24,879 --> 00:04:35,040
+But as we have seen with neural networks, even these locally optimal parameters can be very powerful, they can result in a model that is going to be very powerful.
+
+33
+00:04:35,040 --> 00:04:46,480
+So to apply gradient descent for the optimization of the training of our neural networks, we just have to make sure that our neural networks are actually differentiable functions.
+
+34
+00:04:46,480 --> 00:04:48,480
+And of course, also the loss function.
+
+35
+00:04:48,480 --> 00:04:57,040
+So in this formulation, the loss function includes the hypothesis hypothesis function as well.
+
+36
+00:04:57,040 --> 00:05:06,480
+So this whole thing, this whole expression together is optimized with respect to these W and B parameters.
+
+37
+00:05:06,480 --> 00:05:14,400
+Okay, so in theory, we know what to do to train our neural networks, but in practice this can be quite complicated.
+
+38
+00:05:14,400 --> 00:05:32,879
+So as we see here, even for these very simple neural networks with two layers and three neurons total, we will get a quite complicated hypothesis function, and this means that we have to calculate the derivatives of these complicated expressions.
+
+39
+00:05:32,879 --> 00:05:35,920
+How can we calculate such derivatives?
+
+40
+00:05:35,920 --> 00:05:42,640
+Several lectures ago we have learned about the rule to calculate the derivatives of composite functions.
+
+41
+00:05:42,639 --> 00:05:45,920
+This was the chain rule of derivation.
+
+42
+00:05:45,920 --> 00:05:50,319
+And this rule states that when we have some complicated function in the example.
+
+43
+00:05:50,319 --> 00:05:59,120
+This was the sigmoid function, then we just have to take apart this complicated function into a composition of much simpler functions.
+
+44
+00:05:59,120 --> 00:06:02,560
+So these are the simpler functions.
+
+45
+00:06:02,560 --> 00:06:08,480
+And we have to just calculate the derivatives of each of these simpler functions and multiply them together.
+
+46
+00:06:08,480 --> 00:06:14,720
+And this is going to be the derivative of the more complicated expression.
+
+47
+00:06:14,720 --> 00:06:19,279
+Now g,etting back to our neural networks, this sounds like a lot of effort.
+
+48
+00:06:19,280 --> 00:06:25,439
+Neural networks are made up of hundreds or thousands or even more elementary operations.
+
+49
+00:06:25,439 --> 00:06:37,920
+And then we have uh we have to calculate these derivatives for each parameter, and when we have a million parameters in a neural network, then we will have one million of these formulas.
+
+50
+00:06:37,920 --> 00:06:47,120
+The derivatives with respect to each parameter will be made up from the product of many different elementary operations derivatives.
+
+51
+00:06:47,120 --> 00:06:50,000
+So this seems like a lot of computations.
+
+52
+00:06:50,000 --> 00:06:54,079
+Of course, in practice, we usually don't use the scalar notation.
+
+53
+00:06:54,480 --> 00:06:57,439
+We can also express these derivatives in the matrix notation.
+
+54
+00:06:57,439 --> 00:06:59,360
+We are not going to learn about that.
+
+55
+00:06:59,360 --> 00:07:03,680
+And in that case, maybe we we won't have a million of these formulas.
+
+56
+00:07:03,680 --> 00:07:14,240
+But if we have 100 layers, then we will have let's say 100 parameter matrices plus 100 bias vectors, which are also parameters, of course.
+
+57
+00:07:14,240 --> 00:07:17,360
+So then we will have 200 of these formulas.
+
+58
+00:07:17,360 --> 00:07:21,839
+It's still a lot of work considering that we have to calculate with matrices.
+
+59
+00:07:21,840 --> 00:07:27,439
+But fortunately for us, we can optimize these computations by doing it in a bit smarter way.
+
+60
+00:07:27,439 --> 00:07:37,840
+If we look at these formulas that we have to compute, we can find a lot of these terms that are repeated across many of these formulas.
+
+61
+00:07:37,840 --> 00:07:48,000
+For example, when we have a neural network with a loss function that is being optimized, then the hypothesis function is written inside this loss function.
+
+62
+00:07:48,000 --> 00:07:54,560
+And this means that all the model parameters which are inside the hypothesis function are actually inside here.
+
+63
+00:07:54,560 --> 00:08:08,960
+So to calculate the derivatives with respect to the derivatives of the loss function with respect to any of these parameters, we actually have to calculate in each case the derivatives of the loss function with respect to the output of the hypothesis function.
+
+64
+00:08:08,960 --> 00:08:14,960
+And that is just the derivative of the loss function without including the hypothesis function.
+
+65
+00:08:14,960 --> 00:08:28,319
+So if we name the output of the hypothesis function by y hat, then we have to always calculate the derivative of the loss expression with respect to the derivative of y hat.
+
+66
+00:08:28,319 --> 00:08:40,399
+So this term will appear in all of these formulas, and we actually don't have to calculate it repeatedly, we can calculate it once and we can just memorize the result and apply it in the other cases.
+
+67
+00:08:40,399 --> 00:08:44,800
+And this is going to be true for many of these elementary derivative terms.
+
+68
+00:08:44,799 --> 00:08:50,000
+When we have a neural network with many layers, then for example, the derivatives of the
+
+69
+00:08:50,960 --> 00:08:54,720
+last layer will be included in all the formulas
+
+70
+00:08:55,680 --> 00:09:02,880
+that correspond to any parameters that are before the last layer of the neural network.
+
+71
+00:09:02,799 --> 00:09:12,720
+So what we are doing here is that we are still using the chain rule to calculate these derivatives, but with some practical considerations to reuse the amount of computations.
+
+72
+00:09:12,720 --> 00:09:17,040
+And that is that we are going to keep track of these sub-results.
+
+73
+00:09:17,039 --> 00:09:23,040
+Once one of these unique sub-results are calculated, we won't calculate this again.
+
+74
+00:09:23,039 --> 00:09:30,399
+But we will just memorize the result and apply it into the consecutive formulas that will use that term.
+
+75
+00:09:30,399 --> 00:09:38,080
+And this is going to be the essence of the backpropagation algorithm, the method that we use to train our neural networks.
+
+76
+00:09:38,080 --> 00:09:48,640
+And there is one more thing to add, we will use a much more expressive form to represent our computations, and those are going to be the computational graphs.
+
+77
+00:09:48,639 --> 00:09:56,000
+But why do we actually need graphs when we were talking about chains of operations before when discussing the chain rule.
+
+78
+00:09:56,000 --> 00:10:08,160
+Well, in case of this simple example, the sigmoid function, we could decompose the sigmoid function into three of these simpler functions, and each of these functions were univariate, so each of them had a single variable.
+
+79
+00:10:08,159 --> 00:10:16,240
+And in this case, the computational graph would be just simply a chain, three consecutive operations chained together.
+
+80
+00:10:16,240 --> 00:10:26,000
+But in this other example where we have two variables, a and b, and we multiply them together and then we take the absolute value of them or the product.
+
+81
+00:10:26,000 --> 00:10:33,040
+Here we can see that the multiplication operation is binary, so it relies on two input variables.
+
+82
+00:10:33,279 --> 00:10:36,640
+So generally, we will need graphs to represent our computations.
+
+83
+00:10:36,639 --> 00:10:51,600
+And these graphs are going to be useful in that sense that we will see that to evaluate a certain variable located somewhere in this graph, what other variables need to be evaluated first?
+
+84
+00:10:51,600 --> 00:11:13,840
+And also when we want to compute derivatives, so we want to take the derivative of a certain variable located in the graph with respect to some other variable located also somewhere else in this graph, then we can simply find the path that is connecting the two variables, and we just have to take all the elementary operations that are located along this path.
+
+85
+00:11:13,840 --> 00:11:24,080
+We have to take their derivatives and we have to multiply these elementary derivatives together to get the partial derivative that we are looking for.
+
+86
+00:11:24,159 --> 00:11:27,439
+So, this is the procedure to train our neural networks.
+
+87
+00:11:27,440 --> 00:11:34,240
+And last week we had taken a simple model with parameters W and B as an example.
+
+88
+00:11:34,240 --> 00:11:41,679
+This is actually just a simple univariate linear regression model on a single pair of input-output data.
+
+89
+00:11:41,680 --> 00:11:43,840
+It produced an estimate for this label.
+
+90
+00:11:43,840 --> 00:11:48,799
+This was named y hat, and this was equal to w times x plus b.
+
+91
+00:11:48,800 --> 00:11:54,800
+And we had a simple loss function applied to the true and the estimated labels.
+
+92
+00:11:54,800 --> 00:11:58,320
+We just took the difference and took the square of it.
+
+93
+00:11:58,320 --> 00:12:02,000
+Okay, and this was our loss expression that we wanted to minimize.
+
+94
+00:12:02,000 --> 00:12:09,120
+So, on this simple computational graph, we demonstrated the steps of the training of a model.
+
+95
+00:12:09,120 --> 00:12:16,159
+So, first of all, the loss expression that we want to minimize, we took it apart into a set of sub-expressions.
+
+96
+00:12:16,159 --> 00:12:26,800
+We have also given names to these intermediate results, to these intermediate expressions, and we also formulated the computational graph for this expression.
+
+97
+00:12:26,800 --> 00:12:35,440
+So after this, that can be considered as step zero, we did step one, which was the symbolic derivation of these simpler operations.
+
+98
+00:12:35,440 --> 00:12:42,240
+So at this point we have no actual numbers associated with these parameters or these input output data.
+
+99
+00:12:42,240 --> 00:12:46,399
+So everything that what we have in this computational graph is symbolic.
+
+100
+00:12:46,399 --> 00:12:55,759
+And as a result, we will also calculate the derivative of derivatives of these simpler expressions only symbolically.
+
+101
+00:12:55,759 --> 00:13:09,199
+So for example, as we know j equals to z squared, and this is corresponding to this operation in this node of the graph, we can just simply calculate the derivative symbolically that, is going to be 2z.
+
+102
+00:13:09,200 --> 00:13:17,600
+Okay, we are taking the derivative of j with respect to the input variable here in this node, which is z.
+
+103
+00:13:17,600 --> 00:13:25,840
+And as we have no numbers associated with the variable z, we can only express this derivative symbolically.
+
+104
+00:13:25,840 --> 00:13:34,640
+Now fortunately, step one, this step of symbolic derivation has to be only executed once before we start the iterative procedure.
+
+105
+00:13:34,639 --> 00:13:43,680
+But during this actual iterative procedure, when we want to update the values of the parameters, we will need actual numbers.
+
+106
+00:13:43,680 --> 00:13:51,759
+That will be the values of the parameters, and we will need numbers for the gradients as well that will be used as updates.
+
+107
+00:13:51,759 --> 00:14:01,920
+So for this we have to substitute in numerical numerical values into our now fully symbolic computational graph at the appropriate points.
+
+108
+00:14:01,920 --> 00:14:05,360
+For example, we will need numeric values for the parameters.
+
+109
+00:14:05,360 --> 00:14:09,440
+These are going to be usually randomly initialized at the beginning of the training.
+
+110
+00:14:09,440 --> 00:14:12,799
+So before we start the iterative procedure.
+
+111
+00:14:12,800 --> 00:14:16,480
+Here we choose random values for W and D.
+
+112
+00:14:16,480 --> 00:14:20,240
+And also we need our data in numeric form as well.
+
+113
+00:14:20,240 --> 00:14:28,639
+In the classic gradient descent algorithm, we use the whole data set to calculate the updates for the parameters.
+
+114
+00:14:28,639 --> 00:14:36,800
+So in those cases, the loss expression is usually averaged out over the different pairs of data points.
+
+115
+00:14:36,800 --> 00:14:41,040
+But in our case, in this toy example, we will have a much simpler approach.
+
+116
+00:14:41,039 --> 00:14:44,480
+We will just choose an input X and an input y.
+
+117
+00:14:44,480 --> 00:14:48,560
+We will have two numbers substituted into the computational graph.
+
+118
+00:14:48,560 --> 00:15:03,440
+And we could actually choose a different uh data point in each iteration that would be similar to the stochastic gradient descent algorithm, or we could also use a batch of X's and batch of Y's in each iteration.
+
+119
+00:15:03,440 --> 00:15:12,159
+So now after that we have numbers substituted into the place of parameters and input, output, input, and target values.
+
+120
+00:15:12,159 --> 00:15:18,960
+Now we can do the substitution for the whole computational graph, this is the feed forward phase.
+
+121
+00:15:18,960 --> 00:15:25,360
+And what we do is we just calculate the results of the individual operations inside the graph in order.
+
+122
+00:15:25,360 --> 00:15:32,480
+So eventually we will reach the loss expression and we will get a numeric value for that as well.
+
+123
+00:15:32,480 --> 00:15:48,800
+And now that we have evaluated the entire computational graph we know the numeric value of such variables, for example, z equals to minus 5 now, so we can calculate the numeric values for these symbolic derivatives as well.
+
+124
+00:15:48,800 --> 00:16:10,240
+And now we can take these elementary derivatives that are substituted in and we can multiply them together in an accumulative style, starting from the end of the computational graph from the expression that we are optimizing, and moving towards the front on the edges of the graph, towards the parameters that we want to optimize.
+
+125
+00:16:10,240 --> 00:16:21,600
+And this is the backpropagation phase of the training procedure and we say that we backpropagate the gradients to the specific variables that are used as parameters.
+
+126
+00:16:21,600 --> 00:16:33,280
+And now that we know the numerical values for these partial derivatives, we can use these partial derivatives, the gradients, to update the current parameter values.
+
+127
+00:16:33,440 --> 00:16:49,679
+And last week at this point, after applying the updates to the parameters, we actually substituted into the computational graph again these numerical values, the same data point, but with the updated parameter values.
+
+128
+00:16:49,680 --> 00:16:55,520
+And this time we have seen that the value of the loss actually decreased.
+
+129
+00:16:55,840 --> 00:17:05,519
+So to summarize the training procedure of a neural network first starts with the building of a computational graph from the whole loss function.
+
+130
+00:17:05,519 --> 00:17:23,120
+And after we have the symbolic computational graph, we can calculate the individual the derivatives of the individual operations in this computational graph, of course, symbolically only at this point, as we don't have any numerical values associated with these variables.
+
+131
+00:17:23,120 --> 00:17:27,279
+But this happens only once at the beginning of the training.
+
+132
+00:17:27,279 --> 00:17:35,600
+Then we have to substitute in numerical values into the computational graph, and for this, the first step is going to be the parameter initialization.
+
+133
+00:17:35,599 --> 00:17:39,840
+So all the parameters of the neural networks have to be selected somehow.
+
+134
+00:17:39,839 --> 00:17:44,800
+Usually these are randomly chosen and at this point they get a numerical value.
+
+135
+00:17:44,799 --> 00:17:48,720
+But this is also only done at the beginning of the training.
+
+136
+00:17:48,720 --> 00:17:52,320
+And now start the iterative part of the algorithm.
+
+137
+00:17:52,319 --> 00:18:04,800
+Following the stochastic version of the gradient descent algorithm, at the beginning of each iteration, we choose either a single data point from the training set or a mini batch of data points from the training set.
+
+138
+00:18:04,799 --> 00:18:09,840
+And those X's and Y's are going to be substituted into the computational graph.
+
+139
+00:18:09,839 --> 00:18:25,760
+And now we can do the feed forward, we can evaluate the whole computational graph numerically, and then we can substitute into these symbolic derivatives also with these numeric values, and this is going to be happening backwards.
+
+140
+00:18:25,759 --> 00:18:28,480
+Okay, so this is called backpropagation.
+
+141
+00:18:28,480 --> 00:18:38,879
+And once we know numerically the partial derivatives that we need to update the parameters, we will apply the updates to the actual parameter values.
+
+142
+00:18:38,880 --> 00:18:48,799
+So steps 3, 4, 5, and 6 are repeated in a loop, and the iteration is either going to be stopped than the parameters don't change that much.
+
+143
+00:18:48,799 --> 00:18:50,879
+So we achieved some kind of convergence.
+
+144
+00:18:50,880 --> 00:19:01,119
+We of course in practice don't really do that because that means that the model has overfitted to the training set as much as possible, and this is not practical for us.
+
+145
+00:19:01,120 --> 00:19:15,200
+But we can also stop the iteration after a given number of repeats, or which is almost always used in practice is going to be the early stopping technique to stop the iteration.
+
+146
+00:19:15,200 --> 00:19:20,160
+Alright, one more thing connecting to last week's lecture is this slide.
+
+147
+00:19:20,160 --> 00:19:27,600
+And these are actually just some of the simple rules of derivation, but they are reinterpreted for computational graphs.
+
+148
+00:19:27,600 --> 00:19:45,200
+So we can see that if we have some node, let's say the addition operator inside the computational graph, then what are the rules for the computation of the backpropagated gradients with respect to the two arguments of the addition operator?
+
+149
+00:19:45,200 --> 00:19:52,159
+In green we see here the forward pass, and with red we see the gradients that are being backpropagated.
+
+150
+00:19:52,160 --> 00:20:03,920
+So when we have an addition operation inside the computational graph and we have the arguments 3 and 4, then of course the result of this operation is 7 as 3 plus 4 is 7.
+
+151
+00:20:03,920 --> 00:20:19,920
+But the backward pass along this node is when we have some gradient coming from the output of the network, then the rules are that we have to backpropagate this gradient unchanged into the directions of the arguments.
+
+152
+00:20:19,920 --> 00:20:25,519
+Okay, so if the backpropagated gradient is two, then this is going to be backpropagated along
+
+153
+00:20:26,720 --> 00:20:28,799
+both of the arguments.
+
+154
+00:20:28,799 --> 00:20:30,400
+Why is this the case?
+
+155
+00:20:30,400 --> 00:20:34,559
+Well, if we go back to our computational graph here, we can see that
+
+156
+00:20:36,640 --> 00:20:49,680
+just here, so for example, y hat equals q plus b and that means that if we want to take the derivative of y hat with respect to q, then the derivative is going to be 1 because the multiplier of q is 1.
+
+157
+00:20:49,680 --> 00:20:56,880
+Okay, and b just falls out as this is a constant when we are taking the partial derivative with respect to Q.
+
+158
+00:20:56,880 --> 00:21:01,600
+And the same is the case when we are taking the partial derivative with respect to b.
+
+159
+00:21:01,600 --> 00:21:05,920
+The derivative is also going to be one in that case as well.
+
+160
+00:21:05,920 --> 00:21:15,520
+Okay, so the gradient that is coming from the output of the network is going to be just multiplied by one, so it is backpropagated unchanged.
+
+161
+00:21:15,519 --> 00:21:17,039
+Okay, so this is the explanation
+
+162
+00:21:18,240 --> 00:21:21,279
+for this addition rule.
+
+163
+00:21:21,279 --> 00:21:41,680
+The next rule is for multiplication: we have two and three multiplied together, the product is six, and then the gradient being backpropagated from the output of the network is 5, then when it's backpropagated towards the direction of the argument 2, then it has to be multiplied with the other number.
+
+164
+00:21:41,680 --> 00:21:43,840
+Okay, why is this the case?
+
+165
+00:21:43,839 --> 00:21:53,200
+Well, if we look at this q here, we see that if we take the derivative of q with respect to w, then the multiplier is going to be x.
+
+166
+00:21:53,200 --> 00:22:01,680
+So then we are backpropagating towards the direction of W, then the gradient is going to be multiplied by x.
+
+167
+00:22:01,680 --> 00:22:09,200
+Okay, and also when we are backpropagating towards x, then the multiplier is going to be W.
+
+168
+00:22:09,200 --> 00:22:16,639
+So it is always the other argument that we have to multiply the gradient when we are backpropagating towards the arguments.
+
+169
+00:22:16,640 --> 00:22:27,200
+The third one, the copy gate, I'm not going to explain in details as the explanation involves matrix calculus, that's not a topic of this, not a requirement of this class.
+
+170
+00:22:27,200 --> 00:22:46,480
+But what can be memorized here is that when we have this copy operation in a computational graph, that a single input is going to be used in multiple other operations as an argument, then the gradients being backpropagated along the multiple outputs.
+
+171
+00:22:46,480 --> 00:22:53,759
+These are going to be summed up together and that is going to be backpropagated towards the front of the network.
+
+172
+00:22:53,759 --> 00:23:03,759
+We didn't have this type of node in our example, but if we use the scalar form of the functions, then actually fully connected layers have this copy gate.
+
+173
+00:23:03,759 --> 00:23:19,920
+Because for example, the value of a given input variable is going to be used in multiple neurons, and then the outputs of those different neurons are going to be used in perhaps the same neuron in a second layer of the network.
+
+174
+00:23:19,920 --> 00:23:27,360
+Okay, so we can simply get these diamond shape of paths even in a two-layer multi-layer perceptron.
+
+175
+00:23:27,360 --> 00:23:33,279
+When we are using matrix notation, then we don't have this in the multi-layer perceptron.
+
+176
+00:23:33,279 --> 00:23:46,079
+But for example, when we will be discussing recurrent neural networks or also residual networks, then we will have this type of nodes even in matrix notation in these kinds of architectures.
+
+177
+00:23:46,079 --> 00:24:01,840
+This fourth type of node, the maximum gate, this can be present in uh almost any networks, for example when we use the uh rectified linear unit activation function, the real activation function, then that is actually a maximum operation.
+
+178
+00:24:01,839 --> 00:24:06,000
+Taking the maximum of uh an input and zero together.
+
+179
+00:24:06,000 --> 00:24:13,360
+But we will have a similar operation in, for example, the maximum pooling layer that we will learn about today.
+
+180
+00:24:13,360 --> 00:24:31,200
+And also this type of node can be interpreted much more universally so it doesn't have to be exactly the maximum operation, but we have some condition that will choose among the arguments, so from the arguments one, and that is going to be propagated forward.
+
+181
+00:24:31,200 --> 00:24:38,000
+So for example, the maximum operation is choosing the largest argument, and that is going to be the output.
+
+182
+00:24:38,000 --> 00:24:45,519
+And as and as in the forward case, we have a choice here from the multiple arguments, only one is going to be chosen.
+
+183
+00:24:45,519 --> 00:25:08,319
+That means that when we have some numerical gradient being backpropagated from the output of the network, then this gradient is only going to be backpropagated along the argument or along the branch that is that was chosen by this condition, for example, in case of the maximum operation, the branch that contained the argument with the maximal value.
+
+184
+00:25:08,319 --> 00:25:20,160
+Okay, so only in this direction is going to be the gradient be backpropagated, unchanged, and all the other directions get a zero gradient.
+
+185
+00:25:20,400 --> 00:25:30,559
+Okay, so these are just the simple rules of derivation but interpreted in a different way from the point of view of computational graphs.
+
+186
+00:25:30,559 --> 00:25:33,440
+Alright, let's talk about something else.
+
+187
+00:25:33,440 --> 00:25:42,880
+So imagine we just train the model, or we are currently training the model, and we would like to know how well it performs.
+
+188
+00:25:42,880 --> 00:25:52,799
+Of course, in supervised learning, this can be described by the loss functions, and these are objective measures of how well our model is performing on the task.
+
+189
+00:25:52,799 --> 00:26:05,200
+We have the mean squared error for regression, we have cross-entropy for classification, and we have the binary version of this cross-entropy for the binary classification case.
+
+190
+00:26:05,200 --> 00:26:11,200
+Alright, let's imagine then that we are training a neural network for a multi-class classification task.
+
+191
+00:26:11,200 --> 00:26:22,080
+We are using the cross-entropy loss, and we are printing the loss measured on, for example, the validation set after each epoch, each iteration, or whatever.
+
+192
+00:26:22,079 --> 00:26:30,000
+We see something like this: the cross-entropy loss on the validation set was 0.74.
+
+193
+00:26:30,000 --> 00:26:31,440
+What does this tell us?
+
+194
+00:26:31,440 --> 00:26:32,560
+Well, not much.
+
+195
+00:26:32,559 --> 00:26:36,960
+The cross entropy simply is hard to interpret for a human.
+
+196
+00:26:36,960 --> 00:26:38,960
+For this reason, during the training and every
+
+197
+00:26:40,559 --> 00:26:50,319
+And actually any machine learning models, we use so-called metrics to describe the performance of machine learning models.
+
+198
+00:26:50,319 --> 00:27:09,119
+When we use the word metric in machine learning, we usually not strictly refer to the mathematical concept of a metric, but it is often used in a broader sense to indicate some sort of measure of quality and again measure is not used in the true math mathematical sense here.
+
+199
+00:27:09,120 --> 00:27:12,160
+But how are they going to be different from loss functions?
+
+200
+00:27:12,160 --> 00:27:17,440
+Because loss functions are also a measure of performance of our models.
+
+201
+00:27:17,440 --> 00:27:23,920
+Well, a requirement for the loss functions when we use gradient descent is that they have to be differentiable.
+
+202
+00:27:23,920 --> 00:27:35,039
+On the other hand, our metrics, performance metrics, don't have to be differentiable because we will not use them as an objective for optimization.
+
+203
+00:27:35,039 --> 00:27:44,080
+Instead, we will use them only as a performance indicator, and we want them to be as easy to interpret for humans, as possible.
+
+204
+00:27:44,079 --> 00:27:53,440
+Okay, so let's see the different cases, the different tasks: regression, binary classification, maticos classification, what kind of performance metrics can we use?
+
+205
+00:27:53,440 --> 00:27:59,119
+So in case of regression, we don't have a huge number of choices, and
+
+206
+00:28:00,000 --> 00:28:06,960
+this might not be a problem because might not be a big problem because the mean squared error is actually quite easy to interpret.
+
+207
+00:28:06,960 --> 00:28:21,360
+For example, when we have a mean squared error of 100, then it usually means that the typical difference between the estimated label and the true label is approximately the square root of this, about 10.
+
+208
+00:28:21,440 --> 00:28:28,160
+Specifically for this reason, we have the root mean squared error, which is just taking the root of the mean squared error.
+
+209
+00:28:28,160 --> 00:28:42,559
+This can actually be used as a loss function as well because the root operation is differentiable, and as we know, mean squared error is also differentiable given that the model is differentiable that is producing the estimate.
+
+210
+00:28:42,559 --> 00:28:54,639
+But there is not much sense in using the root mean squared error as a loss function because the root is kind of uh an extra operation that can be omitted because it is a monotonic function.
+
+211
+00:28:54,640 --> 00:29:01,120
+So when we are minimizing the mean squared error uh this is equal to minimizing the root mean squared error.
+
+212
+00:29:01,120 --> 00:29:06,559
+So we just use the mean squared error as a loss function because there is one less operations.
+
+213
+00:29:06,559 --> 00:29:10,160
+We have a somewhat similar metric, the mean absolute error.
+
+214
+00:29:10,160 --> 00:29:25,120
+That is very similar to the mean squared error, but instead of taking the square of the difference between the estimate and the true labels, we are just using the absolute values and we take the average over the data points.
+
+215
+00:29:25,120 --> 00:29:26,000
+And possibly
+
+216
+00:29:26,880 --> 00:29:32,240
+across the different output variables if we have multiple output variables.
+
+217
+00:29:32,240 --> 00:29:40,080
+Usually the value of root mean squared error and mean absolute error are very close to each other, except for some extreme cases.
+
+218
+00:29:40,079 --> 00:29:44,879
+And actually the mean absolute error function can be used as a loss function.
+
+219
+00:29:45,200 --> 00:30:01,280
+And while the absolute value function is the derivative of it is not defined in the zero point, but it can be defined for the derivative function, like let's say equals to zero, the derivative equals to zero in the input of zero.
+
+220
+00:30:01,279 --> 00:30:04,879
+And in that case, this mean absolute error can be used as a loss function as well.
+
+221
+00:30:04,880 --> 00:30:10,399
+It's not that frequently used, but it is possible to optimize against it.
+
+222
+00:30:10,400 --> 00:30:12,960
+But anyway, its interpretation is quite easy.
+
+223
+00:30:12,960 --> 00:30:24,320
+So when we are experiencing a mean-absolute error of let's say 10, it means that on average the difference between the estimate and the true label is 10.
+
+224
+00:30:24,319 --> 00:30:30,080
+Okay, the absolute value of course of this difference is around 10.
+
+225
+00:30:30,079 --> 00:30:32,480
+Alright, let's move to the next case.
+
+226
+00:30:32,480 --> 00:30:34,480
+This is going to be binary classification.
+
+227
+00:30:34,480 --> 00:30:37,120
+We have two classes, two categories here.
+
+228
+00:30:37,120 --> 00:30:43,039
+And usually, when we are talking about binary classification, one of the categories can be named the positive category.
+
+229
+00:30:43,039 --> 00:30:54,799
+For example, if we have category labels 0 and 1, then we can for example name the category 1 as a positive category and category 0 as a negative category.
+
+230
+00:30:54,799 --> 00:31:16,720
+So let's say that we have a model trained for binary classification and for each data point besides this true label, whether they are really positive category or negative category, our model can also estimate a category label for these data points so they can say that this data point is a positive category or this data point falls into the negative category.
+
+231
+00:31:16,720 --> 00:31:22,960
+And considering the true label and the estimated label at the same time we actually, we have four possible combinations.
+
+232
+00:31:22,960 --> 00:31:27,519
+So a data point can be a true positive data point.
+
+233
+00:31:27,519 --> 00:31:30,880
+This is short in short it's Tp.
+
+234
+00:31:30,880 --> 00:31:39,279
+This is the set of data points for which both our model estimated the positive label and the real label was also positive.
+
+235
+00:31:39,279 --> 00:31:53,279
+Similarly, we have the true negatives here, the fur line, where again our model was right about these data points, these are the set of data points where both the true and the estimated label are the negative category.
+
+236
+00:31:53,279 --> 00:31:57,520
+We can visualize these data points and these sets on a Venn diagram.
+
+237
+00:31:57,519 --> 00:32:11,680
+So we can say that this large rectangle contains all the data points and the left side of it, this smaller rectangle, this narrower rectangle, contains those data points where the real label was positive.
+
+238
+00:32:11,680 --> 00:32:17,680
+Okay, and the other rectangle contains those data points where the true label, the real label was negative.
+
+239
+00:32:17,680 --> 00:32:19,279
+Okay, so zero.
+
+240
+00:32:19,279 --> 00:32:29,920
+And we have this circular shape here which is representing a set, and this is the set of all the data points that were estimated to be positive by the by our model.
+
+241
+00:32:29,920 --> 00:32:37,519
+So these are set to be positives by our model, and outside these data points are set to be negative by our model.
+
+242
+00:32:37,519 --> 00:32:48,079
+And this means that the true positive data points are actually in the intersection of this rectangle where the true label is positive and within this circular shape.
+
+243
+00:32:48,080 --> 00:32:51,920
+Okay, so this green area is the true positive set.
+
+244
+00:32:52,160 --> 00:33:02,879
+The true negative part is however the other side of the rectangle which is not intersecting with this circular shape because the circular shape means that the model predicted a positive label.
+
+245
+00:33:02,880 --> 00:33:07,360
+So true negative means that our model also predicted a negative label.
+
+246
+00:33:07,360 --> 00:33:10,559
+So this is the set outside of this
+
+247
+00:33:11,519 --> 00:33:14,640
+circle on the right side.
+
+248
+00:33:14,640 --> 00:33:23,759
+So these two combinations: the green area and this lighter grey area are those data points where the model was correctly predicting the label.
+
+249
+00:33:23,759 --> 00:33:27,840
+But there are the erronous cases, so we have the false positive case.
+
+250
+00:33:27,840 --> 00:33:29,599
+How to interpret this name?
+
+251
+00:33:29,600 --> 00:33:32,880
+Well, they were said to be positive falsely.
+
+252
+00:33:32,880 --> 00:33:39,200
+Okay, so as you see this red area is the false positive discovers the false positive data points.
+
+253
+00:33:39,200 --> 00:33:44,640
+These are actually in the true negative side, but they are indicated to be positive by the model.
+
+254
+00:33:44,640 --> 00:33:51,840
+Also, we have false negatives which are set to be negative by the model, but they are actually positives.
+
+255
+00:33:51,840 --> 00:33:54,400
+Okay, so how can we use these?
+
+256
+00:33:54,400 --> 00:34:01,120
+We have, for example, the accuracy metric that is much more easy to interpret than the cross-entropy loss.
+
+257
+00:34:01,120 --> 00:34:08,480
+Because the accuracy is actually just the ratio of the true positive or true negative data points
+
+258
+00:34:09,679 --> 00:34:12,319
+compared to the number of all data points.
+
+259
+00:34:12,320 --> 00:34:13,599
+What does that mean?
+
+260
+00:34:13,599 --> 00:34:21,839
+If the accuracy is 70%, it means that our model correctly classified 70% of our data points.
+
+261
+00:34:21,840 --> 00:34:26,480
+Okay, here we see which uh sets should be considered on this diagram.
+
+262
+00:34:26,480 --> 00:34:35,599
+T, P, T, N, these are not sets, but these are the size of the sets where the true true positive data points or false positive data points are
+
+263
+00:34:36,400 --> 00:34:47,839
+uh so these are numbers, the number of elements in these sets, and that this is just a division of a number by another number, so this is a ratio.
+
+264
+00:34:47,840 --> 00:34:53,919
+All right, so this is just the proportion of the correctly guessed data points.
+
+265
+00:34:54,159 --> 00:35:00,000
+We have two other quite popular metrics and combination of them, that is a third one.
+
+266
+00:35:00,000 --> 00:35:06,400
+So first we have precision, and for that we first consider the number of elements that are in this circle.
+
+267
+00:35:06,400 --> 00:35:12,960
+So these are the elements, these are the data points for which our model estimated the positive labels.
+
+268
+00:35:12,960 --> 00:35:16,000
+So these were the selected data points bar the model.
+
+269
+00:35:16,000 --> 00:35:19,360
+We can say that the model selected the positive data points.
+
+270
+00:35:19,360 --> 00:35:22,239
+Maybe it's easier to understand it that way.
+
+271
+00:35:22,240 --> 00:35:29,040
+And from these selected data points as positive, what was the ratio of the really positive data points?
+
+272
+00:35:29,039 --> 00:35:34,639
+We have to note here that both precision and recall, one of them at least can be very erroneous.
+
+273
+00:35:34,639 --> 00:35:49,519
+So, for example, if our model only selects a single data point as positive from all these positive data points, then the precision will be 100% because from the selected one, one all of them were actually positive.
+
+274
+00:35:49,519 --> 00:35:54,639
+But for this reason we have the Ricoa metric, which is kind of an opposite of this.
+
+275
+00:35:54,639 --> 00:36:06,319
+And for that we first take the number of the really positive data points and we check how many of them or what ratio of them were selected by our model to be positive.
+
+276
+00:36:06,320 --> 00:36:18,639
+So in the previous example I mentioned when our model only selects one of the many true positive data points, then while the precision would be 100% the requirement would be very very low because
+
+277
+00:36:19,519 --> 00:36:24,480
+the model only found single example out of the many positive examples.
+
+278
+00:36:24,480 --> 00:36:27,920
+Okay, but we can find an erroneous case for the other
+
+279
+00:36:28,800 --> 00:36:30,000
+metric as well.
+
+280
+00:36:30,000 --> 00:36:38,159
+So consider that our model selects all the data points, both all positive and all negative data points, as positive.
+
+281
+00:36:38,159 --> 00:36:40,639
+So our model always says positive.
+
+282
+00:36:40,639 --> 00:36:50,559
+And in that case, our recall will be 100% because from the positive data points, our model selected all of them because it selected everything regardless of the label.
+
+283
+00:36:50,559 --> 00:37:05,519
+Okay, so in this case when our model selects everything, then the recall will be one hundred percent, but the precision will be very low because from the selected data points only a smaller proportion was actually positive.
+
+284
+00:37:05,519 --> 00:37:14,079
+Okay, so these metrics, the precision and recall, are usually used together as in extreme cases, one of them can be very misleading.
+
+285
+00:37:14,079 --> 00:37:21,119
+And that is why there is the F1 score here, which is combining these two metrics into a single metric.
+
+286
+00:37:21,119 --> 00:37:26,400
+This is the harmonic mean of the precision and the recall matrix.
+
+287
+00:37:26,400 --> 00:37:37,519
+It is also worth noting that the precision metric, as here we have a ratio, and the divisor is the number of data points that were selected by the model to be true.
+
+288
+00:37:37,519 --> 00:37:50,880
+If our model always says zero and classifies all the data points as negative data points, then this would be zero in the divisor in the denominator of this fraction.
+
+289
+00:37:50,880 --> 00:37:55,199
+So in that case, that would be division by zero and precision would be undefined.
+
+290
+00:37:55,200 --> 00:37:59,680
+So we can define precision in this case, for example, to be zero.
+
+291
+00:37:59,679 --> 00:38:05,759
+Alright, so these matrix can give some weird results when the model estimates are a bit extreme.
+
+292
+00:38:06,079 --> 00:38:15,199
+But actually there is another problem with these metrics and this includes accuracy as well and this points beyond the model estimates.
+
+293
+00:38:15,200 --> 00:38:21,279
+So consider the case that we have we are doing cat and dog classification, binary classification.
+
+294
+00:38:21,280 --> 00:38:28,239
+Let's say we have a data set of 100 images, and their label is either dog or cat.
+
+295
+00:38:28,240 --> 00:38:33,919
+And in that dataset, we have 98 dog images and two cat images.
+
+296
+00:38:33,920 --> 00:38:38,719
+So we can say that the category distribution of the dataset is not uniform.
+
+297
+00:38:38,720 --> 00:38:44,559
+We can say that the dataset is not balanced with respect to the labor distribution.
+
+298
+00:38:44,559 --> 00:38:52,559
+And let's say that we have a neural network that is classifying these images and predicting whether in the image we can find a dog or a cat.
+
+299
+00:38:52,559 --> 00:38:57,599
+And let's say that our neural network is very dumb, it hasn't learned anything.
+
+300
+00:38:57,599 --> 00:39:03,119
+So regardless of the input what's in the image, it is always predicting the category dog.
+
+301
+00:39:03,119 --> 00:39:07,360
+So for all 100 images, it predicts the dog category.
+
+302
+00:39:07,360 --> 00:39:16,000
+What is going to be the performance metric of this model with respect to these metrics?
+
+303
+00:39:16,000 --> 00:39:23,599
+So if we have 98 dogs and the model is always saying dog, then the accuracy is going to be 98%.
+
+304
+00:39:23,599 --> 00:39:31,519
+Because out of 100 images where it estimated the dog category, in 98 cases it was right.
+
+305
+00:39:31,519 --> 00:39:35,359
+So in 98% of the cases it was correct.
+
+306
+00:39:35,360 --> 00:39:53,119
+The precision is also going to be 98% because out of those images that were marked by dog marked as dogs, we can say that this was the positive category, for example, out of these 100 images, nine in 98% of the cases, in 98 cases, they were really dogs, these images.
+
+307
+00:39:53,119 --> 00:39:55,279
+So the precision is 98%.
+
+308
+00:39:55,280 --> 00:39:56,639
+What is the recall?
+
+309
+00:39:56,800 --> 00:40:03,519
+Well, the recall is the ratio of the positive data points that were identified by the model.
+
+310
+00:40:03,519 --> 00:40:13,119
+So 98 we have 98 dogs, and as the model always said dogs, it means that in all the cases it's correctly identified the dogs.
+
+311
+00:40:13,119 --> 00:40:15,599
+So the recall is 100%.
+
+312
+00:40:15,599 --> 00:40:22,400
+And in this case, even the combined F1 metric would say around 99%.
+
+313
+00:40:22,400 --> 00:40:25,359
+So it would be a very high F1 score.
+
+314
+00:40:25,360 --> 00:40:26,880
+So what does this mean?
+
+315
+00:40:26,880 --> 00:40:42,480
+If we don't pay attention to the distribution of categories in our data set, it is possible that one or several of these categories will be taking the majority of the data points and only a minority of data points will fall into the other categories.
+
+316
+00:40:42,480 --> 00:41:01,119
+So if you don't pay attention to the category distribution of the data set, it can happen that we will have very high accuracy metrics, precision or recall or F1 metrics, while our model is really not intelligent, it is really not performing well, and it is quite misleading.
+
+317
+00:41:01,119 --> 00:41:15,839
+So to summarize, these basic metrics are sensitive to the category distribution of the dataset, and when we don't have a uniform distribution of the different label values in the dataset, then this can be quite misleading.
+
+318
+00:41:15,840 --> 00:41:33,519
+So either we only apply these metrics on a balanced data set where the category distribution is uniform, or we should use some other type of metrics that are less sensitive, less vulnerable to this non-uniform category distribution case.
+
+319
+00:41:33,519 --> 00:41:39,920
+And the examples for these less vulnerable metrics are going to be the macro averaged precision and macro averaged recall.
+
+320
+00:41:39,920 --> 00:41:45,039
+These are metrics that are not sensitive to the category distribution of the data set.
+
+321
+00:41:45,039 --> 00:41:47,919
+They are so-called balanced metrics.
+
+322
+00:41:47,920 --> 00:41:49,519
+So, how do we use this?
+
+323
+00:41:49,519 --> 00:41:57,039
+Let's consider, for example, macro average precision, and we have the binary precision metric as a base.
+
+324
+00:41:57,039 --> 00:42:04,559
+And we can actually apply these for the multi-class classification case so there can be more than two categories.
+
+325
+00:42:04,559 --> 00:42:07,920
+Let's say, for example, that we have three categories now.
+
+326
+00:42:07,920 --> 00:42:13,599
+So in the first case we will average out three precision metrics.
+
+327
+00:42:13,599 --> 00:42:29,440
+And for the first one, we will select all the data points that fall into the category 0 and those are going to be the positive category, and the data points that are in category 1 or category 2 they together will form the negative category.
+
+328
+00:42:29,440 --> 00:42:31,680
+So now for this new binary
+
+329
+00:42:32,639 --> 00:42:37,360
+partitioning of the data points, we can calculate the precision metric.
+
+330
+00:42:37,360 --> 00:42:47,679
+Next, we will rearrange the categories again, and now the positive category is going to be category one and category zero and 2 together will form the negative category.
+
+331
+00:42:47,679 --> 00:43:05,599
+For this setup, we again compute the precision metric, and for the third case, we will have category 2 as the positive category and category zero and one together as a negative category and again we calculate the binary precision metric for this setup as well.
+
+332
+00:43:05,599 --> 00:43:09,440
+So we will have three precision values and we just average this out.
+
+333
+00:43:09,440 --> 00:43:12,399
+Okay, this is going to be the macro average precision.
+
+334
+00:43:12,400 --> 00:43:18,799
+We similarly calculate macro average recall by applying the binary recoil for these three cases.
+
+335
+00:43:18,800 --> 00:43:22,960
+These macro average matrix can also be applied for the binary case.
+
+336
+00:43:23,280 --> 00:43:28,399
+For example, let's consider macro average recall for this example.
+
+337
+00:43:28,400 --> 00:43:34,159
+This is also called actually balanced accuracy, the macro average recall that we are calculating now.
+
+338
+00:43:34,159 --> 00:43:40,719
+So when we are calculating this macro average recall metric on the on a binary case.
+
+339
+00:43:40,720 --> 00:43:43,839
+Then we will calculate two recalls.
+
+340
+00:43:43,840 --> 00:43:50,719
+First, we will have the default case where the dogs are the positive category and the cats are the negative category, and we will calculate a requal value.
+
+341
+00:43:50,720 --> 00:43:53,599
+This is going to be 100 as we already calculated it.
+
+342
+00:43:53,599 --> 00:43:56,399
+But we have the inverted case as well.
+
+343
+00:43:56,400 --> 00:44:06,000
+And for this second case, the cats are going to be the positive category and the dogs are going to be the negative category, and we will also calculate a recall based on this.
+
+344
+00:44:06,000 --> 00:44:09,360
+And when the cats are the positive category, then
+
+345
+00:44:10,639 --> 00:44:12,319
+let's try to calculate this.
+
+346
+00:44:12,320 --> 00:44:22,399
+The true positive will be the number of data points that were considered positive categories by the model as well as the true label.
+
+347
+00:44:22,400 --> 00:44:27,839
+So this is zero because the model didn't consider any data points a cat.
+
+348
+00:44:28,079 --> 00:44:29,840
+What is Fn here?
+
+349
+00:44:29,840 --> 00:44:32,239
+So these are the number of false negative cases.
+
+350
+00:44:32,240 --> 00:44:42,960
+False negative is when the model marked the data points as dogs because this is the negative category now, but instead they were cats in reality.
+
+351
+00:44:42,960 --> 00:44:50,080
+So in reality we had two cats, and now as the cats are the positive category, our model only
+
+352
+00:44:51,039 --> 00:44:51,360
+said
+
+353
+00:44:52,400 --> 00:44:58,239
+so our model estimated only the negative category for all the data points because it always says dogs.
+
+354
+00:44:58,240 --> 00:45:10,880
+And it means that in case in two cases, then for the two cats, which are really positive labels, the model estimated dogs still, so these are considered the false negative cases.
+
+355
+00:45:10,880 --> 00:45:12,719
+So this is going to be 2.
+
+356
+00:45:12,720 --> 00:45:20,719
+So as Tp is 0 and Fn is 2, recall is going to be 0 divided by 2, which is 0%.
+
+357
+00:45:20,720 --> 00:45:30,079
+So we have two binary requal values, one is 100%, the other one is 0%, and we just average these two cases out, so the average is going to be 50%.
+
+358
+00:45:30,079 --> 00:45:31,919
+How can we interpret that?
+
+359
+00:45:31,920 --> 00:45:45,360
+Then we have two categories with a uniform distribution, and we are just doing random guessing so there is no intelligence in our choice, then we have an expected accuracy, precision and recall of 50%.
+
+360
+00:45:45,360 --> 00:45:55,119
+So we exactly got 50%, which means that this macro average recall actually can identify that our model is not better than random guessing.
+
+361
+00:45:55,119 --> 00:45:56,000
+Okay.
+
+362
+00:45:56,000 --> 00:46:07,120
+So these metrics work even in that case when we have these Xrim category distributions.
+
+363
+00:46:07,119 --> 00:46:16,080
+An even better indicator of model performance that is quite popular when we are doing binary or multi-class classification is the confusion matrix.
+
+364
+00:46:16,079 --> 00:46:21,599
+The size of the confusion matrix is going to be based on the number of categories we have.
+
+365
+00:46:21,599 --> 00:46:31,920
+And the individual cells of the matrix, the number of them, number in these cells will correspond to a certain combination of categories
+
+366
+00:46:33,119 --> 00:46:39,119
+considering the true label of a certain data point and the predicted label of a certain data point.
+
+367
+00:46:39,119 --> 00:46:56,239
+So in the case when we have three categories and let's say that there was a data point for which the true label was category one, but our model predicted the category label two, then those data points will be collected in this cell.
+
+368
+00:46:56,240 --> 00:47:05,599
+Okay, of course, we are not going to list these data points, but we are just indicating how many data points fall into this combination of categories?
+
+369
+00:47:05,599 --> 00:47:15,039
+So there are a total of 11 data points for which the true label was category 1, but the model predicted the label category 2.
+
+370
+00:47:15,039 --> 00:47:22,319
+Of course, the data points for which the label was correctly estimated, they fall into the diagonal of this matrix.
+
+371
+00:47:22,320 --> 00:47:36,560
+So if our model is performing perfectly, then as a confusion matrix we should see a completely diagonal matrix and only zeros outside of the diagonal.
+
+372
+00:47:36,559 --> 00:47:45,279
+We can actually read out a lot of information from this confusion matrix, much more than from the simple matrix that we have covered previously.
+
+373
+00:47:45,280 --> 00:47:57,759
+So for example, by adding together the elements in each row, so considering the sum of the rows, we will get the label category distribution of the data set.
+
+374
+00:47:57,760 --> 00:48:10,400
+If we sum together the columns, so we uh we take the sum inside the columns and we will have these uh these three values for the sums of the columns.
+
+375
+00:48:10,400 --> 00:48:15,919
+These are going to be the distribution of the category labels as predicted by the model.
+
+376
+00:48:15,920 --> 00:48:23,119
+So some of the possible distribution anomalies of the data set can be identified just by looking at the confusion matrix.
+
+377
+00:48:23,119 --> 00:48:43,759
+Sometimes the confusion matrix is normalized in a way that each of these values in the cells are divided by the row sums, and that will give us percentages of how many data points falling into a certain category were categorized, or what ratio of these data points were categorized correctly, or into some other categories.
+
+378
+00:48:43,760 --> 00:48:52,239
+And from the confusion matrix, we can also read out those pairs of categories which are often mixed up by the model.
+
+379
+00:48:52,240 --> 00:49:03,440
+So when we see large numbers outside of the diagonal, for example here, it means that the category one is often mixed up by mixed up with category zero by the model.
+
+380
+00:49:03,440 --> 00:49:21,360
+And this can be especially informative when we have many categories, maybe hundreds of categories, and then the confusion matrix is huge and we see large elements outside of the diagonal, and those might identify pairs of categories which are hard to distinguish from each other.
+
+381
+00:49:21,360 --> 00:49:35,680
+Alright, so these metrics can be used to describe the performance of our models in a more meaningful way for humans at least than by simply checking the loss values.
+
+382
+00:49:35,679 --> 00:49:37,199
+Okay, let's get back to this
+
+383
+00:49:38,000 --> 00:49:39,839
+MNIST dataset.
+
+384
+00:49:39,840 --> 00:49:44,559
+This is a simple example for an image-based multi-class classification dataset.
+
+385
+00:49:44,559 --> 00:50:06,159
+Actually, it's a popular benchmark dataset, so it is often used to compare different methods and when researchers develop some new model, some new type of neural network, then they sometimes measure the performance of the model on such popular benchmark datasets like MNIST.
+
+386
+00:50:06,159 --> 00:50:14,559
+The dataset consists of 60,000 plus 10,000 of these 28 by 28 grayscale images, each containing a handwritten digit.
+
+387
+00:50:14,559 --> 00:50:19,040
+There are 10 possible digits from 0 to 9 that can be in the images.
+
+388
+00:50:19,360 --> 00:50:26,400
+So these are the categorical labels for each image.
+
+389
+00:50:26,400 --> 00:50:37,920
+During a previous lecture, we have already seen this data set, and we actually use this and I use it as an example for multi-class classification with the multi-layer perceptron neural network.
+
+390
+00:50:37,920 --> 00:50:39,199
+So, what could we do?
+
+391
+00:50:39,200 --> 00:51:01,839
+We could take this 28 by 28 image, rearrange the pixels into a single vector, and feed this vector of length 784 into this multi-layer perceptron, and the last layer needed to have 10 neurons, and each of them were predicting a probability for one of the categories.
+
+392
+00:51:01,840 --> 00:51:13,599
+From the probability vector, we could of course extract the index of the maximal element, in this case it's the element or digit 7, using the argmox operator.
+
+393
+00:51:13,599 --> 00:51:31,359
+But in order to have an acceptable accuracy, we of course first have to train this neural network so we can calculate a loss over the predicted probabilities and the true labels in this case it is going to be a one-hot vector.
+
+394
+00:51:31,360 --> 00:51:48,719
+The value of the loss function then, which corresponds to the error between the predicted probabilities and this true label, can be used to train the parameters of the neural network using gradient descent as we have already learned it.
+
+395
+00:51:48,720 --> 00:51:58,880
+So a multi-layer perceptron is a somewhat trivial choice to solve this multiclass classification task.
+
+396
+00:51:58,960 --> 00:52:08,320
+It is not an ideal choice as we will see by the end of this lecture, but it can give us acceptable performance.
+
+397
+00:52:08,320 --> 00:52:19,279
+Actually, on the personal website of Jan Lacan, one of the main researchers, one of the most popular researchers of machine learning.
+
+398
+00:52:19,280 --> 00:52:21,440
+We can find a simple table.
+
+399
+00:52:21,440 --> 00:52:30,639
+He created this long ago, decades ago, where he compares different models and their performances on the MNIST benchmark dataset.
+
+400
+00:52:30,639 --> 00:52:37,519
+These are parts of the table, and we can see simpler models here, for example, linear classifier.
+
+401
+00:52:37,680 --> 00:52:47,599
+Uh, this is actually ten uh pieces of logistic regression, so ten neurons, a single layer neural network, it can be considered that as well.
+
+402
+00:52:47,599 --> 00:52:56,319
+Uh ten neurons, and each neuron is predicting a probability for for each category for each category independently.
+
+403
+00:52:56,320 --> 00:53:03,199
+So this kind of model has an error rate on the test set of the MNIST dataset of 12%.
+
+404
+00:53:03,280 --> 00:53:12,719
+This means that the accuracy is 88%, which is already very high considering that there are 10 categories and we can assume a balanced data set.
+
+405
+00:53:12,720 --> 00:53:17,199
+So a random guessing would have a performance of 10%.
+
+406
+00:53:17,200 --> 00:53:21,519
+And here this is the error rate, so this is one minus the accuracy.
+
+407
+00:53:21,519 --> 00:53:27,599
+So the accuracy would be 88%, which is already very good with such a simple model.
+
+408
+00:53:27,599 --> 00:53:30,800
+The next result corresponds to a two-layer neural network.
+
+409
+00:53:31,039 --> 00:53:38,639
+It's a two-layer multi-layer perceptron with two fully connected layers, and the first layer has 300 hidden units.
+
+410
+00:53:38,639 --> 00:53:47,280
+Of course, the second layer needs to have the uh the number of neurons um that are equal to the number of categories, so 10 neurons.
+
+411
+00:53:47,599 --> 00:53:52,159
+The loss function is mean squared error, which is not ideal for classification tasks.
+
+412
+00:53:52,159 --> 00:53:59,279
+That's why it has a 4.7% error rate, but already this is more than 95% accuracy.
+
+413
+00:53:59,280 --> 00:54:11,599
+And if we apply a two-layer neural network with 800 hidden units and use an appropriate cross-centropy loss that is appropriate for multi-cross classification, then we actually get an accuracy of over 98%.
+
+414
+00:54:11,599 --> 00:54:17,040
+Okay, so it almost completely correctly solves this task.
+
+415
+00:54:17,039 --> 00:54:25,759
+Just to practice computing the number of parameters in such a multilayer perceptron, we can count how many parameters are there in this network.
+
+416
+00:54:25,760 --> 00:54:27,039
+We have two layers.
+
+417
+00:54:27,200 --> 00:54:33,280
+The first layer has 800 neurons, and of course the second layer needs to have 10 neurons because
+
+418
+00:54:34,240 --> 00:54:41,679
+we are doing math class classification and each neuron is predicting a single probability for one of the categories.
+
+419
+00:54:41,680 --> 00:54:44,400
+So how many parameters are there?
+
+420
+00:54:44,400 --> 00:54:56,400
+A fully connected layer can be described by the formula, the hypothesis function of Wx plus B, where W is the parameter matrix and B is the bias vector, which is also a vector of parameters.
+
+421
+00:54:56,400 --> 00:55:03,920
+So we need to add the number of elements in this matrix and this vector together.
+
+422
+00:55:03,920 --> 00:55:22,400
+So the size of the matrix is of course described by the size of the input and the size of the output because Because the the fully corrected layer maps from the number of input variables to the number of output variables, and the number of output variables is equal to the number of neurons.
+
+423
+00:55:22,400 --> 00:55:34,000
+So if we have 800 neurons and uh 784 input variables that is the number of pixels in the image, then we will have this W matrix in the first layer.
+
+424
+00:55:34,000 --> 00:55:43,679
+Uh it will have a size of 784 by 800 plus, there is a bias vector, which are just the collection of the theta zero parameters for each neuron.
+
+425
+00:55:43,680 --> 00:55:49,440
+So there is one value for each parameter, and that is a total of eight hundred parameters here.
+
+426
+00:55:49,680 --> 00:55:54,559
+Following this logic, we can compute the number of parameters in the second layer.
+
+427
+00:55:54,559 --> 00:56:03,599
+We are mapping from 800 input variables, and these are input variables, of course, only to the second layer, so these are the output variables from the first layer.
+
+428
+00:56:03,840 --> 00:56:05,519
+There are 800 of them.
+
+429
+00:56:05,519 --> 00:56:11,519
+And there are 10 neurons because we have to produce a single probability for each of the categories.
+
+430
+00:56:11,519 --> 00:56:18,880
+So we have 800 by 10 shaped W matrix in the second layer and the number of the
+
+431
+00:56:20,079 --> 00:56:22,719
+bias parameters is 10.
+
+432
+00:56:22,720 --> 00:56:28,559
+Okay, corresponding to each neuron that is a single uh theta zero parameter.
+
+433
+00:56:28,559 --> 00:56:30,400
+So if we sum these up
+
+434
+00:56:31,280 --> 00:56:42,239
+the number of parameters, we have a total of more than 600,000 parameters, which is quite a lot compared to our previous examples.
+
+435
+00:56:42,720 --> 00:57:07,440
+So comparing this handwritten digit classification tasks to our previous, our prior simplistic tasks, where we had, for example, some sort of medical data set, a tabular data set, where the different columns were the values of different input variables, and we had maybe a few input variables, like three or ten or twenty maybe, but definitely not 784
+
+436
+00:57:08,240 --> 00:57:19,120
+and we were solving this with some simple uh maybe logistic regression or linear regression or a simple multi-layer perceptron.
+
+437
+00:57:19,119 --> 00:57:24,320
+Usually the number of parameters in our model was not really much.
+
+438
+00:57:24,320 --> 00:57:39,759
+It was quite common actually that in these tabular data sets we had much more rows, or that is equal to the number of data points, number of examples in the data set, so more data points than the number of parameters in our model.
+
+439
+00:57:39,760 --> 00:57:54,000
+But if we consider this handwritten digit classification task, uh well, this neural network, what we described here, is not really a big neural network, but even that needs to have almost a million parameters.
+
+440
+00:57:54,000 --> 00:58:06,640
+And while this MNIST data set has a lot of has lots of uh training and test examples but still we can see that a total of 70 000 of these images is actually
+
+441
+00:58:07,599 --> 00:58:10,720
+now smaller than the number of parameters of the model
+
+442
+00:58:13,519 --> 00:58:26,639
+This is of course not a strict relationship that we have to compare the number of parameters to the number of data points, and if there are more parameters, exactly more parameters than data points, then we have some problem.
+
+443
+00:58:26,639 --> 00:58:28,239
+It's not like that.
+
+444
+00:58:28,240 --> 00:58:30,319
+But we can see the tendency here.
+
+445
+00:58:30,320 --> 00:58:35,520
+So in previous tasks, we usually had more data points and less parameters.
+
+446
+00:58:35,519 --> 00:58:48,719
+And now the number of parameters is growing, uh, the dot number of data points can grow as well, but it seems that uh the number of parameters can easily outgrow the amount of data that we have for training.
+
+447
+00:58:48,720 --> 00:58:51,039
+So, what can happen in this case when we have
+
+448
+00:58:53,920 --> 00:59:03,519
+The number of examples, the amount of data that we have just simply cannot keep up with the complexity of the model, the number of parameters.
+
+449
+00:59:03,760 --> 00:59:06,319
+What can happen in this case?
+
+450
+00:59:06,320 --> 00:59:08,640
+Well, of course, overfitting.
+
+451
+00:59:08,639 --> 00:59:23,599
+When our model is complex enough and it has lots of free parameters and we cannot provide enough data for its training, then our model just simply can memorize the data points, it can overfit to them.
+
+452
+00:59:23,599 --> 00:59:30,480
+And this can of course be noticed in the divergence of the training metrics and the test metrics.
+
+453
+00:59:30,480 --> 00:59:58,239
+So to the training examples, it can overfit very well, it can achieve a high performance on the seen examples during training, but on unseen examples that were not seen during training so for example the test set its performance gradually decreases with the continuation of the training okay these are the typical signs of overfitting as we have already seen in previous lectures.
+
+454
+00:59:58,240 --> 01:00:00,880
+So, what can we do to avoid overfitting?
+
+455
+01:00:00,880 --> 01:00:06,960
+Maybe completely avoiding it is impossible, but to reuse its effect on our model.
+
+456
+01:00:06,960 --> 01:00:10,799
+Previously, we have seen a few techniques that can be used.
+
+457
+01:00:10,800 --> 01:00:24,399
+Of course, we can also we can always choose to use a simpler model, so a model that has fewer parameters, and if it has fewer parameters with a given amount of data, then it is less it is generally less likely to overfit.
+
+458
+01:00:25,680 --> 01:00:27,280
+We had seen
+
+459
+01:00:28,240 --> 01:00:29,679
+regularization methods.
+
+460
+01:00:29,680 --> 01:00:35,040
+We had one example discussed in the lecture that was L2 regularization.
+
+461
+01:00:35,280 --> 01:00:46,799
+It is not used very often with deep learning methods, but there are other regularization methods that are a bit more recent that were not discussed in the lectures.
+
+462
+01:00:46,880 --> 01:00:51,360
+We have early stopping that is a very popular method, and it is used
+
+463
+01:00:52,400 --> 01:00:59,119
+almost always when training neural networks, so deep in deep learning as well with the most recent neural networks.
+
+464
+01:00:59,119 --> 01:01:06,960
+So even when training LLMs early stopping is very frequently used, it is quite a simple method and it is effective actually.
+
+465
+01:01:07,280 --> 01:01:11,599
+So we had another option to obtain more training data.
+
+466
+01:01:11,599 --> 01:01:21,759
+If we have a given given model and we can provide more training data to it, then generally it is less likely that the model will overfit.
+
+467
+01:01:21,760 --> 01:01:26,559
+But the problem with this is that it is not always easy to obtain more training data.
+
+468
+01:01:26,559 --> 01:01:35,599
+Of course, when we have some simplistic toy example of cat and dog classification, then on the internet we can search for more cat and dog images.
+
+469
+01:01:35,599 --> 01:01:51,360
+But it is possible that we have some very special data, maybe some private data from our company, or maybe some medical data sets corresponding to some special organ, special part of human body.
+
+470
+01:01:51,760 --> 01:02:04,960
+And such labeled data sets are actually very expensive to produce because the person who needs to create this data and curate this data and also label this data might need to be um
+
+471
+01:02:05,920 --> 01:02:24,639
+highly trained an expert of some some profession and maybe their hourly wage to do this labeling is actually uh very much so it would uh take a lot of money to pay for these expert annotators to produce more training data.
+
+472
+01:02:24,639 --> 01:02:41,839
+And of course, it is also possible that we would like to train a model on some historical data that is based on some sort of previous event, and we cannot reproduce that event, and we simply cannot record more data about that phenomenon.
+
+473
+01:02:41,840 --> 01:02:46,399
+So, what can we do in this case?
+
+474
+01:02:46,400 --> 01:03:03,120
+Well, we can try to use our existing examples and apply some sort of transformations, some sort of modifications on these data points to create new training examples and increase the variety of our training dataset.
+
+475
+01:03:03,599 --> 01:03:06,719
+This method is called data augmentation.
+
+476
+01:03:06,720 --> 01:03:09,039
+So, what is data augmentation?
+
+477
+01:03:09,039 --> 01:03:13,679
+Maybe the easiest to demonstrate this technique is on images.
+
+478
+01:03:13,680 --> 01:03:24,000
+We take this image of this hamster or whatever kind of creature, and we can just simply apply different kinds of image transformations.
+
+479
+01:03:24,240 --> 01:03:28,960
+We can use geometric transformations, for example, affine transformations as well.
+
+480
+01:03:29,920 --> 01:03:41,759
+For example, to rotate the image, to zoom into the image, to shear the image, we can flip the image horizontally or vertically, we can translate the image a bit.
+
+481
+01:03:41,760 --> 01:04:05,680
+And beyond these geometric transformations, we can also apply some modifications to, for example the brightness or the color of the image, we can manipulate the individual color channels, and also we can add some corruption to the image, maybe some noise, uh blur for example, uh Gaussian blur or some other type of blur.
+
+482
+01:04:05,680 --> 01:04:20,559
+Or we can also add uh uh this can be considered some sort of noise we can uh hide blocks of contents from the image by adding these black rectangles.
+
+483
+01:04:20,559 --> 01:04:36,719
+We can freely apply different combinations of these transformations on this hamster image because even when we rotate or shift or enlarge or zoom into or recall or a hamster image, then this still remains an image of a hamster.
+
+484
+01:04:36,720 --> 01:04:46,480
+Okay, so this can be used as examples for the hamster category if we are training a neural network to uh to distinguish hamsters, for example.
+
+485
+01:04:46,480 --> 01:05:10,960
+Generally, we have to be uh careful with these techniques because when we uh have uh some sort of specific images like uh more specific images like uh handwritten digits, like in the case of MNIS dataset, then uh flipping the image horizontally or even vertically would significantly uh change the semantics of our uh examples.
+
+486
+01:05:10,960 --> 01:05:19,519
+So for example, when we horizontally flip a handwritten digit of seven, then it it is not anymore a seven, this is a mirrored 7, a flipped 7.
+
+487
+01:05:19,519 --> 01:05:26,319
+Okay, but we cannot uh use this as uh as uh a training example for the digit 7.
+
+488
+01:05:26,320 --> 01:05:35,360
+Uh, still we can apply uh some slight rotations, maybe zoom into this uh digit or zoom out or translate it uh around the image.
+
+489
+01:05:35,360 --> 01:05:45,599
+So some some type of transformations can be applied and some type uh cannot be applied generally to to all types of uh image data.
+
+490
+01:05:45,599 --> 01:06:05,199
+Okay, so here we see some examples for the possible transformations that we can apply as data augmentation in on images, on handwritten digits, or on general photos, but also when we have non-image type data, we can sometimes apply some sort of data augmentation techniques.
+
+491
+01:06:05,200 --> 01:06:16,159
+For example, when we have time series, especially when we have sound, we can stretch it, we can change the frequency of it, add some noise, for example.
+
+492
+01:06:16,160 --> 01:06:22,960
+So on images, videos, sounds, other time series, we have uh these charges.
+
+493
+01:06:22,960 --> 01:06:25,840
+On tabular data sets, it's a bit more difficult.
+
+494
+01:06:25,840 --> 01:06:28,799
+So, what do I mean with tabular data sets?
+
+495
+01:06:28,800 --> 01:06:43,360
+Let's say it's some sort of medical data set, we have patients as rows of the data set, these are the data points and there are maybe 10 or 20 columns these are the number of input variables and also some label variables included
+
+496
+01:06:44,160 --> 01:06:54,239
+for example lab results and some sort of personal medical attributes of these people, their body height, body weight, their cholesterol level, whatever.
+
+497
+01:06:54,240 --> 01:06:57,039
+These can be the different input variables.
+
+498
+01:06:57,680 --> 01:07:01,679
+So the data set can be represented in a not so large table.
+
+499
+01:07:01,680 --> 01:07:04,639
+That's what we usually call a tabular dataset.
+
+500
+01:07:04,639 --> 01:07:08,079
+And the input variables have some sort of fixed meaning.
+
+501
+01:07:08,079 --> 01:07:12,559
+Okay, like for example, the cholesterol level is also always
+
+502
+01:07:13,519 --> 01:07:17,759
+given in let's say the seventh input variable.
+
+503
+01:07:17,760 --> 01:07:23,360
+Okay, so on these types of data sets, uh well these transformations can't really be applied.
+
+504
+01:07:23,360 --> 01:07:25,440
+So what can we do in that case?
+
+505
+01:07:25,440 --> 01:07:26,239
+Well we have
+
+506
+01:07:27,680 --> 01:07:36,639
+the option to randomly corrupt the data, even in case of a tabular dataset, by just simply adding noise to the dataset.
+
+507
+01:07:36,639 --> 01:07:38,400
+How does this work?
+
+508
+01:07:38,639 --> 01:07:43,199
+So it is important to note here that we use these data augmentation techniques online.
+
+509
+01:07:43,200 --> 01:07:54,400
+And by online I mean we usually don't create the data set prior to the training through data augmentation and then train on this augmented data set.
+
+510
+01:07:54,400 --> 01:08:11,039
+But we just take the data set, sample batches from it during training, as it is usually done in mini-batch iteration, and instead of just simply learning on that batch of data, we apply random augmentations on this on this batch of data.
+
+511
+01:08:11,039 --> 01:08:20,880
+And when we sample the same examples from the dataset in each epoch, we apply a different random augmentation on these data points.
+
+512
+01:08:20,880 --> 01:08:35,439
+So if we had, for example, originally 1000 images to train our neural network, and that would mean we would have epochs of length 1000 because in each epoch we go through the data set once.
+
+513
+01:08:35,440 --> 01:08:45,119
+But in each epoch we apply an augmentation, a random augmentation on each of these data points and in the next epoch the same data point will be augmented differently.
+
+514
+01:08:45,119 --> 01:09:04,880
+So this actually increases the variety of our data set because virtually it seems that we have more than one thousand data points because in each epoch they are a bit differently looking because a bit because different data augmentation techniques, different transformations were applied to the same data points.
+
+515
+01:09:04,880 --> 01:09:09,279
+Okay, so this is the way how we can increase the variety of our dataset.
+
+516
+01:09:09,440 --> 01:09:27,359
+Of course we can produce this augmented dataset before training so we can take our 1000 images and from each image we can create like maybe 20 by applying 20 different random uh augmentations, random transformations on this image.
+
+517
+01:09:27,359 --> 01:09:43,840
+So instead of 1000, we would have a set of 20,000 of these augmented images, but this technique this implementation is usually not ideal because then we have to store a lot of a lot more data points.
+
+518
+01:09:43,840 --> 01:09:51,039
+And it is just better to do these transformations, these augmentation techniques online than creating the actual batches.
+
+519
+01:09:51,039 --> 01:09:55,599
+Okay, so we don't need that much data storage then.
+
+520
+01:09:56,000 --> 01:09:58,639
+So similarly, we can apply noise.
+
+521
+01:09:58,640 --> 01:10:10,079
+We can just simply sample a mini batch of items from our training dataset and apply random noise, maybe random Gaussian noise on them and train the network with that.
+
+522
+01:10:10,079 --> 01:10:15,680
+How can random noise help to reduce overfitting.
+
+523
+01:10:15,680 --> 01:10:27,840
+Well overfitting usually happens in that way that the neural network has the capacity, has the high number of parameters enough to start memorizing some sort of specifics about each
+
+524
+01:10:28,800 --> 01:10:30,720
+example from the data set.
+
+525
+01:10:30,720 --> 01:10:59,760
+For example, if we consider these images and consider that there are I don't know a few thousand of these images, then if the model has a high enough capacity, uh lot of adjustable parameters, then it can just simply memorize that for example, if an image had uh at pixel number 248, it had a bright pixel and in pixel 312 was a black pixel and 451.
+
+526
+01:11:00,000 --> 01:11:04,159
+That pixel was again like a half bright pixel.
+
+527
+01:11:04,399 --> 01:11:10,159
+Then this combination is unique to only a single example in the training data set.
+
+528
+01:11:10,159 --> 01:11:31,840
+So if the neural network sees this, then it will know that these kind of features are only true for a single item from the training data set and maybe that is I don't know like data sample number two three hundred and sixty one and its label is digit 7.
+
+529
+01:11:31,840 --> 01:11:46,079
+So simply the neural network can memorize these independently true unique features, unique attributes that are only true for one specific example in the dataset and this is overfitting.
+
+530
+01:11:46,079 --> 01:12:03,680
+And when our model chooses this strategy during optimization to memorize each independent or each individual data point from our training data set from some very specific things that are actually independent from the the general content of the image.
+
+531
+01:12:03,680 --> 01:12:28,479
+So just by recognizing a few specific pixel values it is not even paying attention to what kind of pattern can be found in these images, and that is where the neural network loses its ability to generalize over the patterns that determine what kind of digit can be found in the image and only memorize specifics about individual data points in the data set?
+
+532
+01:12:28,480 --> 01:12:31,840
+So, how can adding noise have this?
+
+533
+01:12:31,840 --> 01:12:37,039
+When we add random noise to a specific image, let's consider only this image from the data set.
+
+534
+01:12:37,039 --> 01:12:46,239
+If we are doing radian descent in each epoch we will or the model will meet with this same image again and again in each epoch once.
+
+535
+01:12:46,239 --> 01:13:01,840
+And if this image is shown many times throughout the many epochs of the training of the neural network, then the neural network has the maybe has the capability to memorize the specific features of this data point.
+
+536
+01:13:01,840 --> 01:13:14,960
+But when we apply random noise and this noise is different in each epoch to this same data point, it means that in each epoch the this data point is going to look slightly differently.
+
+537
+01:13:14,960 --> 01:13:25,519
+Okay, so these very specific things that are only true for this individual data point, these are not going to be apparent anymore because they are hidden, they are changed by this random noise.
+
+538
+01:13:25,520 --> 01:13:30,720
+The general pattern that can be found in the image is still visible with the random noise, but
+
+539
+01:13:31,600 --> 01:13:31,920
+these
+
+540
+01:13:33,119 --> 01:13:41,680
+specific things that a given pixel value is, for example, bright or dark, this can be changed easily by adding this random noise.
+
+541
+01:13:41,680 --> 01:13:51,599
+Okay, so it is much harder to now overfit to these noisy data samples.
+
+542
+01:13:51,600 --> 01:14:04,079
+It is important that adding noise only helps the training procedure of the neural network, so it will reduce generally reduce the effect of overfitting during training.
+
+543
+01:14:04,079 --> 01:14:06,880
+But we should only apply this random noise during training.
+
+544
+01:14:06,880 --> 01:14:17,760
+So during validation, evaluation, or prediction of the labels of unseen data points, adding noise is just reducing the performance of the neural network.
+
+545
+01:14:17,760 --> 01:14:23,920
+So we only use this technique to produce a more robust trained model.
+
+546
+01:14:23,920 --> 01:14:28,800
+Okay, so we only apply this technique during training.
+
+547
+01:14:28,800 --> 01:14:33,760
+A special type of noise is worth mentioning, and this is called the dropout noise.
+
+548
+01:14:33,760 --> 01:14:53,599
+So instead of just drawing random variables, continuous variables from some sort of continuous distribution like a Gaussian distribution, for each pixel or each variable of the input and adding these random values to the original inputs.
+
+549
+01:14:53,600 --> 01:15:00,479
+We draw values from a discrete binary distribution, so like a Bernoulli distribution.
+
+550
+01:15:00,480 --> 01:15:13,519
+For example, what we can do is that we take the individual images or individual pixels of the image, and each pixel can be blocked out, so cleared out, set to zero, with a given chance.
+
+551
+01:15:13,520 --> 01:15:15,680
+How is this usually implemented?
+
+552
+01:15:15,680 --> 01:15:21,039
+For example, in NumPy and PyTorch we can generate a matrix field with random numbers.
+
+553
+01:15:21,039 --> 01:15:26,159
+In NumPy, for example, we can use the numpy.random dot rand
+
+554
+01:15:26,960 --> 01:15:31,279
+function to generate a matrix or any array filled with
+
+555
+01:15:32,079 --> 01:15:37,199
+values, filled with numbers between zero and 1 taken from a uniform distribution.
+
+556
+01:15:37,199 --> 01:15:44,640
+So we can generate an array of similar shape to the image, and this will have values between 0 and 1.
+
+557
+01:15:44,640 --> 01:15:54,079
+And for example, we can say that we want a dropout with a rate of 20%, and that would drop an expected 20% of the pixels.
+
+558
+01:15:54,079 --> 01:16:00,800
+So we can just take this random array filled with uh numbers between 0 and 1 and uh check for
+
+559
+01:16:02,239 --> 01:16:14,880
+numbers that are smaller than for example 0.2 and for those numbers that are smaller than 0.2, those are going to be true and the other numbers are going to be converted to false values.
+
+560
+01:16:14,880 --> 01:16:21,359
+So we get a Boolean mask where an expected 20% of the pixels is true.
+
+561
+01:16:21,359 --> 01:16:22,720
+And we can use this
+
+562
+01:16:23,680 --> 01:16:33,680
+Boolean mask to apply a mask on the original image and where it has true values those pixels can be zeroed out in the image.
+
+563
+01:16:33,680 --> 01:16:46,079
+Okay, so that's that's how it's quite simple and quite easy to vectorize, we can apply such random dropout with a given chance on this image.
+
+564
+01:16:46,079 --> 01:16:52,960
+And of course, in each epoch, so when we meet with this image over and over again during the training iteration
+
+565
+01:16:54,079 --> 01:17:02,640
+then different random variables should be used so a different dropout mask is applied to the same image over and over again.
+
+566
+01:17:02,640 --> 01:17:07,039
+Okay so this is how we increase the variety of the input samples.
+
+567
+01:17:07,039 --> 01:17:16,000
+And generally, dropout is not only used on the input of the neural network, but we can apply on the outputs of intermediate layers as well.
+
+568
+01:17:16,000 --> 01:17:17,599
+How can we do that?
+
+569
+01:17:17,600 --> 01:17:22,480
+We actually have dropout layers that can be inserted into our neural networks.
+
+570
+01:17:22,480 --> 01:17:30,800
+These are in the torch NN package or module, and they can be inserted into our model as like any other layer
+
+571
+01:17:31,760 --> 01:17:38,480
+between two fully connected layers, for example, but it can be used with other architectures as well.
+
+572
+01:17:38,480 --> 01:17:50,399
+And we have to specify some probability, and this is going to be the pro be the probability that a given output variable of this previous layer is going to be dropped.
+
+573
+01:17:50,400 --> 01:17:56,559
+Okay, and this is applied of course independently for each output variable of this layer.
+
+574
+01:17:56,560 --> 01:18:04,960
+And it will be uh different, it will result in a different mask on each uh uh feed-forward phase of this neural network.
+
+575
+01:18:04,960 --> 01:18:09,199
+So in each iteration, we will have different variables hidden.
+
+576
+01:18:09,199 --> 01:18:16,159
+So, what is the reason that we apply this dropout noise not only on the input but even on intermediate
+
+577
+01:18:16,960 --> 01:18:19,680
+hidden representations of a neural network?
+
+578
+01:18:19,680 --> 01:18:28,399
+Well, if we consider large neural network, a deep neural network with lots of layers, then only applying noise on the input
+
+579
+01:18:29,359 --> 01:18:33,840
+it might not be enough to reduce overfitting in the whole neural network.
+
+580
+01:18:33,840 --> 01:18:43,199
+So if we consider a neural network with 10 layers, then maybe the first one or two layers will be more robust due to the noise on the input.
+
+581
+01:18:43,199 --> 01:18:51,199
+But after that, the maybe the second or third or fourth neural network layers can produce representations that
+
+582
+01:18:52,079 --> 01:18:58,239
+are able to cancel out the effect of this noise and produce some sort of specific representation.
+
+583
+01:18:58,239 --> 01:19:06,880
+And the subsequent layers, so the next layers of these neural network can actually overfit on the outputs of previous layers.
+
+584
+01:19:06,880 --> 01:19:12,960
+Okay, so that is why it will result in a much more robust training
+
+585
+01:19:14,079 --> 01:19:24,319
+thanhen we apply dropout or maybe other type of noise even on the output of intermediate layers, not uh on just the input of the neural network.
+
+586
+01:19:24,319 --> 01:19:34,479
+Okay, so generally uh these dropout layers, multiple dropout layers are inserted into a neural network when we want to use this technique.
+
+587
+01:19:34,640 --> 01:19:38,800
+They are inserted after every second layer, for example, or something like that.
+
+588
+01:19:38,800 --> 01:19:41,039
+Okay, that is that is just an example.
+
+589
+01:19:41,039 --> 01:19:44,880
+There are many approaches to applying these layers.
+
+590
+01:19:44,880 --> 01:19:49,840
+When we apply dropout during the training, there are a few things that we have to note.
+
+591
+01:19:50,239 --> 01:20:16,159
+For example, the when we record the training loss and the validation loss uh during the training, so we have this training and validation curves, then if we only apply uh dropout during the training and that should be the way how it is done because it only helps to reduce overfitting during the training procedure, and for evaluation purposes, it just corrupts the performance.
+
+592
+01:20:16,159 --> 01:20:23,680
+So then dropout is only applied during the training, then the training loss will be naturally higher.
+
+593
+01:20:23,680 --> 01:20:30,239
+So in these cases, we often experience a lower validation loss than training loss, which is usually not the case.
+
+594
+01:20:30,239 --> 01:20:44,880
+Okay, so when training neural networks on a limited amount of data then we usually have uh a lower training um loss because we are fitting to the training set and uh there is some overfitting involved with always
+
+595
+01:20:45,760 --> 01:20:47,840
+any training of a neural network.
+
+596
+01:20:47,840 --> 01:20:50,399
+Okay, so that's why usually the training loss is lower.
+
+597
+01:20:50,400 --> 01:21:02,319
+But in this case, when we are applying dropout uh and we are only applying it during the training, then uh of course uh because of this corruption during the training procedure, the training loss will be a bit higher.
+
+598
+01:21:02,319 --> 01:21:05,199
+Okay, so this is a natural phenomenon that
+
+599
+01:21:06,319 --> 01:21:10,559
+comes with this the application of dropout.
+
+600
+01:21:11,279 --> 01:21:27,600
+Another important thing to note is that when we are applying dropout, and especially when we are applying a dropout with a high dropout chance, so higher probabilities like 0.4, 0.5, or even higher probabilities, then training is drastically slowed down.
+
+601
+01:21:27,600 --> 01:21:28,880
+Why is it that?
+
+602
+01:21:28,880 --> 01:21:32,319
+Well, just go just check out this uh figure here.
+
+603
+01:21:32,319 --> 01:21:50,880
+Uh on the left, we can see a standard neural network with the the connections are the weights the edges of these graphs are the weights and uh when we don't apply uh dropout then all of these weights are trained together but when we apply here maybe the dropout rate could be 50% as as high 50%.
+
+604
+01:21:51,279 --> 01:22:01,840
+Only a small fraction of the actual weights are functioning in the neural network in a single iteration and it means that only these these weights are going to be trained.
+
+605
+01:22:01,840 --> 01:22:08,399
+Okay, so the majority of the weights are not trained in uh in uh in a in a given iteration.
+
+606
+01:22:08,400 --> 01:22:16,079
+Of course, in the next iteration, a different set of weights are going to be chosen because the dropout mask is going to be different.
+
+607
+01:22:16,079 --> 01:22:24,319
+But at uh at a s at at a given time only a small fraction of the weights are trained.
+
+608
+01:22:24,319 --> 01:22:28,720
+So on average the training of the all of the weights are much slower.
+
+609
+01:22:28,720 --> 01:22:36,720
+Okay, so the training time just increases significantly when applying dropout, but generally
+
+610
+01:22:37,600 --> 01:22:42,639
+overfitting is reduced significantly also during that.
+
+611
+01:22:42,640 --> 01:23:12,880
+When we are using PyTorch and we are implementing the neural network training, for example, in the training loop, then inside the training loop we have the training part where we iterate through the training data set mini batch by mini batch, and uh we compute the gradients, we compute the loss, compute the gradients, and backpropagate the gradients, and usually in the same loop, uh loop body after looping through the training data set, we loop through the validation data set to evaluate the validation loss in that epoch.
+
+612
+01:23:12,880 --> 01:23:32,800
+Okay, so we have an um an outer loop for iterating epochs, and in this outer loop we have the training loop body, that is the training part, and then there is some sort of evaluation part for computing the validation loss or validation matrix.
+
+613
+01:23:32,800 --> 01:23:45,600
+And to change between these two procedures, we need to set the state of the neural network with this model.train or model.eval functions.
+
+614
+01:23:45,600 --> 01:23:51,359
+So these are not procedures for training like model.train won't train the neural network.
+
+615
+01:23:51,600 --> 01:23:55,119
+It's a bit confusing how they name this function.
+
+616
+01:23:55,119 --> 01:24:03,279
+It will just simply set the the mode of the neural network from training to not training or to evaluation.
+
+617
+01:24:03,279 --> 01:24:13,119
+This is actually independent of whether the gradients are computed or not, whether computational graphs are being built when the model is evaluated or not.
+
+618
+01:24:13,119 --> 01:24:15,519
+That's an independent mechanism.
+
+619
+01:24:15,520 --> 01:24:16,800
+So the model.
+
+620
+01:24:22,079 --> 01:24:38,800
+it has an attribute called uh uh I think training simply that's the name of the the attribute and it should have a Boolean value uh and then we call model.train that sets this Boolean value to true and then we call the model.avl that sets this Boolean value to false.
+
+621
+01:24:38,800 --> 01:24:52,800
+And this Boolean value, the model.training, Boolean value can be used, can be accessed by the layers of the neural network and some of the layers that have a different behavior during training and different behavior during evaluation, we use this
+
+622
+01:24:53,760 --> 01:24:54,960
+flag.
+
+623
+01:24:55,119 --> 01:25:04,640
+And to be able to use this flag correctly, we have to specify and change the state of the neural network whether we are in training mode or evaluation mode.
+
+624
+01:25:04,640 --> 01:25:34,880
+And for example, the nm.dropout layer, the dropout layer is actually using this Boolean flag, the model.training flag, and then this flag is true so that the neural network is in training mode then the dropout is going to be applied but when the model is in evaluation mode so this training flag is false then the dropout will not do anything, it will just return the inputs of the layer and it functions as an identity operation.
+
+625
+01:25:34,880 --> 01:25:39,519
+Okay, so it only works during the training mode.
+
+626
+01:25:39,520 --> 01:25:48,800
+If we want to apply, for example, a Gaussian additive noise, so not the dropout, but a Gaussian additive noise inside the neural network, that can be also an option.
+
+627
+01:25:48,800 --> 01:26:00,319
+So a dropout is just a special type of noise, uh, simple Gaussian noise can be applied to the outputs of intermediate layers as well in the neural network.
+
+628
+01:26:00,319 --> 01:26:06,159
+But as far as I know there is no specific layer for Gaussian noise for applying Gaussian noise.
+
+629
+01:26:06,159 --> 01:26:09,519
+So we don't have such layer like the dropout layer.
+
+630
+01:26:09,520 --> 01:26:11,439
+Maybe it will be implemented in the future.
+
+631
+01:26:11,440 --> 01:26:12,559
+I don't know.
+
+632
+01:26:12,560 --> 01:26:21,439
+So when we want to manually implement such a functionality, we have to implement it in the forward function because that is the implementation of our hypothesis function.
+
+633
+01:26:21,440 --> 01:26:32,399
+So for example, we want to uh put uh some some add some noise, uh apply some additive Gaussian noise on the outputs of layer one.
+
+634
+01:26:32,400 --> 01:26:43,439
+So in the forward function after evaluating layer one, x here is the output of layer one, we apply the relo activation function.
+
+635
+01:26:43,440 --> 01:26:49,760
+And on the outputs of the reload activation function, we can just check whether we are in training mode.
+
+636
+01:26:49,760 --> 01:26:54,880
+So the NN module, this neural network is in training mode by checking the flag.
+
+637
+01:26:54,880 --> 01:27:01,199
+If it's true or not, we can write if self.training is true is the same, we just omitted that here.
+
+638
+01:27:01,199 --> 01:27:19,279
+So then we are in training mode and we can add some um we can create uh random Gaussian noise, uh we just um draw random values from Gaussian distributions with the same shape as this X.
+
+639
+01:27:19,680 --> 01:27:21,920
+This is a tensor here.
+
+640
+01:27:22,720 --> 01:27:38,319
+The Gaussian noise of course needs to be needs to have an expected value of zero, and we can just uh uh apply some some specific uh variance to it, okay, by multiplying it with some some constant.
+
+641
+01:27:38,319 --> 01:27:55,439
+And we can add this random noise to the outputs of the neural network, and those are going to be the inputs of the outputs of the first layer of the neural network, and those are going to be the noise uh outputs are going to be used as the input to the second uh layer of the neural network.
+
+642
+01:27:55,440 --> 01:28:18,800
+Okay, so this is an implementation here uh of of Gaussian auditive noise, and we need to use uh the model.train and model.eval to explicitly switch the neural network into training mode and not training mode because Gaussian noise should also be only applied during training and not during the evaluation.
+
+643
+01:28:18,800 --> 01:28:25,760
+Okay, so this is how these methods can work.
+
+644
+01:28:25,760 --> 01:28:41,359
+So getting back to the table of Jan L Leacan Kahn, uh the different models performance on the MLIS dataset, uh, previous two-layer neural networks had a performance of and had an accuracy of 98.4%, which is already very high.
+
+645
+01:28:41,520 --> 01:28:57,439
+But when we use a six-layer neural network with many parameters and we apply dot augmentations, image augmentations on these handwritten digits, then we can actually achieve uh accuracy of over 99.5%.
+
+646
+01:28:57,440 --> 01:29:04,319
+Okay, so it's already like superhuman performance, even with this simple multi-layer perceptron.
+
+647
+01:29:04,319 --> 01:29:16,079
+Uh so these handwritten digits can be considered images, so we can say that an MLP is suitable for image processing tasks, but that's that will not be true.
+
+648
+01:29:16,079 --> 01:29:18,880
+Okay, so this is kind of a trivial example.
+
+649
+01:29:18,880 --> 01:29:22,079
+Uh what about high resolution images?
+
+650
+01:29:22,079 --> 01:29:32,159
+What if we try to apply a multi-layer perceptron on high resolution images and learn some sort of classification task on them?
+
+651
+01:29:32,159 --> 01:29:35,199
+For this purpose, we have the image net dataset.
+
+652
+01:29:35,199 --> 01:29:40,319
+This is also a very popular data set like MNIST, and this is also a benchmark data set.
+
+653
+01:29:40,319 --> 01:29:44,479
+There were many competitions organized over this data set where
+
+654
+01:29:45,359 --> 01:29:57,039
+machine learning research researchers, deep learning researchers could compare their developed models on this benchmark data set and compare their results to many other
+
+655
+01:29:58,000 --> 01:30:01,679
+models developed by other researchers.
+
+656
+01:30:01,680 --> 01:30:10,560
+Okay, so this image net dataset is also an image that image data set is very well known, but uh it has high-resolution images included.
+
+657
+01:30:10,560 --> 01:30:16,960
+There are several thousand categories and these categories are have a have a great variety.
+
+658
+01:30:16,960 --> 01:30:29,840
+So for example, we can find such categories of images like swamp turtle, waffle iron, so some sort of device with which you can create a waffle kitchen appliance.
+
+659
+01:30:30,079 --> 01:30:33,599
+We can find a lot of different dog species.
+
+660
+01:30:33,600 --> 01:30:41,359
+So, I think maybe more than 50 dog different dog species, small than 50 different categories can be found in this data set.
+
+661
+01:30:41,359 --> 01:30:47,199
+And of course, for each category, there are thousands of images, or even like tens or hundreds of thousands of images.
+
+662
+01:30:47,199 --> 01:30:49,039
+This is really a large data set.
+
+663
+01:30:49,199 --> 01:30:54,000
+And we can find such special categories as, for example, a viaduct.
+
+664
+01:30:54,000 --> 01:30:57,680
+Okay, so like a bridge over like a valley.
+
+665
+01:30:58,159 --> 01:31:08,720
+But these are high-resolution images, and it means that each pixel will be an input variable, and not only one input variable because these are color images and we have three color channels.
+
+666
+01:31:08,720 --> 01:31:09,679
+So each
+
+667
+01:31:10,960 --> 01:31:18,000
+red, the blue, and the green brightness of each pixel can be encoded as three different input variables.
+
+668
+01:31:18,000 --> 01:31:25,760
+So when we have 1000 by 1000 images it it already means that we have three million input variables.
+
+669
+01:31:25,760 --> 01:31:33,119
+So much more than in the previous case with the 784 input variables.
+
+670
+01:31:33,119 --> 01:31:57,039
+Over this ImageNet dataset, every year a competition was organized where 1000 categories were selected from the ImageNet categories, there were originally more than 10,000 categories, and you had to submit a model if you wanted to compete, and the model had five chances, five guesses to guess the correct category of an image from 1000 categories.
+
+671
+01:31:57,039 --> 01:32:20,000
+Usually with neural networks, this was implemented in a way that we took the output of a neural network, it was a probability vector of 1000 categories and the top five probabilities were taken and if the correct category was among them then we said that out of five attempts the model correctly guessed the category of the image.
+
+672
+01:32:20,000 --> 01:32:27,039
+So based on this, it means that random guessing has a one over two hundred probability.
+
+673
+01:32:27,039 --> 01:32:33,199
+So if our model was guessing randomly the categories, then it would have a 0.5% accuracy
+
+674
+01:32:34,159 --> 01:32:36,960
+considering this top 5 accuracy.
+
+675
+01:32:36,960 --> 01:32:52,239
+The human expert has an approximate accuracy of 95% over this data set, and these are really expert humans, they know all these 1000 categories and they have seen a lots lot of images like tens of thousands of images so they are really experts.
+
+676
+01:32:52,480 --> 01:32:59,039
+A non-expert human would have a much much lower accuracy maybe a few percent or ten percent.
+
+677
+01:32:59,039 --> 01:33:03,920
+And that is because there are very fine-grained categorizations as well.
+
+678
+01:33:03,920 --> 01:33:11,199
+So as I said, there are several dozens of different dog species inside this data set.
+
+679
+01:33:11,199 --> 01:33:24,720
+This human expert performance was approximately surpassed in 2014 or 2015 by deep neural networks, deep convolutional neural networks, and in 2015, already the
+
+680
+01:33:25,520 --> 01:33:35,439
+winner of the competition that Neural Networks, it was Residual Networks, that was uh that was providing a superhuman performance.
+
+681
+01:33:35,520 --> 01:33:45,359
+Here we can see this is just the name of a model, deep convolutional neural network, an architect architecture that we will learn about in this lecture and in the next lecture.
+
+682
+01:33:45,680 --> 01:33:50,319
+Released in 2019, it uh had an accuracy of 98%
+
+683
+01:33:51,680 --> 01:33:54,079
+on this competition.
+
+684
+01:33:54,079 --> 01:33:55,359
+So, what do we think?
+
+685
+01:33:55,359 --> 01:34:08,319
+What could be the performance of a multi-layer perceptron network if it was applied on this image net data set, and we would try to train this neural network to categorize into 1000 categories.
+
+686
+01:34:08,319 --> 01:34:16,880
+In this case, of course, the images would have to be uh the pixels of the images and the color channels of the images would have to be rearranged into a long vector.
+
+687
+01:34:16,880 --> 01:34:22,720
+This vector would have a very large extent, maybe even a million elements.
+
+688
+01:34:22,720 --> 01:34:24,239
+But it can be done.
+
+689
+01:34:24,239 --> 01:34:25,439
+So what do we think?
+
+690
+01:34:25,440 --> 01:34:31,679
+How would an MLP perform on a high resolution image classification?
+
+691
+01:34:31,680 --> 01:34:38,479
+Well, unfortunately, it would have a similar performance comparable to random guessing.
+
+692
+01:34:38,480 --> 01:34:40,720
+So we can ask why is this the case?
+
+693
+01:34:40,720 --> 01:34:54,079
+Why can't a simple multi-layer perceptron with enough parameters, enough layers, enough neurons learn high resolution image classification or image processing?
+
+694
+01:34:54,079 --> 01:35:01,439
+Well, the main problem is that image data has a completely different nature compared to our previous examples.
+
+695
+01:35:01,440 --> 01:35:14,960
+For example, in the beginning of the course, we had a lot of these similar toy examples, these tabular data sets, where we wanted to estimate, for example, the cholesterol level of a patient, and we had some
+
+696
+01:35:15,760 --> 01:35:21,680
+given medical attributes of the patients as input variables.
+
+697
+01:35:21,680 --> 01:35:31,920
+So for example, we had the first input variable x1 that always encoded the weight of the patient across data points.
+
+698
+01:35:31,920 --> 01:35:37,519
+Okay, so in each patient, x1, the value of x1 was storing the weight of the patient.
+
+699
+01:35:37,520 --> 01:35:43,519
+For example, x2 was always encoding or representing the age of the patient.
+
+700
+01:35:43,520 --> 01:35:51,199
+So these input variables had a fixed meaning that stayed the same across all the data points.
+
+701
+01:35:51,199 --> 01:36:07,600
+And multi-layer perceptrons with their fully connected layers were actually suitable to process this kind of data because each of these input variables were connected to each of the neurons in this fully connected, for example, the first fully connected layer, and these connections had unique weights.
+
+702
+01:36:07,600 --> 01:36:15,039
+And these weights were specifically learned for that exact input variable.
+
+703
+01:36:15,039 --> 01:36:20,640
+So for example, the weight of the patient was always processed with the same weights.
+
+704
+01:36:20,640 --> 01:36:35,840
+And it never really happened that the meaning of these variables where these uh weights we're expecting the the weight of the patient not uh to not mix up the weight of the patient and the parameters of the neural network, the weights of the neural network.
+
+705
+01:36:35,840 --> 01:36:38,399
+So let's uh say the age of the patient.
+
+706
+01:36:38,400 --> 01:37:03,680
+So these weights of the neural network were for example expecting um for certain for a given input variable always the age of the patient and uh across the different data points in the data set, this information was always at that exact position, so those weights could learn to process the age of the patient, and they didn't receive any other information, so they only had one job to do.
+
+707
+01:37:03,680 --> 01:37:12,399
+Okay, so fully connected layers, artificial neurons, multi-layer perceptrons were suitable for this kind of data.
+
+708
+01:37:12,400 --> 01:37:23,359
+Now the problem is that image data is naturally different, and it's not only true for image data, but there are different time series, for example, sound as well, or videos are a bit different.
+
+709
+01:37:23,359 --> 01:37:28,480
+So when we have images, any input variable, because which are the input variables?
+
+710
+01:37:28,480 --> 01:37:31,039
+These are the individual pixels of the images.
+
+711
+01:37:31,039 --> 01:37:38,239
+So if we say like x2, x2 could refer to, for example, the second pixel from the top left corner.
+
+712
+01:37:38,480 --> 01:37:41,039
+And it's always that at that position.
+
+713
+01:37:41,039 --> 01:37:42,319
+But the problem is that
+
+714
+01:37:44,480 --> 01:37:51,279
+images can contain different objects and these different objects can be placed at different locations.
+
+715
+01:37:51,279 --> 01:37:56,800
+So for example, when we have cats in the images, these cats can be anywhere in the images.
+
+716
+01:37:56,800 --> 01:38:08,319
+So based on the location of the pattern in the images, this X2 with the input variable, the pixel with the fixed position, in one image it could encode, for example, part of the background.
+
+717
+01:38:08,319 --> 01:38:14,239
+In another image, it could encode or represent part of, for example, this glass here.
+
+718
+01:38:14,239 --> 01:38:20,079
+In another image, it could represent a part of the cat's ear.
+
+719
+01:38:20,079 --> 01:38:31,279
+And that means that generally in image processing tasks, any variable at any location can represent any type of information that can be present in any images.
+
+720
+01:38:31,279 --> 01:38:43,680
+Okay, so a certain piece of information images can be located anywhere, it is not tied to a given input variable, and that is in a way completely different to our tabular data sets.
+
+721
+01:38:43,680 --> 01:38:52,239
+And this is why our neural networks with fully connected layers are not really good at learning from these images.
+
+722
+01:38:52,239 --> 01:39:12,479
+Because learning from this type of data with a multi-layer perceptron with fully connected layers would mean that each neuron and each weight of each neuron in a multi-layer perceptron of fully connected layer must learn to process any type of information that is that can possibly appear in images.
+
+723
+01:39:12,480 --> 01:39:22,800
+Okay, so simply the architecture, the arrangement of the weights and connections of the fully connected layers are just simply not suitable to process image data.
+
+724
+01:39:22,800 --> 01:39:35,760
+Another thing that is important to mention is that simply because there are unique weights assigned to the different input variables to process the different input variables in the input in the input image.
+
+725
+01:39:35,760 --> 01:39:42,960
+So each pixel is processed by a different set of weights compared to other pixels.
+
+726
+01:39:42,960 --> 01:39:44,639
+That means that if
+
+727
+01:39:45,600 --> 01:40:04,800
+in some way the fully connected layer or the multilayer perceptron could learn to detect, learn to recognize a cat's face, for example, in this location, it doesn't automatically mean that the same network can recognize a cat's face at this other location in the image or dislocation in the image.
+
+728
+01:40:04,800 --> 01:40:15,279
+So the network must independently learn to recognize a certain pattern at every possible location of the image and also every possible size in the image.
+
+729
+01:40:15,279 --> 01:40:20,960
+Okay, so simply the task to be learned is exponentially large in this case.
+
+730
+01:40:20,960 --> 01:40:37,760
+And this is because of the specific architecture of the multi-layer perceptron with the unique ways that are assigned to just given variables and they are there are different weights assigned to each variable.
+
+731
+01:40:37,760 --> 01:40:47,599
+One more thing to mention here that can be important is when we are processing or when we want to try to process images with the multi-layer perceptron then
+
+732
+01:40:48,400 --> 01:40:55,519
+as I said individual an individual set of weights are assigned to the processing of each of the pixels.
+
+733
+01:40:55,600 --> 01:41:05,359
+If we select a certain pixel, a location in the image, then there is a set of ways that process set of parameters that process the color
+
+734
+01:41:06,239 --> 01:41:08,399
+of this pixel.
+
+735
+01:41:08,480 --> 01:41:20,720
+But if we consider the pixel just right next to it, the neighbor, the adjacent pixel, then there is again a different set of weights that are processing the color of this pixel.
+
+736
+01:41:20,720 --> 01:41:37,519
+And if we consider third pixel very far from these two adjacent pixels that I mentioned before, so at the other part of the image, then again there are independent an independent set of weights processing the texture or the color of this pixel.
+
+737
+01:41:37,520 --> 01:41:41,680
+And in all three cases, these are completely independent set of weights.
+
+738
+01:41:41,680 --> 01:41:55,279
+So actually, the multilayer perceptron doesn't really care about whether the information coming from two pixels are from adjacent pixels or they are from totally different parts of the image.
+
+739
+01:41:55,279 --> 01:42:04,720
+Because the multi-layer perception and the fully connected layer doesn't really distinguish between the closeness of picture pixels.
+
+740
+01:42:04,720 --> 01:42:06,479
+So in the case of the
+
+741
+01:42:07,760 --> 01:42:12,399
+MIS data set with the handwritten handwritten digits.
+
+742
+01:42:12,400 --> 01:42:19,599
+I wef took the whole MNIST dataset and created a random permutation, so random reordering of the pixels
+
+743
+01:42:20,800 --> 01:42:34,239
+that would reorder the order of the pixels in the image, completely shuffle it, and we use the same permutation to shuffle all of the images independently in the data set, but with the same permutation.
+
+744
+01:42:34,239 --> 01:42:43,199
+And we train the multilayer perceptron for the MNIST classification of these shuffled images, then we would get the same result, the same performance.
+
+745
+01:42:43,199 --> 01:42:46,159
+It would reach 99% accuracy as well.
+
+746
+01:42:46,159 --> 01:42:58,560
+And this is because the multilayer perceptor and the fully connected layers doesn't really uh don't really differentiate between uh the uh between pairs of pixels based on the the distance of these pixels.
+
+747
+01:42:58,560 --> 01:43:06,960
+So adjacent pixels are handled uh completely independently, similarly to a pair of pixels at the same
+
+748
+01:43:07,920 --> 01:43:11,279
+two opposite corners of the image.
+
+749
+01:43:11,279 --> 01:43:25,119
+Well, handling the information coming from different pixels in an image independently, even in that case when these two pixels are just right next to each other, so they are adjacent pixels.
+
+750
+01:43:25,119 --> 01:43:30,159
+Handling these independently is uh it might not be the best strategy.
+
+751
+01:43:30,159 --> 01:43:31,039
+Why is that?
+
+752
+01:43:31,039 --> 01:43:37,920
+Because in images, especially in case of photos, neighboring pixels are usually highly correlated.
+
+753
+01:43:37,920 --> 01:43:49,279
+They have a very high probability of encoding the same type of information of being part of the same object appearance.
+
+754
+01:43:49,279 --> 01:44:01,279
+And not exploiting this kind of redundancy in images, it's another drawback of the fully connected layers and the multi-layer perceptron.
+
+755
+01:44:01,279 --> 01:44:13,439
+So instead of the multi-layer perceptron, we should try to approach this problem a bit differently and choose some sort of more suitable neural network architecture.
+
+756
+01:44:13,440 --> 01:44:17,199
+How could we approach this problem in a better way?
+
+757
+01:44:17,199 --> 01:44:27,039
+Well, one of the big drawbacks of the fully connected layer is that it cannot learn a processing step that can be automatically applied at multiple positions of the image.
+
+758
+01:44:27,039 --> 01:44:32,559
+It has to relearn the same processing step at different locations every time.
+
+759
+01:44:32,560 --> 01:44:41,359
+Okay, so what we should uh try to achieve is uh called translational invariance or translational equivariance depending on the context.
+
+760
+01:44:41,360 --> 01:44:48,559
+Uh at the end of the lecture I will um try to explain the difference between the two concepts.
+
+761
+01:44:48,560 --> 01:44:51,439
+How to explain this property in simpler terms?
+
+762
+01:44:51,440 --> 01:45:08,880
+Well, once we learn to recognize a certain pattern, a certain texture, we should be automatically able to apply this processing knowledge, this recognition knowledge anywhere in the image, independently from the location of the pattern that needs to be recognized.
+
+763
+01:45:08,880 --> 01:45:14,800
+Okay, this is translational invariance or translational equivalence depending on the context.
+
+764
+01:45:14,800 --> 01:45:21,439
+So we can already see that our fully connected layers will not be suitable because they don't have this property.
+
+765
+01:45:21,440 --> 01:45:30,399
+Another observation that we can make about these patterns is that when these patterns are large, eventually we want to recognize for example the cat's head.
+
+766
+01:45:30,400 --> 01:45:33,760
+But this is a huge pattern, it usually involves
+
+767
+01:45:35,119 --> 01:45:40,239
+large image patch of several hundred pixels by several hundred pixels.
+
+768
+01:45:40,239 --> 01:45:57,760
+And when this pattern is so large then the pixels that are representing it they can have an exponentially large number of possible value combinations that need to be handled to recognize the different appearances of the same patterns.
+
+769
+01:45:57,760 --> 01:46:09,920
+So for example, even if we slightly rotate the cat's head or maybe slightly zoom out of it, then the values of the pixels that are encoding this cat's head they change drastically.
+
+770
+01:46:09,920 --> 01:46:22,319
+And if we wanted to recognize these patterns in one step at once, then we would need to be prepared to recognize an exponentially large number of appearances of the same pattern.
+
+771
+01:46:22,319 --> 01:46:25,519
+Okay, so this is difficult to do.
+
+772
+01:46:25,520 --> 01:46:39,039
+Instead, it might be a better strategy to first learn to recognize very small patterns, and then maybe we can work our way up to large patterns, maybe in some sort of hierarchical ways.
+
+773
+01:46:39,039 --> 01:46:40,960
+So, how can we approach this problem?
+
+774
+01:46:40,960 --> 01:46:45,519
+What should be our method to do this image processing.
+
+775
+01:46:45,520 --> 01:46:57,519
+Well, to implement this translational invariance or equivariance, that we can do the same processing step at any part of the image, and we only have to learn it once.
+
+776
+01:46:57,520 --> 01:47:16,079
+This can be simply implemented by a sliding window approach that we have some sort of processing mechanism, and we just slide this processing mechanism across the image and it will try to recognize a small pattern in this case that can be seen in this window that actually
+
+777
+01:47:16,880 --> 01:47:20,880
+at the moment covers a certain part of the image.
+
+778
+01:47:20,880 --> 01:47:44,319
+We will execute this processing step on the part of the image that can be seen in this window, and then we slide this mechanism a bit to the left or downwards to every possible part of the image, and try to apply the same processing step at different possible windows, different possible locations of this image.
+
+779
+01:47:44,319 --> 01:47:50,800
+What I described here is going to be the base concept of our next neural network layer that we learn about.
+
+780
+01:47:50,800 --> 01:47:53,039
+This is going to be the convolutional layer.
+
+781
+01:47:53,039 --> 01:47:54,720
+So, what is convolution?
+
+782
+01:47:54,720 --> 01:47:58,559
+Convolution is a mathematical operation and
+
+783
+01:47:59,920 --> 01:48:02,960
+it can be applied to continuous functions as well.
+
+784
+01:48:03,279 --> 01:48:12,159
+But in case of neural networks and convolutional neural network layers, we will only handle the discrete case.
+
+785
+01:48:12,159 --> 01:48:19,840
+This means that we will apply, for example, two-dimensional convolution on a two-dimensional matrix of values.
+
+786
+01:48:19,840 --> 01:48:23,439
+For example, an image can be represented by such a matrix.
+
+787
+01:48:23,440 --> 01:48:29,600
+But in mathematics, convolution can be defined in the continuous domain as well.
+
+788
+01:48:29,600 --> 01:48:35,680
+In that case, instead of a matrix, this would be some sort of continuous function surface.
+
+789
+01:48:35,680 --> 01:48:38,239
+But here we will only deal with this discrete case.
+
+790
+01:48:38,239 --> 01:48:43,840
+So how does this 2D convolutional operation work in the discrete case?
+
+791
+01:48:43,840 --> 01:48:49,199
+Let's consider this X matrix, let this be our image.
+
+792
+01:48:49,199 --> 01:48:52,720
+So imagine that these are the pixel values of the image.
+
+793
+01:48:52,720 --> 01:48:56,560
+They encode, for example, the brightness of the image at the certain pixel.
+
+794
+01:48:56,560 --> 01:48:59,680
+This is just for the case of the example.
+
+795
+01:48:59,680 --> 01:49:02,880
+This is a small image, 4x4 resolution.
+
+796
+01:49:02,880 --> 01:49:06,559
+But in practice, it will usually be much larger.
+
+797
+01:49:07,039 --> 01:49:13,439
+We have another matrix, we will denote this by W, and this will be our filter or kernel.
+
+798
+01:49:13,440 --> 01:49:17,760
+Okay, these are two possible names for this matrix.
+
+799
+01:49:17,840 --> 01:49:25,119
+In this case, this is a 3x3 matrix that's a usual size actually, but it can be a bit larger, maybe even smaller.
+
+800
+01:49:25,119 --> 01:49:28,319
+This is usually not so large.
+
+801
+01:49:28,319 --> 01:49:38,000
+And the covers on neural network layer will include this W matrix, the filter or kernel matrix, in itself as a parameter matrix.
+
+802
+01:49:38,000 --> 01:49:42,319
+Okay, so these will be the parameters of the convolutional layer.
+
+803
+01:49:42,319 --> 01:49:46,159
+The X is going to be the input to the convolutional layer.
+
+804
+01:49:46,159 --> 01:49:49,039
+So how do we calculate the output of the layer?
+
+805
+01:49:49,039 --> 01:49:54,720
+This is not yet the full layer, but we are only talking about the convolutional operation, but that is the main part.
+
+806
+01:49:55,520 --> 01:50:02,079
+The main part, the main step in the evaluation of a convolutional layer.
+
+807
+01:50:02,079 --> 01:50:06,960
+So we will take our filter matrix and we will place it down on the input image.
+
+808
+01:50:06,960 --> 01:50:11,680
+Okay, there are multiple possible locations how we can place it down.
+
+809
+01:50:11,680 --> 01:50:14,479
+Let's start, for example, in the top left corner.
+
+810
+01:50:14,480 --> 01:50:20,800
+The green areas indicate the covered pixels by the filter matrix.
+
+811
+01:50:20,800 --> 01:50:22,559
+What do we do now?
+
+812
+01:50:22,560 --> 01:50:32,880
+We will multiply the values at the matching positions of the covered area and on the in the in the input image and in the filter matrix.
+
+813
+01:50:32,880 --> 01:50:34,960
+So for example, we multiply here.
+
+814
+01:50:34,880 --> 01:50:38,159
+can You see the whole these products.
+
+815
+01:50:38,159 --> 01:50:51,840
+We multiply the value one with the value one in the top left corner of the filter, then the number two with number zero, number two with number three, number one with number two and so on.
+
+816
+01:50:51,840 --> 01:50:56,800
+Okay, we will have nine of these products and we will sum these up together.
+
+817
+01:50:56,800 --> 01:51:01,439
+Okay, so we just add up these and we will get single value.
+
+818
+01:51:01,440 --> 01:51:05,680
+And this value will be written on the output image.
+
+819
+01:51:05,680 --> 01:51:07,520
+Okay, what do we do now?
+
+820
+01:51:07,520 --> 01:51:09,599
+Well, we slide this filter
+
+821
+01:51:10,400 --> 01:51:22,479
+to a different location on the image, for example, to this location, we slide it to the right by one, and again we multiply the numbers at the matching positions.
+
+822
+01:51:22,480 --> 01:51:31,680
+Uh, take these products and add these up, and we will have a single scalar to write into the output image.
+
+823
+01:51:31,680 --> 01:51:44,639
+The output will be an image as well, it will be a two-dimensional matrix as well, and we will write into this matrix in the same order how the sliding window moves on the input image.
+
+824
+01:51:44,640 --> 01:51:52,079
+Now we can move the filter a bit downwards and we can cover, for example, this part of the image.
+
+825
+01:51:52,079 --> 01:51:56,000
+Again, we do the same operation, we calculate a single value.
+
+826
+01:51:56,000 --> 01:52:04,479
+And there is a fourth possible placing of this filter, so that will provide us the remaining output pixel.
+
+827
+01:52:04,480 --> 01:52:18,880
+So as you see the the resolution of output image depends on the number of and the arrangement of the possible placements, possible locations of placements of this filter over the image.
+
+828
+01:52:18,880 --> 01:52:30,720
+As you can see here in this example, we can move the filter into two possible locations along each dimension, and that's why we have an output image with a resolution of 2 by 2.
+
+829
+01:52:30,800 --> 01:52:37,199
+How can we generally calculate the resolution of the output image of this convolution operation?
+
+830
+01:52:37,199 --> 01:52:58,159
+Well, we take the input resolution, for example, it's 4 by 4, and we have to subtract from the resolution, of course, independently for each axis, the size of the dimensions of the filter matrix, and we have to subtract one from the filter matrix.
+
+831
+01:52:58,159 --> 01:53:09,039
+So if we have uh a three by three matrix uh filter matrix that means that we have to subtract two by two from the input image resolution.
+
+832
+01:53:09,039 --> 01:53:15,279
+Okay, so from 4 and 4 we will have 2 and 2, and that is going to give us the output.
+
+833
+01:53:15,279 --> 01:53:18,479
+How to remember this easily?
+
+834
+01:53:18,480 --> 01:53:35,199
+Well, if we have an input image resolution of 3 by 3 and we have a filter of 3x3, then we will have exactly one possible placement of the filter over the image because it covers the entire image, and then the output is going to have a single pixel.
+
+835
+01:53:35,199 --> 01:53:44,560
+Okay, so when the input resolution is the same as the filter resolution, then we will have an output resolution of one by one.
+
+836
+01:53:44,560 --> 01:53:53,359
+And if we increase the input image resolution, then the output resolution increases as well.
+
+837
+01:53:53,360 --> 01:54:03,039
+When we place down this filter on the image, what is the operation that we are using to calculate the resulting pixel value.
+
+838
+01:54:03,039 --> 01:54:05,520
+So is this a matrix multiplication?
+
+839
+01:54:05,520 --> 01:54:17,600
+Well, no, because when we have the free by three part of the image covered by the filter here, and we are using the three by three filter to produce this single value.
+
+840
+01:54:17,600 --> 01:54:25,520
+This cannot be matrix multiplication because a three by three matrix multiplied by a free by three matrix will result in another three by three matrix.
+
+841
+01:54:25,520 --> 01:54:27,359
+But in this case, we have a single value.
+
+842
+01:54:27,360 --> 01:54:28,640
+So what is this?
+
+843
+01:54:28,640 --> 01:54:32,159
+Well, this is actually a dot product.
+
+844
+01:54:32,159 --> 01:54:36,479
+Dot products are by default defined over vectors.
+
+845
+01:54:36,480 --> 01:54:44,960
+So what we can do is just take this covered part of the image as a matrix, and we can flatten it into a simple vector.
+
+846
+01:54:44,960 --> 01:54:46,880
+We can take our filter as well.
+
+847
+01:54:46,880 --> 01:54:48,159
+This is a matrix as well.
+
+848
+01:54:48,159 --> 01:54:50,720
+We can flatten this as well into a vector.
+
+849
+01:54:50,720 --> 01:55:07,279
+And we have two vectors, the flattened w and the flattened covered part of the X, and these two vectors can be uh the dot product of them can be taken, and that is going to be the uh output uh pixel written into the output image.
+
+850
+01:55:07,279 --> 01:55:09,760
+So what does this operation resemble to?
+
+851
+01:55:09,760 --> 01:55:13,680
+It actually resembles the simple artificial neuron.
+
+852
+01:55:13,680 --> 01:55:19,039
+Because consider these green covered values as input variables to a neuron.
+
+853
+01:55:19,039 --> 01:55:21,840
+Let's say that we have a neuron with nine input variables.
+
+854
+01:55:21,840 --> 01:55:26,560
+And the neuron then needs to have nine weights.
+
+855
+01:55:26,560 --> 01:55:33,199
+Okay, plus one, but this is not included here, but there will be actually a tenth weight as well, the theta zero.
+
+856
+01:55:33,199 --> 01:55:35,439
+And what does a neuron do?
+
+857
+01:55:35,440 --> 01:55:44,239
+So it takes each of the input variable values, it multiplies them with a unique weight, like here are how these products are made, and then
+
+858
+01:55:45,199 --> 01:55:47,039
+these products are just summed up.
+
+859
+01:55:47,039 --> 01:55:53,439
+Okay, so these weighted input variable values are just summed up, and the neuron outputs a single value.
+
+860
+01:55:53,440 --> 01:56:01,680
+So actually, at one placement of this filter, what we have is very similar to how a neuron operates.
+
+861
+01:56:01,680 --> 01:56:12,880
+Well, a fully connected is made up of artificial neurons, so actually, we can say that it is very similar to a fully connected layer, but there is there are some differences, and there is a big difference.
+
+862
+01:56:12,880 --> 01:56:17,840
+In each placement of this neuron, we will have the same weights.
+
+863
+01:56:17,840 --> 01:56:27,279
+Okay, so what we can imagine is that we have different neurons placed at different locations of this image.
+
+864
+01:56:27,279 --> 01:56:33,199
+And these neurons are just processing the values of pixels from some local neighborhood.
+
+865
+01:56:33,199 --> 01:56:37,439
+But at each location of this image, the neurons will have the same weights.
+
+866
+01:56:37,440 --> 01:56:42,640
+So we actually share the processing step learned by the neurons across the whole image.
+
+867
+01:56:42,640 --> 01:56:48,239
+Okay, so this is just another interpretation of how this convolutional layer works.
+
+868
+01:56:48,319 --> 01:56:52,800
+And the output image will be often referred to as a heat map.
+
+869
+01:56:52,800 --> 01:56:54,479
+Why is it a heat map?
+
+870
+01:56:54,480 --> 01:57:01,680
+Because the filter itself will contain the image that contain the pattern that we want to recognize in the image.
+
+871
+01:57:01,680 --> 01:57:19,439
+And wherever the at the covered image part, covered part of the image, this pattern can be found, or a similar pattern can be found, then with the dot product of the covered image part and this pattern, if these are matching, then we can expect high values at the heat map.
+
+872
+01:57:19,440 --> 01:57:29,760
+Okay, so the heat map will actually tell us that in the image, which part of the image can we find can we find this pattern which is inside the filter matrix?
+
+873
+01:57:29,760 --> 01:57:39,680
+And the higher the output values are, the means it means that that part of the image is the more similar to the content the content of the filter.
+
+874
+01:57:39,680 --> 01:57:52,319
+So the pattern that we want to recognize will appear in this weight matrix and it will not be set manually but it will be automatically learned through gradient descent because this will be part of a neural network.
+
+875
+01:57:52,319 --> 01:57:58,559
+Okay, and this is the parameter matrix of a convolutional network.
+
+876
+01:57:58,560 --> 01:58:03,199
+This convolutional operation can be formulated by this equation.
+
+877
+01:58:03,199 --> 01:58:05,680
+Here we index into the image.
+
+878
+01:58:05,840 --> 01:58:07,039
+And the size of the
+
+879
+01:58:07,840 --> 01:58:15,199
+output, the heat map image, can be computed in the way I described it before.
+
+880
+01:58:15,199 --> 01:58:20,479
+Actually, convolutional operations and convolutional filters are not a new thing.
+
+881
+01:58:20,480 --> 01:58:29,199
+So, for example, if you use the Adobe Photoshop software, you could apply different filters on images.
+
+882
+01:58:29,199 --> 01:58:35,760
+And some of these up uh some of these filters were applied with the convolution operation in Photoshop.
+
+883
+01:58:35,760 --> 01:58:44,079
+And this whole functionality existed well before there were convolutional neural networks, even in the early 1990s, or even before that.
+
+884
+01:58:44,079 --> 01:59:01,600
+So for example, when you apply Gaussian smoothing in the Photoshop to blur a bit the content of the image, then actually what we can do is to take this filter and apply in a sliding window manner over the image.
+
+885
+01:59:01,600 --> 01:59:06,399
+Okay, so we cover the image, cover part of the image with this filter.
+
+886
+01:59:06,400 --> 01:59:17,920
+We take the pixel values and multiply the matching positions with the matching values at the matching positions with these filter values, and this will output a single value.
+
+887
+01:59:17,920 --> 01:59:23,199
+Okay, and this as we can see from the content of this filter, this single value at the on the
+
+888
+01:59:24,159 --> 01:59:34,159
+output image will be a combination of the pixel values from a larger neighborhood of pixels from the input image.
+
+889
+01:59:34,159 --> 01:59:46,319
+Another filter like this can be used to produce such an image where the horizontal edges of the original image are highlighted.
+
+890
+01:59:46,319 --> 01:59:53,840
+So this filter with the convolution operation can be used to detect horizontal edges and all other pixels will be dark.
+
+891
+01:59:53,840 --> 02:00:10,639
+And actually, this type of filter is used for any edge detection, so edges with any orientation can be detected and they will appear as bright pixels in the resulting heat map, and all the other pixels that are not near edges will be dark.
+
+892
+02:00:10,640 --> 02:00:23,600
+Okay, so we had convolution and these different types of filters in the Photoshop software, but in this case, these were predefined filters for some special image processing case.
+
+893
+02:00:23,600 --> 02:00:27,600
+Okay, so these were not learned, these were constant filters.
+
+894
+02:00:27,920 --> 02:00:34,479
+But on the other hand, in convolutional neural networks, these filters will be learned through gradient descent.
+
+895
+02:00:34,480 --> 02:00:38,399
+Let's see on an example that what is a such a filter good for.
+
+896
+02:00:38,400 --> 02:00:40,480
+So we have an input image here, it's like
+
+897
+02:00:41,440 --> 02:00:57,920
+9x9 pixel, uh it has a 9x9 pixel resolution, and we have a filter of 3x3, and here there is an X pattern on the input, and in the filter you can see a diagonal series of bright pixels.
+
+898
+02:00:57,920 --> 02:01:05,760
+So if we apply this filter using convolution on the input image, then we will get this 7x7 output heat map.
+
+899
+02:01:05,760 --> 02:01:14,880
+It will be uh two by two less uh it will have a two by two less res smaller resolution than the input image because the filter is three by three.
+
+900
+02:01:14,880 --> 02:01:17,920
+Okay so this is how we calculate the output resolution.
+
+901
+02:01:17,920 --> 02:01:20,639
+And as we see we we will experience
+
+902
+02:01:21,600 --> 02:01:34,000
+bright pixels or high value pixels on the heat map at those locations where the pattern in the filter was matching with the covered part of the image.
+
+903
+02:01:34,000 --> 02:01:41,439
+So if we place down the filter at that location, then the pattern is matching and we will get a high value.
+
+904
+02:01:41,440 --> 02:01:43,600
+Why do we get a high value?
+
+905
+02:01:43,600 --> 02:01:53,680
+Because the positive values in the filter are exactly matched with the positive values in the covered image, and the negative values are also meshed with the negative values.
+
+906
+02:01:53,680 --> 02:01:58,640
+So these are multiplied the pixel values at the same location.
+
+907
+02:01:58,640 --> 02:02:09,840
+So what we will do is we multiply the positive values with positive values and the negative values will be multiplied with the negative values which result in other positive values.
+
+908
+02:02:09,840 --> 02:02:14,960
+So when we sum these up, we will have a high positive value at the output.
+
+909
+02:02:14,960 --> 02:02:25,840
+What happens when we place this filter at another location where the covered pattern is definitely not matching the pattern inside the filter.
+
+910
+02:02:25,840 --> 02:02:36,399
+So if we place the filter here, then we see that the bright pixels, the high high value, the positive value pixels in the filter will match with the negative valued pixels
+
+911
+02:02:37,199 --> 02:02:47,439
+in the covered image, and the positive values in the image will be met with the negative valued pixels in the filter.
+
+912
+02:02:47,440 --> 02:02:56,159
+So we multiply positive values by negative values and again positive values by negative values which result in negative values.
+
+913
+02:02:56,159 --> 02:03:03,760
+And if we sum these up we will have get a highly negative, a highly low value at the heat map.
+
+914
+02:03:03,760 --> 02:03:07,439
+So eventually it is clear that those locations
+
+915
+02:03:10,000 --> 02:03:22,000
+are going to be marked by high pixel values in the output heat map where the pattern in the filter was matching as much as possible with the covered part of the image.
+
+916
+02:03:22,000 --> 02:03:34,880
+Okay, so actually the heat map just indicates that the corresponding part of the image, how much it is matching with the pattern in the filter.
+
+917
+02:03:34,880 --> 02:03:36,720
+And it is important to
+
+918
+02:03:37,600 --> 02:03:42,000
+emphasize that the filter values are being learned.
+
+919
+02:03:42,000 --> 02:04:14,159
+Okay, so the neural network uh through the loss function will be optimized for a certain target, for example, a classification task or a regression task, and then we want to solve an image-based classification task, then the neural network will automatically try to create such filters inside through gradient descent optimization that will extract meaningful patterns from the images that are useful in the differentiation between the different categories.
+
+920
+02:04:14,159 --> 02:04:20,159
+Okay, what I described here: this was only the convolution operation, the discrete convolution operation.
+
+921
+02:04:20,159 --> 02:04:28,559
+And in order to get a convolutional neural network layer that we will use in convolutional neural networks, we have to include some additional things.
+
+922
+02:04:28,560 --> 02:04:36,319
+So what we do is we do the convolution here, and we will have a bias parameter here as well.
+
+923
+02:04:36,319 --> 02:04:39,760
+This will be a single value, and this will be a learned parameter as well.
+
+924
+02:04:39,760 --> 02:04:43,039
+So the W's and the B's are the parameters of the layer.
+
+925
+02:04:43,279 --> 02:04:56,000
+If we have a three by three filter, then at the end, so after we do the uh the convolution, we add the single value to each pixel of the image, and this is going to be the same value.
+
+926
+02:04:56,000 --> 02:05:05,279
+Okay, so this is also such a parameter, a single scalar that is applied to all the possible positions in the image.
+
+927
+02:05:05,279 --> 02:05:06,960
+What else do we need?
+
+928
+02:05:06,960 --> 02:05:10,399
+Well, these convolutional operations are convolutional
+
+929
+02:05:12,640 --> 02:05:14,159
+layers as functions?
+
+930
+02:05:14,159 --> 02:05:16,159
+These are linear functions.
+
+931
+02:05:16,159 --> 02:05:23,359
+They are restricted compared to the fully connected layer, but they are actually specialized fully connected layers.
+
+932
+02:05:23,360 --> 02:05:33,519
+We don't prove this in this fact in the class, but a convolutional layer is actually just a special restricted version of a fully connected layer.
+
+933
+02:05:33,520 --> 02:05:38,880
+Okay, and for this reason, these are linear functions and in order to be able to
+
+934
+02:05:39,840 --> 02:05:56,640
+use several convolutional layers as a sequence in a neural network to increase the expressional power of the neural network, we have to include activation functions, so non-linear functions between the individual convolutional layers.
+
+935
+02:05:56,640 --> 02:05:59,680
+So what we have is a final activation function.
+
+936
+02:05:59,680 --> 02:06:08,960
+This can be a relue, for example, and reload is applied independently for each pixel.
+
+937
+02:06:08,960 --> 02:06:10,239
+Alright.
+
+938
+02:06:10,239 --> 02:06:17,199
+What we have seen now the convolutional layer in this form, only it operates with a single filter.
+
+939
+02:06:17,199 --> 02:06:22,640
+It means that a single convolutional layer can only detect one type of pattern.
+
+940
+02:06:22,640 --> 02:06:27,520
+This is definitely not enough if we want to recognize, for example, 1000 categories.
+
+941
+02:06:27,520 --> 02:06:34,319
+So what we will have is we can actually learn multiple filters in the same convolutional layer.
+
+942
+02:06:34,319 --> 02:06:46,559
+So if we have some input image and we have multiple layers, multiple filters in a convolutional layer, we can produce independently multiple heat maps and each heat map is produced by the
+
+943
+02:06:47,440 --> 02:06:52,720
+convolving the input image with an individual filter.
+
+944
+02:06:52,720 --> 02:07:01,760
+In this case, if we have for example two filters and we apply it on a single image, then we will have two output heat maps.
+
+945
+02:07:01,760 --> 02:07:07,760
+We can interpret these two output images as one image with two channels.
+
+946
+02:07:07,760 --> 02:07:14,079
+Okay, this is just a way to refer to these multiple parallelly produced images.
+
+947
+02:07:14,079 --> 02:07:19,199
+Actually, on the input we can also have multiple channels, so multiple images.
+
+948
+02:07:19,199 --> 02:07:31,600
+When we are working with color images, then each pixel has three brightness values because they have three color channels: red, a green, and a blue color channel with simple color images.
+
+949
+02:07:31,600 --> 02:07:47,600
+And these three different independent images, which are encoding the brightness values for the red channel, the brightness values for the green channel, and then the blue channel independently, these can be interpreted as one image with three channels.
+
+950
+02:07:47,600 --> 02:07:49,760
+Okay, a three channel image.
+
+951
+02:07:49,760 --> 02:07:57,119
+So actually we can have multiple channels on the input of the convolutional layer as well, and then we apply
+
+952
+02:07:57,920 --> 02:08:02,960
+filters to it, multiple filters to it, then we can have
+
+953
+02:08:03,920 --> 02:08:06,319
+even more output channels.
+
+954
+02:08:06,319 --> 02:08:19,119
+So when we use convolutional layers, for example in PyTorch, then the implementation actually looks like this, but this is not part of the material to be learned because it's a bit complicated.
+
+955
+02:08:19,119 --> 02:08:43,279
+So for example, when we have a convolutional layer that expects an input image with three channels and we specify two filters to be used with this convolutional layer, then we will have actually two filters and each will have three input channels matching the number sorry, three filter channels matching the number of input channels.
+
+956
+02:08:43,279 --> 02:08:49,039
+So in total, we will have actually six filter matrices.
+
+957
+02:08:49,039 --> 02:08:51,680
+So these are all different filters.
+
+958
+02:08:51,680 --> 02:08:57,520
+And each of the input channels will be convolved with that many filters.
+
+959
+02:08:57,680 --> 02:09:00,880
+How much we specified when we define the layers.
+
+960
+02:09:00,880 --> 02:09:10,880
+So if we specified two filters in this convolution layer, then each input channel will be convolved with two filters, and each of these filters will be different.
+
+961
+02:09:10,880 --> 02:09:13,840
+So in this case, we will get six heat maps.
+
+962
+02:09:13,840 --> 02:09:29,519
+But if we continue to do this and we wanted to stack convolution layers after each other, then each of these convolution layers would multiply the number of possible channels of these images, so it would explode combinatorically.
+
+963
+02:09:29,520 --> 02:09:41,680
+So in order to avoid this, the heat maps coming from the matching filters will be added together and also a scalar bias parameter will be added to them as well.
+
+964
+02:09:41,680 --> 02:09:45,760
+Okay, so when we have a given number of
+
+965
+02:09:48,480 --> 02:10:15,600
+like for example we have P number of input channels and we apply a convolution layer with Q filters, then these Q filters will actually have P channels individually, but these will be added together and at the end of the at the at the eventually, we will have Q output channels that is this number is matching the number of uh filters that we specify in the convulsion layers in PyTorch.
+
+966
+02:10:15,600 --> 02:10:21,920
+Okay, so these details, the multi-channel cases of the convolutional layer.
+
+967
+02:10:21,920 --> 02:10:30,720
+These are not part of the material to be learned, but I disclosed I disclosed the details for those who are interested.
+
+968
+02:10:30,720 --> 02:10:43,039
+Okay, this has to be learned when you are using a convolutional layer on a multi-channel image, then the output channel number will be the same how many filters we specify in the convolutional layers.
+
+969
+02:10:43,039 --> 02:10:50,960
+This is the only thing that needs to be learned about multi-channel convolutions, and the implementation details are not part of the material, okay?
+
+970
+02:10:50,960 --> 02:10:54,079
+Because of this symbol here.
+
+971
+02:10:54,079 --> 02:10:55,600
+So, what have we achieved?
+
+972
+02:10:55,600 --> 02:11:13,279
+We have the convolution layer and inside these, there are these learned filters, and now the neural network is able to automatically learn these filters, these patterns to be recognized, which are helpful in the solution of the problem and reducing the loss.
+
+973
+02:11:13,279 --> 02:11:15,039
+Okay, as an optimization task.
+
+974
+02:11:15,039 --> 02:11:26,239
+So it automatically can decide which patterns are useful and what pattern should each filter in these convolutional layers be.
+
+975
+02:11:26,239 --> 02:11:42,800
+And on the heat map, so on the outputs of these convolution layers, the bright pixels, so the pixels with the high values indicate those positions in the original image where these simple patterns in the filters could be detected as much as possible.
+
+976
+02:11:42,800 --> 02:11:45,359
+So, what are the limitations of this?
+
+977
+02:11:45,360 --> 02:11:54,560
+The problem is that we have very simple patterns of 3x3 or maybe five by five pixels, the content of the filters.
+
+978
+02:11:54,560 --> 02:12:02,960
+Now when we apply convolution layer on an image, a high resolution image, then we get a high resolution heat map, and of course, there will be
+
+979
+02:12:04,159 --> 02:12:16,000
+bright pixels in this heat map where the original patterns could be located in the image, but still we still have a high resolution image, and how do we work with that?
+
+980
+02:12:16,000 --> 02:12:23,760
+We may be able to apply other convolutional layers, but it still outputs a high-resolution image.
+
+981
+02:12:23,760 --> 02:12:36,720
+So if we wanted to solve for example a classification task, for a classification task we, would need fully connected layers, neurons that produce this eventual probability vector that will
+
+982
+02:12:37,600 --> 02:12:40,800
+be the estimated probabilities for each category.
+
+983
+02:12:40,800 --> 02:12:56,960
+But we cannot connect fully connected layers to this heat map because it's still high resolution and we have the same problem as originally that the fully connected layers have to learn a set of weights at each location of the image, okay, independent weights, and that's a problem.
+
+984
+02:12:56,960 --> 02:12:59,039
+So what can we do?
+
+985
+02:12:59,840 --> 02:13:04,960
+We can maybe take the contents of the heat map, so the detections of the individual patterns.
+
+986
+02:13:04,960 --> 02:13:20,399
+There can be many patterns and many different channels of these heat maps and shrink the resolution of these heat maps to bring closer the individual small pattern detections on these heat maps.
+
+987
+02:13:20,159 --> 02:13:25,920
+So, for this purpose, on these heat maps, we could apply some sort of downscaling operation.
+
+988
+02:13:25,920 --> 02:13:37,600
+We have the average pooling layer, which takes these blocks of maybe 2 by 2 or n by n, it splits up the input image or the input image to this layer.
+
+989
+02:13:37,600 --> 02:13:52,239
+So it may be a heat map coming from a convolutional layer into these blocks, and each block the values of the pixels in each block are averaged out, and a single value is going to be outputted in place of the block.
+
+990
+02:13:52,239 --> 02:14:06,000
+So if we have this two by two block sized average pooling layer, then the resulting image will have resolution reduced to half across each each dimension.
+
+991
+02:14:06,000 --> 02:14:19,519
+Another version of this downsampling or downscaling or pooling layer is the max pooling layer where from each book each block we take the maximal element and that is going to be taken to the output.
+
+992
+02:14:19,520 --> 02:14:22,960
+So why is this down sampling layer useful?
+
+993
+02:14:22,960 --> 02:14:29,520
+So imagine that we have some high-resolution image and we apply a convolutional layer with many filters.
+
+994
+02:14:29,520 --> 02:14:39,680
+The many different filters have small patterns that the neural network learned, and it can recognize these maybe three by three patterns, but not larger patterns.
+
+995
+02:14:39,680 --> 02:14:45,279
+There are many filters, so there will be multiple channels in the output of the convolutional layers.
+
+996
+02:14:45,279 --> 02:14:57,359
+So in the multiple channels of this heat map, the output of the convolutional layer, we will have the locations for the detections of the different patterns corresponding to each filter.
+
+997
+02:14:57,360 --> 02:15:04,880
+And then we apply a downsampling across the spatial dimensions of these these heat maps.
+
+998
+02:15:04,880 --> 02:15:17,039
+We do this independently, so we apply this independently for each channel of the heat map, but the the different detections in these heat maps get closer to each other.
+
+999
+02:15:17,039 --> 02:15:22,000
+And let's say that in the original image or original heat maps, we had two detections.
+
+1000
+02:15:22,000 --> 02:15:30,640
+Maybe they were different types of detections in different heat maps, but spatially they were from each other with by a distance of 5.
+
+1001
+02:15:30,640 --> 02:15:38,079
+And this is too distant to be recognized by a next convolutional layer, a subsequent convolution layer, and to be combined.
+
+1002
+02:15:38,079 --> 02:15:57,680
+But if we downscale the resolution of these heat maps, then these two detections or these multiple detections that are close to close to each other but not close enough to each other, they get closer to each other, maybe from a distance of five, they are downscaled with this layer to a distance of two.
+
+1003
+02:15:57,680 --> 02:16:23,039
+And that means that after we applied this downsampling layer, this max pooling layer, on these downsampled heat maps, these multi-channel heat maps, we can apply again a convolution layer that will try to learn patterns, but it will not search these patterns in the original image at the full resolution, but it will search patterns in these downsampled heat maps.
+
+1004
+02:16:23,039 --> 02:16:31,199
+And this means that it can learn patterns which will detect certain combinations of different patterns.
+
+1005
+02:16:31,199 --> 02:16:46,639
+And now the filters, may be three by three filters in this second convolution layer, actually correspond to larger regions in the input image, so maybe a region of six by six or seven by seven or so it can be calculated actually.
+
+1006
+02:16:46,639 --> 02:17:05,039
+So indirectly, the second layer will be responsible for the detection of larger patterns in the original image through the detection of smaller patterns in these down sampled heat maps that are coming out from the first convulsion layers and downsampled by the pooling layer.
+
+1007
+02:17:05,040 --> 02:17:56,719
+So actually, the subsequent convulsion layers can learn to combine these smaller detections into larger detections, and maybe if the first convolution layers learn to detect, for example, edges of different orientations, some color transitions, and stuff like that, maybe corners, then the second and third and subsequent convolution layers that work on the outputs of these first convolutional layers and there are subsequent down sampling down sampling operations to bring these detections close to each other, then the next convolution layers will be able to combine together these different detections, maybe these different edge detections with different orientations, and maybe can detect actual geometric shapes like little circles or little rectangles or things like that
+
+1008
+02:17:57,520 --> 02:18:03,760
+in the output image indirectly by working on the outputs of the first convolutional layer.
+
+1009
+02:18:03,920 --> 02:18:28,079
+And then even further into the network, the subsequent convolution layers will work on the outputs of the previous convolution layers, and sometimes there are downsampling operations, and thus the convulsion layers at the end of the network, so like fifth, six convulsion layers, will actually implement the recognition of large patterns.
+
+1010
+02:18:28,079 --> 02:18:35,280
+That may correspond to entire objects or parts of objects in the original input image.
+
+1011
+02:18:35,280 --> 02:18:41,200
+Okay, so what we have here is the classical convolutional network architecture.
+
+1012
+02:18:41,200 --> 02:18:47,200
+This was defined by Jan Le Cann from in 1998.
+
+1013
+02:18:47,200 --> 02:18:53,600
+And the general architecture is that we have alternating convolution layers and pooling layers.
+
+1014
+02:18:53,600 --> 02:19:09,600
+So convolution layers can learn to detect patterns in the input image, and then these detections that are output by these convolution layers can be downsampled, and the detections in these heat maps, can be brought closer to each other.
+
+1015
+02:19:09,600 --> 02:19:24,000
+And then the subsequent layer, the second layer of uh second convolutional layer, can work on these downscaled heat maps, and they will be actually, responsible for the detection of larger patterns in the original image.
+
+1016
+02:19:24,000 --> 02:19:29,440
+Okay, so what it implements is a hierarchical pattern recognition.
+
+1017
+02:19:29,440 --> 02:19:39,039
+And these pattern recognition, the parts of this pattern pattern recognition system are automatically learned through the optimization of the loss function.
+
+1018
+02:19:39,040 --> 02:19:50,399
+By applying multiple layers of convolution and alternating convolution and pooling layers, we will gradually decrease the resolution of the heat maps.
+
+1019
+02:19:50,399 --> 02:19:53,440
+There will be multiple more and more heat maps usually.
+
+1020
+02:19:53,440 --> 02:20:07,600
+So multiple channels and each channel will be responsible for the detect detection of certain patterns, certain objects, but the spatial position will be gradually lost in these.
+
+1021
+02:20:07,600 --> 02:20:21,840
+But this is not a problem because in if we are solving, for example, a classification problem, it is less important to know the exact position of the object in the image, but we have to know whether a certain object is inside the image or not.
+
+1022
+02:20:21,840 --> 02:20:34,959
+Okay, so after we applied the multiple steps of these convolutional layers and pooling layers together, then we will have a lot of very small resolution heath maps generally, and these can be now
+
+1023
+02:20:36,319 --> 02:20:38,319
+flattened out into a simple vector
+
+1024
+02:20:39,360 --> 02:20:45,280
+and then it can be processed with a simple multi-layer percept from a series of fully connected layers.
+
+1025
+02:20:45,280 --> 02:20:52,000
+Okay and the last fully connected layer can have a shape that is appropriate for the solution of the task that we want.
+
+1026
+02:20:52,000 --> 02:21:01,680
+For example, if we want to classify handwritten digits, then the last layer should be a fully connected layer with 10 neurons outputting probabilities.
+
+1027
+02:21:01,680 --> 02:21:06,719
+Okay, we need of course the softmox activation function if we need probabilities at the end.
+
+1028
+02:21:06,719 --> 02:21:12,000
+And we can apply the cross-entropy loss.
+
+1029
+02:21:12,000 --> 02:21:40,879
+Okay, so such a convolutional network through these alternating use of convolutional layers and pooling layers can implement a sort of hierarchical pattern recognition system and it can learn the learn meaningful patterns that help in the the classification task or maybe regression task or whatever we are solving.
+
+1030
+02:21:40,880 --> 02:21:52,639
+An important thing to note is that a convolution operation can be defined over not only two dimensions but over one dimension, three dimensions, and more dimensions as well.
+
+1031
+02:21:52,639 --> 02:21:57,520
+So, for example, convolutional layer can be defined in a one-dimensional form as well.
+
+1032
+02:21:57,520 --> 02:22:05,920
+In this case, we will have an input sequence, so this can be applied for example to recognize patterns in time series.
+
+1033
+02:22:07,040 --> 02:22:10,799
+And then the filter is going to be a one-dimensional vector as well.
+
+1034
+02:22:10,799 --> 02:22:18,719
+And we just take the dot product of the filter with the covered part of the input, and that will produce a single value.
+
+1035
+02:22:18,719 --> 02:22:25,680
+And we can just slide this vector over a slice of this time series.
+
+1036
+02:22:25,680 --> 02:22:36,559
+Okay, so this is a one-dimensional convolution layer, but there can be three-dimensional convolutional layers as well if we are working with volumetric data, for example, we have some medical imaging
+
+1037
+02:22:37,520 --> 02:22:41,760
+data like MRI scans or CT scans, then
+
+1038
+02:22:43,280 --> 02:22:56,399
+these will have a volumetric form in three dimension so a three-dimensional commotion layer with three-dimensional filter tensor can be applied on these.
+
+1039
+02:22:56,399 --> 02:23:07,840
+At the end of the lecture, I will explain the difference between invariance and equivariance, these two properties, especially with respect to the translation operation.
+
+1040
+02:23:07,840 --> 02:23:13,200
+So first consider this f function and let this f function be now the neural network.
+
+1041
+02:23:13,200 --> 02:23:20,239
+Okay, I'm now a whole neural network, the convolutional neural network, not just a layer, but the whole neural network, it's a function, of course.
+
+1042
+02:23:20,319 --> 02:23:23,920
+Uh, and in this case, let's say that it's a classification
+
+1043
+02:23:25,200 --> 02:23:26,959
+neural network.
+
+1044
+02:23:26,960 --> 02:23:31,520
+So it gets an image and it will output one of the category labels.
+
+1045
+02:23:31,840 --> 02:23:38,639
+If it has a if it gets an image as input that contains a cat, then it will produce the
+
+1046
+02:23:40,000 --> 02:23:43,680
+estimate for the category label the cat.
+
+1047
+02:23:43,680 --> 02:24:04,719
+And when we take the same image and we translate the content of it, so maybe some pattern inside the pattern of the cat will be moved to another location inside the image, then we expect the convolutional neural network, the whole neural network, to still output the category label estimate that there is a cat in the image.
+
+1048
+02:24:04,719 --> 02:24:17,280
+So this means that we apply the transform, we apply the transformation on the image, and the outputs of f, the function, the neural network, hasn't changed.
+
+1049
+02:24:17,280 --> 02:24:19,760
+We call this translational invariance.
+
+1050
+02:24:19,760 --> 02:24:30,159
+So we can say that the F-punction, the neural network, the entire neural network, is invariant to this S translation transformation.
+
+1051
+02:24:30,559 --> 02:24:36,719
+So in short, a convolutional neural network is ideally invariant to translation.
+
+1052
+02:24:36,719 --> 02:24:40,479
+Okay, invariant means that it's not changing.
+
+1053
+02:24:40,479 --> 02:24:44,159
+Okay, that's very where this term comes from.
+
+1054
+02:24:44,159 --> 02:24:47,360
+Now, the other term equivariance.
+
+1055
+02:24:47,360 --> 02:24:53,920
+Again, we have this f-function, but now consider that this is just a convolutional layer that produces a heat map.
+
+1056
+02:24:53,920 --> 02:25:07,600
+It has some LERT filters and based on these filters it will recognize some sort of patterns and in the heat map in the output it will mark those places where the pattern was recognized.
+
+1057
+02:25:07,600 --> 02:25:15,280
+So in this case, if we input an image of a cat into this convolutional layer and now it's just a single layer, then
+
+1058
+02:25:16,239 --> 02:25:22,239
+maybe the filter will recognize the for example the fur of the cat.
+
+1059
+02:25:22,239 --> 02:25:30,399
+Okay, and there and in the resulting heat map, there will be the locations of the pixels of the cat.
+
+1060
+02:25:30,399 --> 02:25:46,960
+And now if we apply this translation transform on the image and the cat will be moved to a different location in the input image, then if we apply again this same convolutional layer, then it is not surprising that the heat map will also change and those
+
+1061
+02:25:48,319 --> 02:26:00,319
+locations where the fur of the cat, the texture of the fur of the cat was detected in the original input image, those locations are marked in the heat map as well.
+
+1062
+02:26:00,319 --> 02:26:10,000
+But these detections were eventually approximately, of course, because not maybe not exactly, but approximately, they were moved to a different location.
+
+1063
+02:26:10,000 --> 02:26:13,200
+So then we have a convolution layer SF and
+
+1064
+02:26:14,479 --> 02:26:33,840
+the input into this convolution layer the original input image and then the translated input image, then we should get from these two inferences first one heat map and then such a heat map that is transformed in a similar way as the original image.
+
+1065
+02:26:33,840 --> 02:26:50,399
+So what we can say now is that F in this case the convolution layer is translation equivariant and not invariant because the output changed as well in this case but equivariant because the output changed in that way how the input was changed.
+
+1066
+02:26:50,399 --> 02:26:56,799
+Okay so we can say that the convolution layer is translation equivariant.
+
+1067
+02:26:56,800 --> 02:27:02,399
+And in this case, the term equivariant means that two things are equally changing.
+
+1068
+02:27:02,399 --> 02:27:08,559
+Okay, so how the input is changed, the same way the output is changed.
+
+1069
+02:27:08,559 --> 02:27:15,760
+Okay, so these two properties of the convolutional network and the conversion layer should be distinguished.
+
+1070
+02:27:15,760 --> 02:27:25,440
+This is the end of the lecture and in the beginning of the next lecture we will continue working with the convolutional network.

@@ -1,0 +1,3203 @@
+1
+00:00:00,480 --> 00:00:06,320
+Welcome to the eighth lecture of the Deep Network Development course.
+
+2
+00:00:06,320 --> 00:00:11,040
+Let's begin with a quick recap of the previous lecture.
+
+3
+00:00:11,040 --> 00:00:31,439
+In the beginning of the previous lecture, we learned about evaluation metrics, which can be used as a measure of performance for our models, but they provide results in a way that is much more understandable, interpretable for humans compared to simple loss function values.
+
+4
+00:00:31,440 --> 00:00:42,880
+Following that, we have returned to our well-known multi-layer perceptor models and we have seen how can they be used for simple image processing tasks.
+
+5
+00:00:42,880 --> 00:00:52,320
+An example for such tasks was the handwritten digit recognition classification into 10 categories of the MNIST dataset.
+
+6
+00:00:52,320 --> 00:00:59,679
+This was a very simple problem involving involving only low resolution images of these handwritten digits.
+
+7
+00:00:59,679 --> 00:01:14,879
+But still, since we have now much more input variables than before, in the case of previous tabular datasets, our neural networks will have consequently much more parameters as well.
+
+8
+00:01:14,879 --> 00:01:21,920
+However, the proper training of models with more and more parameters, would require more and more training data as well.
+
+9
+00:01:21,920 --> 00:01:29,679
+Otherwise, we are risking a serious overfitting of the neural network to the limited training data that we have.
+
+10
+00:01:29,680 --> 00:01:56,239
+However, above a certain point, we will find it increasingly harder to acquire more labelled training data, either because it is too expensive to provide labels for the data points, to annotate these data points, or because we would like to learn some more specific task that involves data that is maybe not widely available to the public, or so.
+
+11
+00:01:56,240 --> 00:02:09,759
+And then we simply cannot provide enough data to train our model with lots of parameters appropriately, then we might need to turn to other methods to reduce the effects of overfitting.
+
+12
+00:02:09,759 --> 00:02:17,680
+We have learned about several of these techniques in previous lectures, and actually, one of them was to try to obtain more training data.
+
+13
+00:02:17,680 --> 00:02:22,160
+But what if we simply cannot obtain more training data?
+
+14
+00:02:22,159 --> 00:02:29,599
+In this case, we might be able to turn to the so-called data augmentation techniques.
+
+15
+00:02:29,599 --> 00:02:49,360
+Data augmentation is about taking our existing dataset and trying to apply such transformations on the individual data points that change these data points a little bit in a way that they become different enough from the original data point, but they still are aligned with the
+
+16
+00:02:50,319 --> 00:02:53,680
+more or less aligned with the distribution of the data.
+
+17
+00:02:53,680 --> 00:03:20,960
+So, for example, when we are applying data augmentation techniques on such photos, for example, of hamsters, then just simply applying affine transforms and some color modifications of these images will create such images that will still contain hamsters, but they are different from our existing examples and they almost count as individual new data points.
+
+18
+00:03:20,960 --> 00:03:32,960
+So while in reality we didn't acquire any new data points, but still we could increase the variety of our data and thus our neural network will have a harder time to overfit to it.
+
+19
+00:03:32,960 --> 00:03:46,400
+When we are using data augmentation techniques on images, especially on this kind of general looking photos, then we usually have a large variety of potential transformations that we can choose from to apply.
+
+20
+00:03:46,400 --> 00:03:51,680
+But we might have more specific tasks like handwritten digit classification.
+
+21
+00:03:51,680 --> 00:03:53,759
+In that case, for example, we cannot apply
+
+22
+00:03:55,759 --> 00:03:57,439
+some of the transforms
+
+23
+00:03:58,319 --> 00:04:06,560
+like flipping horizontally or vertically a digit would prop would possibly corrupt the label of the image.
+
+24
+00:04:06,560 --> 00:04:14,240
+When we are not working with visual data, we usually have a much more limited choice of data augmentation techniques.
+
+25
+00:04:14,240 --> 00:04:21,280
+But one of the techniques that is generally applicable to any type of data is the addition of noise.
+
+26
+00:04:21,280 --> 00:04:33,120
+Random noise can be added to images, but we can also add random noise to, for example, tabular data sets, where the input variables have some arbitrary fixed meaning.
+
+27
+00:04:33,120 --> 00:04:45,840
+Adding random noise to the data points during training will prevent the network from memorizing specific but unimportant details of individual data points from the training set.
+
+28
+00:04:45,840 --> 00:05:00,639
+Instead, as the individual input variable values are constantly being changed and modified, the network is forced to focus on the more general structure of the data and learn from that.
+
+29
+00:05:00,639 --> 00:05:13,199
+And of course it is important to note that this random noise should be changing constantly and in each iteration a different addition of random noise should be generated.
+
+30
+00:05:13,199 --> 00:05:17,439
+A special type of noise is the dropout noise.
+
+31
+00:05:17,439 --> 00:05:37,439
+When we are applying this dropout technique, this means that during the neural network training, in each iteration we take take each each individual neuron and with a given predefined chance like 20% chance we just zero out hide the output of the that specific neuron.
+
+32
+00:05:37,439 --> 00:05:50,240
+And that means that all subsequent neurons that are working with this previous value that was hidden will receive a zero value instead of the real output value of that neuron.
+
+33
+00:05:50,240 --> 00:06:03,920
+This way dropout and actually other types of noise can be applied not only on the input variables but on intermediate variables, the outputs of the neurons in intermediate layers of the neural network.
+
+34
+00:06:03,920 --> 00:06:14,160
+As this way, in each iteration we just train a fraction of the weights of the neural network, the training time becomes longer, the training slows down.
+
+35
+00:06:14,160 --> 00:06:23,439
+But meanwhile, the train model will become much more robust and it will be less likely to overfit to the data.
+
+36
+00:06:23,439 --> 00:06:34,720
+So, in conclusion, with these data augmentation techniques, we can achieve a somewhat similar effect to that if we just obtained more training data.
+
+37
+00:06:34,720 --> 00:06:48,879
+Following this, we continue to deal with the image processing tasks and we actually check the performance of multi-layer perceptron networks on image processing tasks that involve high-resolution images.
+
+38
+00:06:48,879 --> 00:07:01,200
+And what we have seen that on more complex tasks like the image net, image Classification Challenge, a simple multilayer perceptron completely fails to learn anything useful.
+
+39
+00:07:01,199 --> 00:07:03,520
+So, what was the reason for this?
+
+40
+00:07:03,519 --> 00:07:19,839
+Well, one of the main problems with the multilayer perceptron networks and the fully connected layers, which are the main building blocks of this network, is that they learn a unique set of weights to process each individual input variable.
+
+41
+00:07:19,759 --> 00:07:29,520
+And why this approach is mostly suitable to learn to process most of the tabular data sets where the input variables have a fixed meaning, a fixed unique meaning.
+
+42
+00:07:29,519 --> 00:07:33,600
+In case of images and actually time series as well.
+
+43
+00:07:33,600 --> 00:07:40,400
+The input variables, which are the pixels of an image, they don't have a fixed meaning.
+
+44
+00:07:40,400 --> 00:07:45,280
+So if images in the dataset can contain different types of content, then
+
+45
+00:07:46,160 --> 00:08:11,600
+in individual images this content can be placed at different locations so in one image for example a cat's head might be in the center that means that those input variables which represent the middle of the image, those will contain information about the cat, but in another case the cat's head may be in the top left corner and then different variables will represent the information about the cat's head.
+
+46
+00:08:11,600 --> 00:08:22,800
+So when a multi-layer perceptron or fully connected layer learns to recognize a cat's head in the top left corner, that doesn't mean automatically that it can recognize this pattern anywhere else in the image.
+
+47
+00:08:22,800 --> 00:08:28,959
+Okay, this is just simply not ideal for image processing tasks or similar tasks.
+
+48
+00:08:28,960 --> 00:08:39,600
+And also it was mentioned that these kind of networks and layers ignore the relationships between uh input variables which are in the same neighborhood.
+
+49
+00:08:39,600 --> 00:08:42,560
+Okay, so for example, adjacent pixels.
+
+50
+00:08:42,560 --> 00:09:09,439
+So in order to create a new architecture that is more suitable for image processing, uh we needed something that meets our requirements, and for this reason, we defined a two-dimensional discrete convolution where we take an input image and we take another matrix, a filter, and we've placed this filter matrix into different locations of the image to cover different areas of the image.
+
+51
+00:09:09,440 --> 00:09:20,560
+And for each possible placement, we multiplied the values in the covered part of the image with the values in the filter at the matching locations.
+
+52
+00:09:20,960 --> 00:09:31,360
+We obtained a series of products this way, and we just added together these products and produced the single value here, the E11.
+
+53
+00:09:31,360 --> 00:09:42,240
+And from these output values, following the arrangement of the placements, the possible placements, we formed an output image as well, which we called a heat map.
+
+54
+00:09:42,240 --> 00:09:49,040
+Then with a simple example, we actually checked out that how does this convolution work?
+
+55
+00:09:49,039 --> 00:10:02,160
+And it turned out that the heat map will indicate those locations in the input image, where the pattern of the covered area in the input image is highly matching with the pattern inside the filter.
+
+56
+00:10:02,159 --> 00:10:27,840
+And here, this pattern inside the filter, this pattern that we are trying to recognize in the input image, we don't have to set the values of this pattern, this filter, manually, but we can learn these values as parameters of a neural network as this convolution operation will be part of a so-called convolutional layer, and we can build up neural networks from these convolutional layers and other layers, of course.
+
+57
+00:10:27,840 --> 00:10:36,799
+We can create a network that, for example, gets images as inputs and outputs some class probabilities, so it is trained for classification.
+
+58
+00:10:36,800 --> 00:11:00,240
+We can define a loss function between these predicted class probabilities and some true uh class labels, and we can just use the already well known gradient descent to change these parameters, change the patterns that are being recognized in the input image in a way to minimize the value of the loss function.
+
+59
+00:11:00,240 --> 00:11:16,800
+So ideally, this neural network will be able to automatically learn such filters that will help recognizing such patterns in the input images that are helpful in distinguishing the different categories, for example.
+
+60
+00:11:16,800 --> 00:11:30,960
+A single filter can, of course, only learn to recognize a single pattern in an image, so, in order to be able to learn to recognize multiple filters at the same time, we need to apply multiple filters on the input image.
+
+61
+00:11:30,960 --> 00:11:36,720
+This of course produces multiple heat maps as well, and since there are multiple heat maps.
+
+62
+00:11:36,720 --> 00:11:37,440
+Mtiulple heat maps
+
+63
+00:11:38,399 --> 00:11:42,639
+can also be called as multi-channel heatmap images.
+
+64
+00:11:42,639 --> 00:11:47,360
+And these can be inputs to subsequent convolutional layers.
+
+65
+00:11:47,360 --> 00:11:54,559
+So a convolutional layer has to be prepared to work with multi-channel images, multiple images simultaneously.
+
+66
+00:11:54,560 --> 00:12:02,480
+And we learned about the details of how this multi-channel convolutional layer works in the previous lecture.
+
+67
+00:12:02,480 --> 00:12:32,960
+What needs to be memorized is that if we are working with PyTorch and we are using the PyTorch, Torch NN Conf2D convolutional layers, then if we have an input image to this convolution layer with P input channels and we specify a filter number in this convolution layer of Q filters, then we will have an output from this layer that includes Q output channels.
+
+68
+00:12:32,960 --> 00:12:48,960
+So these convolution layers are good at detecting these small patterns in the input images, but the problem is that the outputs of these convolution layers are heat maps that are still of high resolutions, similarly to the input images.
+
+69
+00:12:48,960 --> 00:12:56,000
+That means that the individual detections marked in the heat maps are far from each other.
+
+70
+00:12:56,000 --> 00:13:14,800
+In order to bring them closer to each other and in order to be able to combine them together, maybe different types of detections coming from different channels of the heat maps, we can take these heat maps and reduce their resolution through some sort of downsampling or downscaling.
+
+71
+00:13:14,800 --> 00:13:19,439
+For this aim, we can use the max pooling or average pooling layers.
+
+72
+00:13:19,440 --> 00:13:35,920
+We just simply take an input image or heat map and divide it up to blocks, for example, to blocks of 2 by 2, and they reuse these blocks into single values through the maximum or the average operations.
+
+73
+00:13:35,920 --> 00:13:44,960
+So we can apply these pooling layers on the outputs of the convolutional layers and the results are going to be the downscaled heath maps.
+
+74
+00:13:44,960 --> 00:14:11,920
+And this means that the detections that were marked on the in the heat maps they will get closer to each other spatially, so a subsequent convolution layer can be applied on these downscaled heat maps and even with a smaller filter size, this convolutional layer can detect such patterns in these downscaled heat maps that correspond to larger patterns in the input image.
+
+75
+00:14:11,920 --> 00:14:20,160
+So this way, this second convolutional layer can learn to combine the detections of small patterns
+
+76
+00:14:22,159 --> 00:14:28,000
+given by the first convolutional layers into more complex detections.
+
+77
+00:14:28,000 --> 00:14:46,960
+And with this strategy, by applying convolutional layers and pooling layers in an alternating fashion, we can build up the classical convolutional network architecture and these alternating convolutional and pooling layers can actually implement a sort of hierarchical structure in
+
+78
+00:14:48,159 --> 00:14:50,000
+pattern recognition.
+
+79
+00:14:50,080 --> 00:15:00,559
+In the network as we progress with the convolution and tooling layers the resolution of the image the heat map will become smaller and smaller.
+
+80
+00:15:00,560 --> 00:15:22,240
+We usually have more and more convolutional channels and when the heat map size the heat map resolution is small enough then these can be reshaped into a single vector flat turned out and then we can apply the ordinary fully connected layers and the end of the network can be adapted to the task that we want to solve.
+
+81
+00:15:22,240 --> 00:15:27,840
+For example, here it's NVA classification.
+
+82
+00:15:27,840 --> 00:15:46,480
+So with this architecture, the convolutional layer can learn to recognize not just small patterns but larger, higher-level patterns, recognize complete objects in images as a hierarchical structure, hierarchical combinations of several smaller and simpler patterns.
+
+83
+00:15:46,480 --> 00:15:51,040
+Okay, so this is how these convolutional networks work.
+
+84
+00:15:51,360 --> 00:15:55,040
+Alright, let's check out the implementation in PyTorch.
+
+85
+00:15:55,200 --> 00:16:06,160
+But before we check the PyTorch implementation of the convolutional network, let's think back for a moment for the implementation of the multileader perceptron in PyTorch.
+
+86
+00:16:06,159 --> 00:16:19,920
+Then we are defining our neural network architecture, we have to subclass the nn the torch nn.module class, and usually we will override two functions inside this new class.
+
+87
+00:16:19,920 --> 00:16:29,440
+One of them will be the constructor, and we have to define all the neural network layers in this constructor where there are parameters.
+
+88
+00:16:29,440 --> 00:16:35,519
+We usually also have to override the forward function, this will be the implementation of the hypothesis function.
+
+89
+00:16:35,519 --> 00:16:40,480
+So this is what implements the feed forward phase of the network.
+
+90
+00:16:40,480 --> 00:16:44,480
+It computes the label estimates from the input.
+
+91
+00:16:44,480 --> 00:16:49,840
+In the case of the multi-layer perceptron, we were operating with fully connected layers.
+
+92
+00:16:49,840 --> 00:17:08,000
+And with fully connected layers, these are the tensor shapes that fully connected layers expect as input and provide as output, we will have a first batch dimension because we are applying the neural network on batches of data generally.
+
+93
+00:17:08,000 --> 00:17:28,960
+So therefore, the shapes of the intermediate tensors that are produced by the individual layers and taken as input as subsequent layers, they will have a batch dimension first, and the second dimension will be the length of the vector that is given by the neural network layer.
+
+94
+00:17:28,960 --> 00:17:47,919
+So if these are fully connected layers, for example this first fully connected layer has 20 neurons and it means that each neuron will output a single value and these are arranged into a vector, so the tensor will have the output of this fully first fully connected layer
+
+95
+00:17:48,960 --> 00:17:54,320
+will be a tensor with shape uh that has a second dimension length of twenty.
+
+96
+00:17:54,319 --> 00:17:56,960
+Okay, matching the number of neurons that we have.
+
+97
+00:17:57,120 --> 00:18:09,759
+And of course the input shape will have the input variables, the number of input variables as the input dimension, and we will consistently have the batch size as first dimension.
+
+98
+00:18:09,759 --> 00:18:13,759
+Okay, so these tensors are two-dimensional.
+
+99
+00:18:13,759 --> 00:18:17,039
+What about the convolutional network.
+
+100
+00:18:17,039 --> 00:18:35,279
+In this case we define our classes in a similar way and we have to define a constructor as well and besides the creation of the fully connected layers at the end of the convolutional network, we will of course have convolutional layers in two dimensions.
+
+101
+00:18:35,279 --> 00:18:40,400
+These are going to be the torch nn.com2d layers.
+
+102
+00:18:40,400 --> 00:18:45,839
+And following the convolutional layers, we will have the max pooling layers or average pooling layers.
+
+103
+00:18:45,839 --> 00:18:50,720
+Here we use the max pool 2D neural network layers.
+
+104
+00:18:50,720 --> 00:19:00,720
+It is not necessary that these are strictly alternating, so we can have, for example, multiple convolutional layers before we apply a max pooling or average pooling layer.
+
+105
+00:19:00,720 --> 00:19:23,759
+Here we use this nn.sequential, which is just a container type like a list for nn modules, so for neural network layers, and we wrap a convolutional layer, a non-linearity, so activation function, LILU this time, and the pooling layer into this NN sequential block.
+
+106
+00:19:23,759 --> 00:19:29,680
+We will have two of these blocks and then three fully connected layers.
+
+107
+00:19:29,680 --> 00:19:39,359
+The forward function will follow a similar logic to the multi-layer pair septtron case in the case of the convolutional layer network as well.
+
+108
+00:19:39,360 --> 00:19:54,559
+So we just use our convolutional blocks, the sequential modules, objects and the layers, and we just call them as functions in the appropriate order in the forward function.
+
+109
+00:19:54,559 --> 00:20:07,360
+Following the convolutional pooling layers, we will have uh fully connected layers and via convolutional and pooling layers work with images, fully connected layers work with vectors.
+
+110
+00:20:07,360 --> 00:20:12,799
+So we will have a reshape operation following the convolutional layers.
+
+111
+00:20:12,799 --> 00:20:16,160
+We will see just in a minute how this operates.
+
+112
+00:20:16,160 --> 00:20:29,519
+And of course, if we have activation functions and these are not defined as part of sequential blocks, so between the fully cranked layers, then we have to call them manually in the forward function.
+
+113
+00:20:29,519 --> 00:20:42,799
+When we work with images instead of vectors we still apply our neural networks on a batch of images at the same time, so we will have a leading batch dimension here as well.
+
+114
+00:20:42,799 --> 00:21:00,640
+But instead of just simply a second dimension for the vector lengths, we will have the resolution of the images as the two trailing dimensions, and we will have the second dimension as the channel dimension because we can already have multi-channel images in the input.
+
+115
+00:21:00,640 --> 00:21:09,120
+When we are working with color images, those will usually have a shape of three by some dimension and some dimension.
+
+116
+00:21:09,120 --> 00:21:17,039
+Okay, and of course it can have a batch diet batch size dimension in the beginning if we are working with batches of color images.
+
+117
+00:21:17,039 --> 00:21:25,520
+This dimension order where after the batch dimension we have the channel dimension, and following that, only we have the resolution of the image.
+
+118
+00:21:25,519 --> 00:21:33,359
+This is called channel first dimension order and this is the default behavior in PyTorch.
+
+119
+00:21:33,360 --> 00:21:52,880
+In other libraries it might be swabbed so there is another format called channels last axis order or dimension order, then after the bedside we first have the image resolution and then as the last dimension we have the channel number.
+
+120
+00:21:52,880 --> 00:22:05,760
+So PyTorch folllows the channel first axis order or dimension order by default, so the tensors that these neural network layers expect uh will have a shape compatible with this.
+
+121
+00:22:05,759 --> 00:22:21,039
+However, when we are loading images from the disk from files or we are visualizing images, the typical channel order that Python image processing libraries or image visualization libraries use is a different order.
+
+122
+00:22:21,279 --> 00:22:23,520
+This is going to be the channel last order.
+
+123
+00:22:23,519 --> 00:22:29,840
+So for example, when we are loading images from files with the OpenCV or Seekit image,
+
+124
+00:22:30,799 --> 00:22:35,760
+then this would look like batch size 32, 32, and then one at the end.
+
+125
+00:22:35,759 --> 00:22:46,720
+And also when we are visualizing images with for example Matplotlib, of course we can use CKT image or OpenCV as well for visualizations.
+
+126
+00:22:46,720 --> 00:22:47,200
+Then again
+
+127
+00:22:48,160 --> 00:22:53,920
+the channel last access order will be the default order.
+
+128
+00:22:53,920 --> 00:23:06,000
+So usually when we want to implement the training of neural networks for images, then first we generally have to load these image files into NAMPI arrays.
+
+129
+00:23:06,000 --> 00:23:15,840
+We can do our pre-processing operations and then before feeding them into the neural network for training or evaluation, we have to change the channel order.
+
+130
+00:23:15,839 --> 00:23:20,400
+In NumPy we have swap axis or transpose operations.
+
+131
+00:23:20,400 --> 00:23:30,559
+In torch, we have, for example, the permut operation that can change the order of the axis of a tensor.
+
+132
+00:23:30,559 --> 00:24:03,120
+And again, when we are finished with training and we want to just evaluate the neural network, and that is especially true in that case when we want to, for example, visualize heat maps, or our neural network is not a classification neural network, but is it predicts images, its output are images, then these images uh for these images in order to be visualized, we have to change back the channel order again to channel last um axis order, sorry the dimension order not the channel order.
+
+133
+00:24:03,120 --> 00:24:15,360
+We have to change back the dimension dimension order to channel last dimension order in order to be able to visualize these images with for example map.lib.
+
+134
+00:24:15,360 --> 00:24:22,480
+Alright, so let's see how do the intermediate tensor shapes look like between these layers.
+
+135
+00:24:22,480 --> 00:24:30,960
+Our neural network gets the input in this shape batch size by one channel and by 32 by 32.
+
+136
+00:24:30,960 --> 00:24:35,680
+The dimensions of the image are usually in the matrix order.
+
+137
+00:24:35,680 --> 00:24:47,759
+So the first 32 corresponds to the height of the image, the y-axis length, and the other value to the horizontal length, so the x-axis length.
+
+138
+00:24:47,759 --> 00:24:54,240
+So, what would be the size of these intermediate tensors if we applied the first convolutional block?
+
+139
+00:24:54,240 --> 00:24:58,000
+The first convolutional block includes a convolutional layer.
+
+140
+00:24:58,400 --> 00:25:02,320
+Here we specify that it expects a single channel image.
+
+141
+00:25:02,799 --> 00:25:06,320
+These are the handwritten digits.
+
+142
+00:25:06,319 --> 00:25:14,480
+So this is not a color image, this is just simply a gray scale image, so we have a single channel of brightness is as input values.
+
+143
+00:25:14,480 --> 00:25:23,359
+And uh the convolutional layer will have six filters, and the filter size or kernel size because filters are sometimes called kernels as well.
+
+144
+00:25:23,600 --> 00:25:26,400
+This is going to be five by five.
+
+145
+00:25:26,400 --> 00:25:48,559
+So let's calculate the output tensor shape of this convolutional layer instead of like this was the input shape, so we will keep the bat size because each image is going to be processed independently, so this remains unchanged throughout the whole procedure, but the general dimension one will change to six because we have six filters.
+
+146
+00:25:48,720 --> 00:26:03,039
+Okay, so every time we have a convolutional layer and we specify the second number is going to be the filter number, the output uh channel size, because this first one is the input channel size or channel account.
+
+147
+00:26:04,160 --> 00:26:11,759
+The output channel length or number of channels of this layer will be equal to this second number, okay?
+
+148
+00:26:11,759 --> 00:26:14,000
+The output uh channel count.
+
+149
+00:26:14,000 --> 00:26:16,320
+So what's going to be the resolution?
+
+150
+00:26:16,319 --> 00:26:22,880
+Because like we have already best size by six, uh what happens with this 32 by 32 image?
+
+151
+00:26:22,880 --> 00:26:26,160
+Well, if we apply a kernel or a filter 5 by 5
+
+152
+00:26:27,680 --> 00:26:40,160
+it means that we can place this filter down to the image in a possible in 28x28 possible locations.
+
+153
+00:26:40,160 --> 00:26:41,920
+How can we calculate this?
+
+154
+00:26:41,920 --> 00:26:59,680
+Well, if we had an input image of 5x5 and we applied a filter of a similar shape 5 by 5, it means that we can only have one possible placement of this filter over the image, so it means that the output shape will be one by one.
+
+155
+00:26:59,680 --> 00:27:26,559
+So when we have five by five input and the five by five kernel, the the dimensions of the uh output image will be reduced by four along each dimension so one minus the kernel size okay so we subtract one from the kernel size that is going to be four and that is the uh amount of pixels that the resolution of the input is going to be reused with.
+
+156
+00:27:26,559 --> 00:27:33,519
+So from 32, there becomes 32 minus 4 equals 28.
+
+157
+00:27:33,519 --> 00:27:40,880
+So the output shape of this conversion layer will be that size by 6 by 28 by 28.
+
+158
+00:27:40,880 --> 00:27:50,880
+Then we apply our activation function and this relue activation function is applied independently to each variable of this tensor.
+
+159
+00:27:50,880 --> 00:27:55,680
+So it won't change the tensor shape, and then we apply a max pooling layer.
+
+160
+00:27:56,000 --> 00:28:01,680
+The max pooling layer works independently for each channel and of course independently for each image.
+
+161
+00:28:01,680 --> 00:28:06,480
+So batch size and six the channel dimension stays the same.
+
+162
+00:28:06,480 --> 00:28:23,759
+But since we have a kernel size two by two this means that the block size of the mox pooling layer which uh the blocks which are collapsed into single pixels that's going to be two by two uh so the resolution is just divided by two and two along each axis.
+
+163
+00:28:23,759 --> 00:28:28,160
+So 28 becomes from 28 it becomes fourteen.
+
+164
+00:28:28,160 --> 00:28:35,840
+So the output shape of this whole convolutional block is going to be bad sized by six by fourteen by 14.
+
+165
+00:28:35,840 --> 00:28:40,319
+Next, we apply the constituents of the second convolutional block.
+
+166
+00:28:40,319 --> 00:28:43,920
+We have another convolutional layer with 16 filters.
+
+167
+00:28:43,920 --> 00:28:45,200
+That means that
+
+168
+00:28:46,319 --> 00:29:02,720
+the channel dimension will change to a length of 16, and as we apply again a 5x5 filter size, we have to subtract 4x4 from the resolution of the image that is going into this convolutional block 2.
+
+169
+00:29:02,720 --> 00:29:05,920
+So from 14 by 14 it becomes 10 by 10.
+
+170
+00:29:05,920 --> 00:29:13,200
+And then again we apply an activation function that doesn't change the shape and then a max pooling layer with 2 by 2 block size.
+
+171
+00:29:13,200 --> 00:29:20,879
+So again the 10 by 10 resolution is halved, and the output shape of this block is going to be better size by 16
+
+172
+00:29:21,759 --> 00:29:24,160
+by 5 by 5.
+
+173
+00:29:24,160 --> 00:29:29,920
+And now we have reached the end of our convolutional and pooling part.
+
+174
+00:29:29,920 --> 00:29:33,360
+So now the fully connected layers begin.
+
+175
+00:29:33,360 --> 00:29:41,680
+And as they expect a two-dimensional tensor shape, we have to reshape this tensor into a two-dimensional form.
+
+176
+00:29:41,680 --> 00:29:42,639
+What will happen?
+
+177
+00:29:42,640 --> 00:29:48,159
+The batch size will become untaged because we are processing each image independently.
+
+178
+00:29:48,160 --> 00:29:51,279
+Okay, so there is no interaction between the individual images.
+
+179
+00:29:51,279 --> 00:29:59,680
+So we have to reshape these 16 channels of 5x5 heat maps into a single vector.
+
+180
+00:29:59,680 --> 00:30:01,519
+What will be the resulting shape?
+
+181
+00:30:01,519 --> 00:30:11,440
+Well, we have to multiply these three dimensional lengths, 16 by 5 by 5, the product is going to be 400, so
+
+182
+00:30:12,400 --> 00:30:19,440
+the input to the first fully connected layer must be of shape batch size by 400.
+
+183
+00:30:19,440 --> 00:30:24,800
+And for fully connected layers, this must remain the same throughout the training and evaluation.
+
+184
+00:30:24,799 --> 00:30:30,879
+So we have to initialize the fully connected layer with this given size.
+
+185
+00:30:31,440 --> 00:30:45,600
+And then the remaining shapes of these intermediate tensors in the MLP part of this neural network is the same as we have seen previously in the case of the multilever perceptron network.
+
+186
+00:30:45,600 --> 00:30:49,759
+And of course, the activation function in the last layer.
+
+187
+00:30:49,759 --> 00:30:56,319
+So if we have any activation function here, it has to be matched with the task that we are solving.
+
+188
+00:30:56,559 --> 00:31:00,240
+So this in this case we don't have an activation function.
+
+189
+00:31:00,559 --> 00:31:13,279
+That means that it's either regression or we are solving multi-cross classification where the cross-entropy loss in PyTorch includes the softmox, so it's not included here.
+
+190
+00:31:13,360 --> 00:31:32,799
+Or we are using binary classification, but we are using the BCL loss with Logitz loss, or I think the name is BC I with Logits loss, that's a special version of the binary cross-centropy loss, which includes the sigmoid similarly to how the cross-centropy loss includes the soft mocks.
+
+191
+00:31:32,799 --> 00:31:51,599
+So if we use the simple uh BCE losss binary cros-centropy loss then we have to explicitly put a so uh a sigmoid here for binary classification but uh again in this case there is a version of the loss function uh the binary cross-centropy with Logitz loss, I think that is the name for it.
+
+192
+00:31:51,600 --> 00:31:52,000
+Where
+
+193
+00:31:53,200 --> 00:31:59,759
+for stability reasons, this loss function includes the sigmoid as well, and then we don't have to use it.
+
+194
+00:31:59,759 --> 00:32:09,519
+Okay, so we have to take care that which loss function are we using and which task we are solving when we are shaping our neural network.
+
+195
+00:32:10,000 --> 00:32:18,240
+Now when we are defining the architecture of these convolutional networks, it is kind of annoying that we have to calculate these
+
+196
+00:32:19,759 --> 00:32:23,680
+shapes for the tensors and the layers.
+
+197
+00:32:23,680 --> 00:32:34,559
+For example, when we have a kernel size of 5x5 in a convolution layer, then we have to know that this will reduce the resolution of the heat maps or the image
+
+198
+00:32:35,360 --> 00:32:45,279
+with 4x4, and then tracking these shapes along the architecture of the network is kind of annoying, kind of inconvenient.
+
+199
+00:32:45,279 --> 00:32:47,839
+So what we can do for this
+
+200
+00:32:48,720 --> 00:32:53,039
+in case we are using convolutional layers, we can apply padding.
+
+201
+00:32:53,039 --> 00:33:04,000
+Padding in this context means that before we are applying the convolution layer on the image, we extend the size of the image by putting a frame around it.
+
+202
+00:33:04,000 --> 00:33:13,440
+This can be, for example, frame of zeros like this, or we can maybe repeat the closest valid elements in the matrix.
+
+203
+00:33:13,440 --> 00:33:31,680
+And then the convolutional layer we receive an image with a greater resolution and then when the filter is applied then the resolution of the output will be greater compared to the case when we didn't apply this padding and applied the convolution layer.
+
+204
+00:33:31,680 --> 00:33:56,960
+So what is usually done here is that we can set this same argument to the padding parameter, and that will mean that it automatically calculates based on the filter size that uh how with how wide frame must be the image extended width that when we apply the convolution layer on this uh padded image then we get back the original
+
+205
+00:33:58,240 --> 00:34:00,080
+resolution of the image.
+
+206
+00:34:00,080 --> 00:34:15,439
+So for example, if we have an image size of 6 by 6 and if we apply the convolution layer without padding, then with a filter size of 3x3, it means that the resolution will be 2 by 2, would be 2 by 2 smaller.
+
+207
+00:34:15,440 --> 00:34:19,759
+So the output key map would have a resolution of 4x4.
+
+208
+00:34:19,760 --> 00:34:32,319
+But instead we can apply padding to the 6x6 input image and if we have a filter size of 3x3 then we can apply a padding all together with a width of 2.
+
+209
+00:34:32,320 --> 00:34:36,559
+Okay, so a width of 1 in this side and the width of 1 in this side.
+
+210
+00:34:36,559 --> 00:34:54,079
+And in this case, the padded input image shape would be eight by eight, and applying a convolutional layer with this three by three filter size would get us back to the originalx 66 resolution and that would be the resolution of our heat map.
+
+211
+00:34:54,079 --> 00:35:16,079
+So it means that if we apply this same type of padding in our convolutional layers, we can actually apply multiple convolution layers after each other, and this series of these convolutional layers won't change the image resolution because of these padding operations before each individual convolutional layer.
+
+212
+00:35:16,079 --> 00:35:23,440
+Okay, so this makes it a bit easier to calculate the resolution as the resolution by default doesn't change.
+
+213
+00:35:23,440 --> 00:35:34,079
+Then we are applying the convolutional layer and we are placing down the filter to cover parts of the image in a sliding window manner, then by default we have a step size of one.
+
+214
+00:35:34,079 --> 00:35:40,399
+So we just slide this image, for example, to the right or to downwards one by one.
+
+215
+00:35:40,400 --> 00:35:45,119
+But we can have a different step size and it's called stride usually.
+
+216
+00:35:45,119 --> 00:36:04,960
+So if we specify a stride of more than one in case of a convolutional layer, then it means that there will be significantly fewer placements of the filter over the image, and the field the heatmap shape, the output shape, will also change accordingly.
+
+217
+00:36:04,960 --> 00:36:16,319
+So it can happen that the deep convolutional network is defined without any pooling layers, and instead of pooling layers, we can just apply convolutional layers with a stride of more than one.
+
+218
+00:36:16,320 --> 00:36:32,639
+Okay, in this case, of course, uh not all of the convolutional layers need to have a stride of uh for example two, but it can be possible that like every second or every third, every fourth convolutional layer will have a stride of more than one.
+
+219
+00:36:32,639 --> 00:36:39,359
+Also, we can apply higher strides for the max pooling layer as well.
+
+220
+00:36:39,679 --> 00:36:51,599
+Alright, following the details of the implementation of a convolutional network, we can quickly have a look at some visualizations on what a convolutional network can learn.
+
+221
+00:36:51,599 --> 00:36:54,559
+So we can open this notebook.
+
+222
+00:36:54,559 --> 00:37:02,079
+I will not go into extreme details about this notebook, but here we are loading a pre-trained convolutional neural network.
+
+223
+00:37:02,079 --> 00:37:05,440
+We will know what pre-trained means by the end of this lecture.
+
+224
+00:37:05,440 --> 00:37:10,639
+Let's just say that it's a trained convolutional network, it's a large convolutional network.
+
+225
+00:37:11,200 --> 00:37:16,960
+Mobile net version 2 is its name, it has more than 100 layers.
+
+226
+00:37:16,960 --> 00:37:23,199
+So, how can we understand, how can we interpret what could a convolutional network learn.
+
+227
+00:37:23,200 --> 00:37:29,440
+Well, there are more advanced techniques like the Deep Dream algorithm, but that is not part of this course.
+
+228
+00:37:29,440 --> 00:37:45,600
+So we will stick to some simpler approaches, like for example, looking at the heat maps produced by the individual convolutional layers inside the network, then we are passing a certain image to the network as input.
+
+229
+00:37:45,599 --> 00:37:53,119
+As here we download a neural network with its trained weights, its strained parameters, we don't have to define its architecture.
+
+230
+00:37:53,119 --> 00:38:05,599
+Okay, so it's the architecture of this network was already defined by someone else, uh, it was trained, and then it was serialized into some file that includes the state of all its parameters.
+
+231
+00:38:05,840 --> 00:38:09,920
+We download this file and we deserial deserialize the network from it.
+
+232
+00:38:09,920 --> 00:38:15,440
+So we instantiate an object that already has this trained state of the neural network.
+
+233
+00:38:15,440 --> 00:38:19,519
+Okay, so we don't have to define the architecture or train it.
+
+234
+00:38:19,519 --> 00:38:24,639
+We can look at the architecture by printing the model.
+
+235
+00:38:24,639 --> 00:38:28,720
+Okay, this is simply an nn.module object.
+
+236
+00:38:29,039 --> 00:38:30,719
+So what do we want to do?
+
+237
+00:38:30,720 --> 00:38:35,679
+We want to load an image from a file and pass it to this network.
+
+238
+00:38:35,679 --> 00:38:46,720
+And after the feedforward phase is done, so the network is evaluated, we want to have a look at the heat maps of intermediate commulsion layers inside the neural network.
+
+239
+00:38:46,720 --> 00:38:56,719
+Now the problem is that this architecture is not defined for this purpose so that we can easily read out the heat maps of intermediate layers.
+
+240
+00:38:56,720 --> 00:39:11,839
+This is a problem because this way, when the network is evaluated, then the output of the network will be computed, but the intermediate layer states, the intermediate outputs of inner layers won't be kept.
+
+241
+00:39:11,840 --> 00:39:19,919
+So during the forward pass these will be calculated, but they will be immediately dropped after the following layer is evaluated.
+
+242
+00:39:19,920 --> 00:39:33,759
+So, in order to be able to access to the state of these intermediate heat maps, these inner heat maps inside the neural network after the evaluation is finished, we have a number of choices.
+
+243
+00:39:33,760 --> 00:39:43,199
+One of them would be to redefine the architecture of this neural network and copy the weights out from this architecture into the new architecture.
+
+244
+00:39:43,200 --> 00:39:53,920
+Where the new architecture would be very similar to the old architecture, with the difference that these inner heat maps that we are curious about, these would be directed into the output.
+
+245
+00:39:53,920 --> 00:40:05,199
+So the network would have multiple outputs and not just the ordinary network output, but some of these inner heat maps would be directly returned as well.
+
+246
+00:40:05,200 --> 00:40:08,639
+The problem with this approach is that it's quite complicated.
+
+247
+00:40:08,639 --> 00:40:13,440
+The definition of such neural network is a long Python script.
+
+248
+00:40:13,440 --> 00:40:31,199
+We would have to copy this Python script and add these modifications that we want to direct these inner heat maps out to the output of the neural network, and then we can instantiate this new class and create a new model from it.
+
+249
+00:40:31,200 --> 00:40:46,799
+And then we have to copy the trained parameters from the old model into the new model and we have to make sure that the appropriate matrices from the old model are copied to the appropriate place in the new model.
+
+250
+00:40:46,800 --> 00:40:54,880
+Okay so this uh this is one possible way to solve this problem, but it is not the easiest way.
+
+251
+00:40:54,880 --> 00:40:59,599
+Instead of this, we will use another approach that is a bit simpler in this case.
+
+252
+00:40:59,599 --> 00:41:04,719
+As we don't have to redefine the model, we don't have to create a new model definition.
+
+253
+00:41:04,720 --> 00:41:09,279
+Instead, we will use the hook functionality of PyTorch.
+
+254
+00:41:09,280 --> 00:41:11,119
+This works in the following way.
+
+255
+00:41:11,119 --> 00:41:36,319
+When we have some sort of neural network or model that is an NN module and of course it is built up of uh generally built up of a hierarchical structure of other nn modules like layers or layer groups like sequential objects, then we can attach hooks to individual NN module components of this larger NN module, for example, neural network.
+
+256
+00:41:36,320 --> 00:41:38,400
+So here we will attach the hooks
+
+257
+00:41:39,440 --> 00:41:47,440
+to the to some of the individual convolutional layers of this neural network, we can search these
+
+258
+00:41:48,400 --> 00:41:55,200
+names, the detailed structure of the architecture when we print out the NN module.
+
+259
+00:41:55,200 --> 00:41:57,119
+Okay.
+
+260
+00:41:57,119 --> 00:42:07,199
+So then we know how this neural network is built up and we can access the individual attributes, like the individual layers of this network.
+
+261
+00:42:07,200 --> 00:42:14,000
+And then we can call for example register forward hook on one of these layers, these are nn module objects.
+
+262
+00:42:14,000 --> 00:42:18,239
+And we can pass a callback function to this register forward hook.
+
+263
+00:42:18,240 --> 00:42:19,759
+How will it work?
+
+264
+00:42:19,760 --> 00:42:23,280
+Then we evaluate this mobile net model module.
+
+265
+00:42:23,280 --> 00:42:28,719
+We pass some input to it, for example, our image, and we evaluate and get the output.
+
+266
+00:42:28,720 --> 00:42:46,639
+Then during the evaluation, when the evaluation reaches these individual layers that are accessed here, then the register forward hook will make sure that when the forward pass passes these individual layers, then this callback is going to be called.
+
+267
+00:42:46,639 --> 00:42:51,120
+Okay, so this should be a function and we can pass some arguments to the function.
+
+268
+00:42:51,119 --> 00:43:01,600
+These can be, of course, individual functions here that handle the outputs from the different convolutional layers, but here we use the closure
+
+269
+00:43:02,880 --> 00:43:16,719
+structure that is a function that has an inner function defined inside it, and this outer function can return the inner function, and the inner function will remember some state of the author function.
+
+270
+00:43:16,720 --> 00:43:21,440
+So this way we can produce functions with different behaviors through
+
+271
+00:43:23,039 --> 00:43:26,399
+the use of a single author function.
+
+272
+00:43:26,400 --> 00:43:29,039
+Okay, this is just for convenience.
+
+273
+00:43:29,039 --> 00:43:41,600
+So again, this is going to be called every time this convolutional layer here that is addressed here, it is being evaluated in a forward pass.
+
+274
+00:43:41,599 --> 00:43:43,520
+Okay, let's continue.
+
+275
+00:43:43,519 --> 00:43:51,519
+Here we load an image of a cat and a dog together.
+
+276
+00:43:51,519 --> 00:43:56,719
+If a GPU is available, we move the tensor containing the image.
+
+277
+00:43:56,720 --> 00:44:10,880
+So here we have the image loaded and the original axis order is resolution followed by the channel, but we have to swap this and add the batch dimension to be able to process this with PyTorch.
+
+278
+00:44:10,880 --> 00:44:18,480
+So the resulting axis order will be this batch size and then channel first and then the resolution.
+
+279
+00:44:18,480 --> 00:44:22,159
+Okay, and so this is going to be a batch with a batch size of one.
+
+280
+00:44:22,159 --> 00:44:30,320
+This batch is moved to the GPU if uh we have a GPU and also the neural network itself with its parameter tensors
+
+281
+00:44:31,280 --> 00:44:35,520
+needs to be moved to the GPU in this case as well.
+
+282
+00:44:35,519 --> 00:44:45,359
+Because in PyTorch, in order to be able to do operations between two tensors like, add or multiply two tensors together, they have to be on the same device.
+
+283
+00:44:45,360 --> 00:44:51,760
+Both of them have to be on the CPU, or both of them have to be on some of the GPUs, one of the GPUs.
+
+284
+00:44:51,760 --> 00:45:02,399
+And in this case, if the data is moved to the GPU, then the parameter matrices, uh the model parameters have to be moved to the GPU as well.
+
+285
+00:45:02,400 --> 00:45:09,119
+Next, we will have some function that will help us with the visualization of the heat maps because we will have many heat maps.
+
+286
+00:45:09,119 --> 00:45:14,799
+So here you can see the uh these are the this is the input shape.
+
+287
+00:45:15,599 --> 00:45:21,360
+We pass uh 681, that is the height of the image by 1024 image.
+
+288
+00:45:21,519 --> 00:45:24,000
+It's a color image, we have three channels.
+
+289
+00:45:24,000 --> 00:45:29,679
+And then these are the individual convolutional layers that we are observing.
+
+290
+00:45:29,679 --> 00:45:32,159
+And these are the output shapes of the
+
+291
+00:45:33,200 --> 00:45:33,840
+of the
+
+292
+00:45:35,679 --> 00:45:51,119
+so the shapes of the output tensors of these uh convolutional layers and as we see these are closer to the end of the network we have much more channels, but the resolution of the EVMaps is getting smaller and smaller.
+
+293
+00:45:51,119 --> 00:45:56,080
+Okay, this is the regular shape of neural of convolutional neural networks.
+
+294
+00:45:56,079 --> 00:45:59,199
+So now finally we can evaluate our model.
+
+295
+00:45:59,200 --> 00:46:01,280
+This is just calling the model as a function.
+
+296
+00:46:01,280 --> 00:46:04,480
+This will call the forward function of the model.
+
+297
+00:46:04,480 --> 00:46:11,440
+We don't need the original output, we will just need these tensors that will be stored
+
+298
+00:46:14,159 --> 00:46:21,600
+in this results dictionary that will be filled by the callback functions.
+
+299
+00:46:21,599 --> 00:46:35,839
+Okay, so these hooks, these callback functions that are attached to these layers, they are going to be called and they will receive the uh this will be the neural network layer itself as an NN module object.
+
+300
+00:46:35,840 --> 00:46:54,319
+This will be the input tensor to the layer and this will be the output tensor of the layer and we will need the heat map so these are the outputs outputs of the network we detach them from the computational graph uh actually this wouldn't be needed if we are only doing evaluation and we are doing it in no grad environment.
+
+301
+00:46:54,320 --> 00:47:01,039
+And we just place this tensor inside this dictionary that was passed to this closure method.
+
+302
+00:47:01,679 --> 00:47:06,720
+And we have some dictionary key that is going to be the name of the
+
+303
+00:47:08,400 --> 00:47:09,519
+convolution layer.
+
+304
+00:47:09,519 --> 00:47:13,920
+Okay, we just pass some name to it to identify the contents of the dictionary.
+
+305
+00:47:13,920 --> 00:47:15,519
+And from the dictionary, we can extract
+
+306
+00:47:16,400 --> 00:47:24,560
+after we evaluated the network, we can extract the different tensors and visualize them with mapplotlib.
+
+307
+00:47:24,559 --> 00:47:45,119
+So here we see some of the earlier convolution layers in the neural network and these are the outputs of the different filters of this convolutional layer and we see that the different filters react differently to the texture of the cats and the dog's fur, we see some of the filters to react to color changes.
+
+308
+00:47:45,119 --> 00:47:54,880
+So for example, here these vertical edges are very bright where the background was originally white and the animal itself is darker.
+
+309
+00:47:54,880 --> 00:48:08,160
+So when we are moving from left to right from bright to dark areas and we have vertical edges, this filter is activating to these color transitions or brightness transitions.
+
+310
+00:48:08,159 --> 00:48:15,199
+Here, this filter is activated very much by the fur of the dog.
+
+311
+00:48:15,200 --> 00:48:17,360
+Let's move forward in the network.
+
+312
+00:48:17,360 --> 00:48:34,400
+So these are going to be layers that are gradually placed more and more close to the end of the network and we can see that there are more channels but the resolution of the individual heat maps are getting smaller and smaller.
+
+313
+00:48:34,400 --> 00:48:43,760
+This is around the middle of the network.
+
+314
+00:48:43,760 --> 00:48:48,480
+And slowly we are getting at the end of the network.
+
+315
+00:48:48,480 --> 00:48:54,559
+So these heat maps, for example, these are produced by almost the last convolutional layer in the network.
+
+316
+00:48:54,559 --> 00:48:57,599
+They are small spatially, but there are many of them.
+
+317
+00:48:57,599 --> 00:49:04,480
+There are 320 channels, and each filter is reacting to different things in the image.
+
+318
+00:49:04,480 --> 00:49:06,559
+We can see that.
+
+319
+00:49:06,559 --> 00:49:09,200
+So, how is this useful to us?
+
+320
+00:49:09,200 --> 00:49:14,799
+Well, it is important to know that this neural network was not trained on only cats and dogs.
+
+321
+00:49:14,800 --> 00:49:19,199
+This was trained on ImageNet, 1000 or even probably more categories.
+
+322
+00:49:19,200 --> 00:49:26,079
+So its convolutional filters have the knowledge to differentiate between all these possible objects.
+
+323
+00:49:26,079 --> 00:49:34,799
+And we didn't train this network, we just loaded in a trained network, an already trained network into the memory, and we are just evaluating it.
+
+324
+00:49:34,800 --> 00:49:36,880
+And as we pass the
+
+325
+00:49:38,880 --> 00:49:43,360
+this image with the cat and dog among these heat maps above here.
+
+326
+00:49:43,360 --> 00:49:58,480
+We can actually find such heat maps where the heat map or the filter is only activated, for example here you can we can see that the filter is only activated by the dog's appearance.
+
+327
+00:49:58,480 --> 00:50:06,159
+And also we can find some filters where only the cat activates the filter, for example, here.
+
+328
+00:50:06,159 --> 00:50:08,079
+So why is this good?
+
+329
+00:50:08,079 --> 00:50:18,480
+Because if we just wanted to create a cat and doc classifier, a binary classification, then we don't have to train a new neural network from strap from scratch.
+
+330
+00:50:18,480 --> 00:50:36,560
+We can actually use such a pre-trained model like this, such an already trained model, and uh just load this neural network with this trained weight into the memory and use the whole neural network with the convolution and pooling layers as a feature extraction function.
+
+331
+00:50:36,559 --> 00:50:50,319
+And we can perhaps simply create a logistic regression like a single neuron that will produce a single probability whether it's a cat or a dog and its input values will be the flattened
+
+332
+00:50:51,119 --> 00:50:55,199
+versions of these all of these heat maps together.
+
+333
+00:50:55,200 --> 00:51:10,320
+And if we train this single neuron, only this single neuron on the outputs or the heat maps of this convolutional neural network and it we would pass a few hundred cat and dog images to this neural network and extract the heat maps.
+
+334
+00:51:10,320 --> 00:51:18,639
+And we would use these heat maps as inputs to this simple neuron, simple, maybe a fully connected layer that we are learning here.
+
+335
+00:51:18,639 --> 00:51:25,200
+Then our new small model can actually discover quite quickly those
+
+336
+00:51:26,320 --> 00:51:34,159
+heat maps returned by the convolutional network that are useful in the cat and dog differentiation.
+
+337
+00:51:34,159 --> 00:51:51,119
+So in this setup we wouldn't have to relearn all the to recognize all the image patterns that are needed to distinguish between a cat and a dog because they are already learned by this large neural network that was trained on the ImageNet, and the on the ImageNet there are cats and dogs as well.
+
+338
+00:51:51,119 --> 00:51:56,239
+So it is trained actually, it has the knowledge to distinguish between cats and dogs.
+
+339
+00:51:56,240 --> 00:52:08,079
+But our target task is just to do binary classification between these two categories so we can simply adapt this neural network
+
+340
+00:52:09,119 --> 00:52:22,000
+to our needs with just some simple changes in the architecture and keeping most of its trained parameters, and we won't need to train this new model that much.
+
+341
+00:52:22,000 --> 00:52:26,239
+Okay, so here I selected two of these heat maps.
+
+342
+00:52:26,559 --> 00:52:32,079
+These are at certain positions in the outputs of the convolutional layers.
+
+343
+00:52:32,079 --> 00:52:36,880
+So this is like index heat map index 227.
+
+344
+00:52:36,880 --> 00:52:40,159
+The other one is heatmaps index 28.
+
+345
+00:52:40,159 --> 00:52:55,360
+And hopefully, when the conversion network is passed some cat or dog image, then these two heat maps will contain bright pixels based on the fact that there is a cat or there is a dog in the input.
+
+346
+00:52:55,360 --> 00:53:05,520
+Okay, so these already the network already has some useful knowledge and it can extract it into these heat maps, and we can use these heat maps in our new models.
+
+347
+00:53:05,519 --> 00:53:14,400
+What I just described here is called transfer learning, and we will discuss this in detail at the end of this lecture.
+
+348
+00:53:14,400 --> 00:53:40,320
+Okay, it is also important to note about these heat maps that while the heat maps in the beginning of the notebook they activate to like certain textures, very small patterns or changes in color or edges, the heat maps or the filters at the end of the network they can activate to entire large objects.
+
+349
+00:53:40,320 --> 00:53:47,360
+So, for example, this filter here is activated by the dog's head.
+
+350
+00:53:47,360 --> 00:53:58,240
+Okay, and that's why we see this bright patch here only at the head of the dog on the heat map that was coming from this filter.
+
+351
+00:53:58,240 --> 00:54:03,040
+All right let's get back to the uh lecture slides
+
+352
+00:54:14,159 --> 00:54:18,559
+These are similar results obtained by some different authors.
+
+353
+00:54:18,559 --> 00:54:38,000
+Um here the authors also visualize the different heat maps of the commotion networks, different commotion layers in the network, and as we can see in the first layers, the filters react to color changes and edges of different orientations.
+
+354
+00:54:38,000 --> 00:54:48,400
+So here we it only activates if it goes from darker to brighter with uh more or less vertical edges.
+
+355
+00:54:48,400 --> 00:54:50,960
+Okay this individual filter
+
+356
+00:54:51,760 --> 00:54:57,599
+or the the filter corresponding to this heat map uh is activated by these things.
+
+357
+00:54:57,599 --> 00:55:00,799
+It learned this pattern simply.
+
+358
+00:55:00,800 --> 00:55:03,599
+If we move to the last layers we can find
+
+359
+00:55:04,400 --> 00:55:19,679
+filters that activate to entire objects like for example this filter here and this heat on this heat map we see bright patches at the faces, so the corresponding filter is activated by human faces.
+
+360
+00:55:19,680 --> 00:55:21,840
+In this other example, this
+
+361
+00:55:23,840 --> 00:55:32,800
+filter corresponding to this heat map is activated by written text or printed text.
+
+362
+00:55:32,800 --> 00:55:51,840
+Another way to visualize what could a convolutional network have learned is to turn this whole thing around that we have just done previously, and instead of taking a fixed input, fixed input and visualizing the heat maps resulting from the processing of this input.
+
+363
+00:55:52,159 --> 00:56:07,519
+Let's have a look at different inputs and evaluate the network with these different inputs and let's check for the values of a certain heat map inside produced inside the neural network.
+
+364
+00:56:07,519 --> 00:56:20,000
+So we are looking at a filter, let's say in I don't know, convolutional layer six, for example, and we are looking for such inputs that activate that certain filter inside the neural network.
+
+365
+00:56:20,000 --> 00:56:21,839
+What does it mean to activate?
+
+366
+00:56:21,840 --> 00:56:30,719
+It means that it's producing high values for the input that it is currently seeing.
+
+367
+00:56:30,720 --> 00:56:41,920
+So first, for example, let's focus on the first convolutional layer inside the convolutional network, and in this convolutional layer, just focus on the first filter.
+
+368
+00:56:42,159 --> 00:56:53,920
+And then look in the image dataset that we have for images or image patches because it might have a smaller resolution that we want to feed into the neural network.
+
+369
+00:56:53,920 --> 00:57:02,159
+So we look for image inputs or image patch inputs that will make this selected filter activate as much as possible.
+
+370
+00:57:02,159 --> 00:57:05,759
+So output an as high value as possible.
+
+371
+00:57:05,760 --> 00:57:25,440
+And the authors who created these visualizations, they were visualizing the those inputs that activated certain filters, like this corresponds to the one of the filters inside the first convolutional layer, these are those inputs that activated that certain filter that much.
+
+372
+00:57:25,440 --> 00:57:29,039
+And we can see this isn't corresponding to another filter.
+
+373
+00:57:29,039 --> 00:57:52,560
+So we can see that here there are the inputs that activate four different filters as much as possible, and we can see that one of the filters is activated by these orange colors, the other one is by green colors, and the other one, this second one here, is activated by these diagonal lines mostly
+
+374
+00:57:54,079 --> 00:58:03,199
+as a color transition from dark to brighter pixels when we are moving uh from from the top left to the bottom right border.
+
+375
+00:58:03,200 --> 00:58:04,000
+Okay so
+
+376
+00:58:05,039 --> 00:58:15,280
+the the filters in the first convolution layers learn such things colors, color transitions, different edge orientations, and such.
+
+377
+00:58:15,280 --> 00:58:30,079
+If we move into the filters of uh if we check the filters in the middle layers, we can see that one of the filters activated to this concentric circles like a spider web or some plate or something like that.
+
+378
+00:58:30,079 --> 00:58:46,319
+So it is clear that these filters in the middle convolutional layers, so not the first one, but some subsequent convolutional layers they are responsible for the detection of complex complex patterns, more complex patterns.
+
+379
+00:58:46,320 --> 00:58:55,360
+And they do this by relying on the simpler individual detections of the filters in the layers before them.
+
+380
+00:58:55,360 --> 00:59:01,440
+In the last convolutional layers, we can find filters that activate to specific objects or body parts.
+
+381
+00:59:01,440 --> 00:59:09,920
+For example, this one is activating to these bird legs and this other one more or less to water surfaces.
+
+382
+00:59:09,920 --> 00:59:16,799
+So as we move towards the end of the neural network, the last final convolutional layers are actually
+
+383
+00:59:17,760 --> 00:59:24,640
+responsible for the recognition of very complicated patterns and entire objects.
+
+384
+00:59:24,639 --> 00:59:35,039
+Alright, let's get back to the topic of high resolution image detection and the deep neural networks that are capable to do this.
+
+385
+00:59:35,039 --> 00:59:52,960
+So we have already talked about this image net data set as this was a benchmark data set and it was used for a lot of competitions, especially before 2020, to compare the performance of different neural network models in the task of image classification.
+
+386
+00:59:52,960 --> 01:00:00,400
+Here we can see the top performing model from every year from 2010 to 2017 and also human performance.
+
+387
+01:00:00,400 --> 01:00:04,000
+The metrics are the top five accuracies.
+
+388
+01:00:04,000 --> 01:00:07,360
+So this is not accuracy exactly.
+
+389
+01:00:07,360 --> 01:00:25,599
+Um, we have 1000 classes, so we are doing a 1000 by classification, but we are checking out the top five probabilities estimated by the models, and if the correct category is among these top five, then we say that the guess was correct.
+
+390
+01:00:25,599 --> 01:00:28,639
+Okay, so this is called top five accuracy.
+
+391
+01:00:28,639 --> 01:00:34,559
+And what we see here are these are the error rates for this top five guessing.
+
+392
+01:00:34,559 --> 01:00:39,280
+So this means that for example in 2015 this network
+
+393
+01:00:40,720 --> 01:00:45,920
+was correctly guessing the true category of an image from five guesses.
+
+394
+01:00:45,920 --> 01:00:54,799
+So the top five among the top five probabilities in 96.4% of the cases there was the true category.
+
+395
+01:00:54,800 --> 01:00:58,400
+Okay, so these have very high performance.
+
+396
+01:00:58,400 --> 01:01:02,799
+The first deep learning model was the Alexnet from 2012.
+
+397
+01:01:03,760 --> 01:01:11,360
+And this was the first end-to-end solution to the image classification that was competitive with other solutions.
+
+398
+01:01:11,360 --> 01:01:13,279
+What does end-to-end mean here?
+
+399
+01:01:13,280 --> 01:01:23,760
+N to N means with respect to a certain task that the solution is directly estimating the output when the input is passed to this solution.
+
+400
+01:01:23,840 --> 01:01:30,400
+So there are no pre-processing steps and post-processing steps, but a single unified method
+
+401
+01:01:31,680 --> 01:01:38,079
+implements the whole solution, the entire solution for the task, and it connects the input to the output.
+
+402
+01:01:38,240 --> 01:01:46,559
+This sounds trivial, but previously, before 2012, these competitive solutions they were not end-to-end solution.
+
+403
+01:01:46,559 --> 01:01:58,400
+So for example, they involved some handcrafted complicated methods for the extraction of features from images.
+
+404
+01:01:58,400 --> 01:02:15,920
+This means that there were some handcrafted methods that could extract information from images into a much more compressed format so they could represent most of the information present in images with much fewer variables.
+
+405
+01:02:15,920 --> 01:02:34,400
+And then when this pre-processing was done and the feature extraction was done, then some shallow models, like for example, decision trees or support vector machines, or maybe one or two layered multi-layer perceptrons were applied on these image features and they estimated the
+
+406
+01:02:35,200 --> 01:02:37,519
+category of the images.
+
+407
+01:02:37,519 --> 01:02:38,480
+Okay, so
+
+408
+01:02:40,559 --> 01:02:51,039
+since AlexNet in 2012, the end-to-end training and end-to-end evaluation methodology is the standard.
+
+409
+01:02:51,039 --> 01:03:07,920
+Okay, so in this case, in the case of AlexNet, this image feature extraction is not separated, but it is learned implicitly by the convolutional neural networks, the convolutional layers inside, and it is learned as a single optimization task.
+
+410
+01:03:08,000 --> 01:03:16,079
+And this new approach, the end-to-end approach, this was actually what we call now the start of the deep learning era.
+
+411
+01:03:16,079 --> 01:03:27,840
+Of course, the training and evaluation of these deep neural networks involved a lot of computational resources, much more than the methods that were used previously.
+
+412
+01:03:27,840 --> 01:03:46,880
+But the introduction of these deep neural networks coincided with the appearance of the general purpose GPU programming language developed by Nvidia for their GPUs, the QDA language, and it became widespread around this time, like 2011-2012.
+
+413
+01:03:46,880 --> 01:03:56,239
+So this AlexNet model was implemented in pure low-level QDA, and it could exploit the power of the GPUs.
+
+414
+01:03:56,240 --> 01:04:04,639
+This AlexNet had eight layers with parameters, I think maybe five convolutional layers and three fully connected layers.
+
+415
+01:04:04,639 --> 01:04:16,079
+And as we moved on to the following years, the accuracy of these deep networks improved significantly and also the number of layers started to grow.
+
+416
+01:04:16,079 --> 01:04:25,759
+So in 2014, the winner of the competition was this VGG19, and at the time it was a highly accurate and highly popular deep network.
+
+417
+01:04:25,760 --> 01:04:28,319
+This is a schematic about its architecture.
+
+418
+01:04:28,320 --> 01:04:29,520
+We can see here
+
+419
+01:04:31,119 --> 01:04:48,559
+these cuboids represent the shapes of the tensors of the heat maps, and these two dimensions, the width and the height, these are the image dimensions of the heat maps, and the thickness of it, the depth, these are the number of channels.
+
+420
+01:04:48,559 --> 01:05:03,920
+And as we see, we have uh multiple consecutive convolutional layers here um between uh individual max pooling layers and we have some fully connected layers at the end.
+
+421
+01:05:03,920 --> 01:05:07,360
+Here are some facts about the neural network.
+
+422
+01:05:07,360 --> 01:05:10,799
+It took a long time to train it.
+
+423
+01:05:10,800 --> 01:05:14,000
+Uh, it had more than 100 million parameters.
+
+424
+01:05:14,000 --> 01:05:23,760
+This is not a large number compared to uh today's neural networks, especially to LLM's large language models.
+
+425
+01:05:23,760 --> 01:05:29,839
+But unfortunately, this neural network, this VGG19, had a serious defect.
+
+426
+01:05:29,920 --> 01:05:57,200
+So, after the appearance of the first so-called deep learning model, the LXNet, just within two years, the researchers who experimented with neural networks started to add more and more layers to the neural networks but just after two years in 2014 they found that when they wanted to train this 19 layer neural network they had a serious issues.
+
+427
+01:05:57,200 --> 01:06:00,480
+The training of this neural network was actually very difficult.
+
+428
+01:06:00,480 --> 01:06:07,119
+It had to be trained with a special method that is not really done now, so I'm not going into details with that.
+
+429
+01:06:07,119 --> 01:06:15,839
+But with the general method, how we train neural networks, deep neural networks today, this couldn't really be trained this network.
+
+430
+01:06:15,840 --> 01:06:17,119
+So what was the problem?
+
+431
+01:06:17,119 --> 01:06:24,639
+Why is it difficult to train a neural network once the number of layers reaches a certain amount.
+
+432
+01:06:24,639 --> 01:06:31,280
+Because this problem was due to that, that the number of layers increased above a certain level.
+
+433
+01:06:31,280 --> 01:07:04,720
+In order to understand why could this be a problem?'s Let take a fully connected layer as an example and we will take uh just a very simple fully connected layer so we have wx plus b and some activation function g x is the input the y hat is the output of the layer okay so this is a layer inside a neural network but now we will call uh the call x or the note uh the layer input with x not the neural network input, but just the layer input with X and the layer output with y hat.
+
+434
+01:07:04,720 --> 01:07:10,559
+And let this layer have a single neuron, so and a single input as well.
+
+435
+01:07:10,559 --> 01:07:16,960
+So this W will be a one-by-one matrix, we will interpret this as a simple scalar and also B.
+
+436
+01:07:16,960 --> 01:07:27,359
+Okay, this is just for the sake of simplicity because we are going to differentiate this layer and we don't really want to do matrix differentiation.
+
+437
+01:07:27,360 --> 01:07:30,880
+So let's imagine that this layer is inside a neural network.
+
+438
+01:07:30,880 --> 01:07:34,559
+There are many layers, and this is one of the middle layers.
+
+439
+01:07:34,559 --> 01:07:36,960
+And we want to train this neural network.
+
+440
+01:07:36,960 --> 01:07:54,719
+So in order to train the weights, the layers that are before this selected layer, then we need to backpropagate the gradient from the output of the towards uh from the output of the neural network towards the input and it has to go through this layer.
+
+441
+01:07:54,720 --> 01:08:01,920
+So we can ask how this layer changes the value of the backpropagated gradient.
+
+442
+01:08:01,920 --> 01:08:04,879
+So how does the value of the gradient change
+
+443
+01:08:05,760 --> 01:08:10,080
+when we compare the gradient at the end of the layer
+
+444
+01:08:10,960 --> 01:08:14,720
+with the gradient at the input of this layer.
+
+445
+01:08:14,720 --> 01:08:26,880
+If we want to know this, of course, we have to take the derivative of the layer because according to the chain rule we will multiply the derivative with the derivative of the individual operations.
+
+446
+01:08:26,880 --> 01:08:42,720
+And if we consider this whole layer as a single operation, that is not true of, course, but if it's a composition of operate operations that is also true, then the derivative of this layer will be multiplied to the backpropagated gradient as it passes through the layer.
+
+447
+01:08:42,720 --> 01:08:50,479
+So we have to take the derivative of the layer, and that is the derivative of the output of the layer with respect to the input of the layer.
+
+448
+01:08:50,480 --> 01:08:51,359
+So what is it?
+
+449
+01:08:51,359 --> 01:08:55,920
+We have to take the derivative of this function here with respect to x.
+
+450
+01:08:55,920 --> 01:08:57,519
+So how do we do that?
+
+451
+01:08:57,520 --> 01:09:03,519
+Well, g is just a general activation function, we it is just replaced with this symbol.
+
+452
+01:09:03,520 --> 01:09:03,840
+So
+
+453
+01:09:04,640 --> 01:09:14,800
+this is considered an outer function here, and we have this wx plus b inner function, this is a composition, and we take the derivative as a composition, so we apply the chain rule again.
+
+454
+01:09:14,800 --> 01:09:33,199
+So first we have to take the derivative of the outer function that is the activation function, and the its value is taken in the so the derivative of the activation function, the derivative function will be evaluated in the input of the activation function.
+
+455
+01:09:33,199 --> 01:09:39,760
+Okay, this is one part, and we have to multiply it with the derivativo derivative of the inner function with respect to x.
+
+456
+01:09:39,760 --> 01:09:48,720
+So that is going to be w because that is a multiplier and b is just an additive constant that is going to fall out when we are taking the derivative with respect to x.
+
+457
+01:09:48,720 --> 01:10:03,359
+Okay, so this is the derivative of the layer, and this means that when the gradient is being backpropagated through this intermediate layer, then it will be multiplied by these two terms.
+
+458
+01:10:03,359 --> 01:10:09,199
+So let's inspect these two terms individually.
+
+459
+01:10:09,199 --> 01:10:12,720
+Well the first one is the derivative of the activation function.
+
+460
+01:10:12,720 --> 01:10:17,279
+So what kind of activation functions do we use in layers?
+
+461
+01:10:17,279 --> 01:10:24,000
+Well, one of the that this was our first activation function that we learned about the sigmoid function.
+
+462
+01:10:24,000 --> 01:10:28,239
+We can definitely use this inside neural network layers.
+
+463
+01:10:28,239 --> 01:10:40,159
+This is not going to be ideal, so it's in modern neural networks, it's not used inside the neural network, but we will see why is it why it is not used inside neural networks.
+
+464
+01:10:40,159 --> 01:10:46,319
+Nowadays it is only used to produce a probability from some logit.
+
+465
+01:10:46,319 --> 01:10:50,079
+If we look at this graph, what is going to be the derivative?
+
+466
+01:10:50,079 --> 01:10:53,760
+Well the derivative is going to be the value of the slope.
+
+467
+01:10:53,760 --> 01:11:01,599
+So here where the slope is minimal and the function is almost flat, of course the derivative is going to be near zero.
+
+468
+01:11:01,600 --> 01:11:04,800
+Here where the slope is high, we have a higher derivative.
+
+469
+01:11:04,960 --> 01:11:18,079
+So here, as the blue is the original sigmoid curve, we see the slope value here with the change of the input value, and this is going to be the derivative of the function this orange curve.
+
+470
+01:11:18,000 --> 01:11:21,599
+So what is the problem with this orange curve?
+
+471
+01:11:21,600 --> 01:11:32,079
+Well the problem is that while near the inputs zero, the value of the derivative is around a quarter, so 0.25.
+
+472
+01:11:32,079 --> 01:11:41,199
+When we move away from the zero with the input, then we will see that it quickly converges to zero the value of the derivative.
+
+473
+01:11:41,199 --> 01:11:43,199
+Why is this a problem?
+
+474
+01:11:43,199 --> 01:12:05,760
+Well, as we have stated, if we are doing a backpropagation and we have a layer with a sigmoid somewhere inside the neural network, then we want to backprockpropagate the gradient through this layer, then we have to multiply the backpropagated gradient with the derivative of the activation function, the sigma weight.
+
+475
+01:12:05,760 --> 01:12:13,119
+And we take the derivative in the input of the activation function in the forward pass.
+
+476
+01:12:13,119 --> 01:12:22,399
+So depending on what input does this activation function get in the forward pass, whether it's zero, around zero, or far from zero, the
+
+477
+01:12:23,600 --> 01:12:27,039
+value of its derivative will change drastically.
+
+478
+01:12:27,039 --> 01:12:51,920
+And if the activation function receives an input that is far away from zero in a specific iteration, that will mean that the backpropagated gradient which is being backpropagated through this node here, the note corresponding to the activation function, the backpropagated gradient is going to be multiplied with a value that is near zero.
+
+479
+01:12:51,920 --> 01:12:55,039
+So its magnitude is going to fall significantly.
+
+480
+01:12:55,039 --> 01:12:57,599
+It becomes a much smaller number.
+
+481
+01:12:57,600 --> 01:13:02,079
+And at this point, we have only considered a single layer in the neural network.
+
+482
+01:13:02,079 --> 01:13:06,480
+But the problem actually comes up when there are many layers in the neural network.
+
+483
+01:13:06,480 --> 01:13:16,720
+So if we consider multiple layers with this sigmoid activation function, it means that this effect is going to be amplified exponentially.
+
+484
+01:13:16,720 --> 01:13:19,439
+So imagine that if a single layer just
+
+485
+01:13:20,319 --> 01:13:38,079
+multiplies the backpropagated gradient with the 0.0066 value and we have not one but maybe five of these layers and the gradient is being backpropagated all through them, then this multiplication happens five times in a series.
+
+486
+01:13:38,079 --> 01:13:45,039
+So after this, the backpropagate gradient will be virtually zero.
+
+487
+01:13:45,039 --> 01:13:46,720
+Why is this a problem?
+
+488
+01:13:46,880 --> 01:13:52,800
+Well because the backpropagated gradient will be used to update the parameters during learning.
+
+489
+01:13:52,800 --> 01:13:58,079
+So if this is very small, it means that the update of the parameters will be very small as well.
+
+490
+01:13:58,079 --> 01:14:05,519
+So the learning of the parameters in the beginning of the network will be much much small much much slower than those parameters that are
+
+491
+01:14:06,319 --> 01:14:09,439
+at the end of the network near the output.
+
+492
+01:14:09,440 --> 01:14:13,199
+So actually, this is what happens in the VGG90 network as well.
+
+493
+01:14:13,199 --> 01:14:19,359
+There are no sigmoids there, but other types of activation functions, but this happens even when not the sigmoid is used.
+
+494
+01:14:19,359 --> 01:14:23,680
+The sigmoid is just worse than the other activation functions.
+
+495
+01:14:23,680 --> 01:14:28,640
+But even if other activation functions are used, 19 layers is just too much.
+
+496
+01:14:28,640 --> 01:14:43,199
+And by the time the backpropagated gradient reaches the early layers, the layers near the input of the neural network, the gradient will be so small that the learning of those parameters will be extremely slow.
+
+497
+01:14:43,199 --> 01:14:55,359
+And that is why practically it would take forever to train that network in the original training procedure that we are usually using.
+
+498
+01:14:55,359 --> 01:14:59,439
+There are some alternatives to these two activations.
+
+499
+01:14:59,440 --> 01:15:06,800
+So to the sigmoid, we have this hyperbolic tangent activation function, alternative this tan h.
+
+500
+01:15:06,800 --> 01:15:19,119
+It is it has a similar shape to the sigmoid also some people consider this a sigmoid curve and the sigmoid is sometimes specifically called a logistic function.
+
+501
+01:15:19,119 --> 01:15:22,479
+We refer to the logistic function as the sigmoid, and
+
+502
+01:15:23,760 --> 01:15:34,960
+we don't refer to the hyperbolic tangent as the sigmoid curve, as we are following the typical terminology of deep learning.
+
+503
+01:15:34,960 --> 01:15:45,920
+But anyway, this is quite similar to the sigmoid, the derivative also, but the derivative has a maximum of one in the input of zero.
+
+504
+01:15:45,920 --> 01:15:49,359
+It has the same problem, of course, as the sigmoid.
+
+505
+01:15:49,359 --> 01:15:54,880
+So when the input is far away from zero, then we have almost zero derivatives.
+
+506
+01:15:54,880 --> 01:16:14,960
+We have a better alternative that is used much more widely, the rectified linear unit or in short reluctation function and in this case this uh part of the uh activation function will have a derivative of one and the negative part will have a derivative of zero.
+
+507
+01:16:14,960 --> 01:16:35,359
+We could of course say that this is also problematic because if it receives a negative input, then for that example the derivative would be zero, so this would multiply the backpropagated gradient by zero and it means that the gradient or all the updates behind this
+
+508
+01:16:36,159 --> 01:16:42,319
+uh Relo activation function will be zero because they they will be all multiplied by zero.
+
+509
+01:16:42,319 --> 01:17:02,559
+But of course if we have that different data points in a data set then for some of the data points, some of the examples maybe the input will not be negative and this case there will be a backpropagated gradient, okay, because it is multiplied with one, so it it is left untouched when it's being backpropagated.
+
+510
+01:17:02,560 --> 01:17:09,359
+Also, when we are using fully connected layers or other types of layers, then we have a lot of different connections inside this.
+
+511
+01:17:09,359 --> 01:17:22,319
+And if just the activation function of the thing of a single neuron is being switched off inside the large fully connected layer, that's made that may not be a problem because there are a lot of ways around this single neuron.
+
+512
+01:17:22,560 --> 01:17:28,479
+We can pass through all the other neurons in this fully connected layer.
+
+513
+01:17:28,720 --> 01:17:40,239
+For the problems of the Relu, uh this leaky Rulu was introduced for which the negative part has some non-zero slope, so the derivative will be will not be zero.
+
+514
+01:17:40,239 --> 01:17:47,840
+The only important thing is that it should be non-linear, so the slope of the negative part should be different from the slope of the positive part.
+
+515
+01:17:47,840 --> 01:17:59,920
+But in practice, actually, the simple Rilu almost always works well and it is used with a lot of modern state-of-the-art neural networks.
+
+516
+01:17:59,920 --> 01:18:25,039
+So we can see how a problematic activation function causes issues when we are backpropagating the gradient and we are trying to update parameters behind these uh this layer this activation function uh closer to the input but actually besides the activation function also the weights are being used to uh so we multiply the gradient with the weight as well.
+
+517
+01:18:25,039 --> 01:18:34,800
+If we have a matrix weight matrix here, so this is in matrix form then we have to multiply this with the the transpose of the weight matrix.
+
+518
+01:18:34,800 --> 01:18:51,519
+So also the magnitude of the weights can cause problems, and the magnitude of the weights is again not controlled directly, so it is possible that this goes to some very small number like zero point zero something.
+
+519
+01:18:51,520 --> 01:18:54,319
+So in conclusion, what is the problem here?
+
+520
+01:18:54,319 --> 01:19:07,920
+If we have these layers and the expected value of the activation functions derivative in its input value and also the parameters are expected to be less than one.
+
+521
+01:19:07,920 --> 01:19:18,479
+It means that when the gradient is being backpropagated throughout the neural network, then it is expected to be multiplied by many numbers that are smaller than one.
+
+522
+01:19:18,480 --> 01:19:40,239
+If we do this multiplication many times, then of course we are multiplying the gradient with many small numbers, so it progressively gets smaller and smaller and as it reaches the beginning of the network those parameters there then the the gradient updates so the parameter updates will be so small that the learning is going to take forever.
+
+523
+01:19:40,400 --> 01:19:45,599
+This is called the vanishing gradient problem.
+
+524
+01:19:45,600 --> 01:19:52,800
+What happens when the expected value of this activation function or the weights is going to be greater than one?
+
+525
+01:19:52,800 --> 01:20:06,159
+It can also happen while our activation functions are typically not like that, but our weight matrices can have expected values or expected covariance, uh, covariances of uh that are greater than
+
+526
+01:20:07,039 --> 01:20:07,600
+one.
+
+527
+01:20:07,600 --> 01:20:15,519
+And this means that we are multiplying the backpropagated gradient with many numbers that are larger than one.
+
+528
+01:20:15,520 --> 01:20:22,239
+And in this case, the gradient becomes larger and larger as it is going to be backpropagated.
+
+529
+01:20:22,239 --> 01:20:30,399
+So the parameter updates updates at the beginning of the network will be much much larger than in the end of the network.
+
+530
+01:20:30,880 --> 01:20:31,119
+And
+
+531
+01:20:32,159 --> 01:20:34,960
+this is called the exploding gradient problem.
+
+532
+01:20:34,960 --> 01:20:43,760
+And the consequence is that near the input of the network the gradient updates will be so large that convergence is not going to happen.
+
+533
+01:20:43,760 --> 01:20:54,399
+Of course, we could say then then let's reuse the learning rate so then at the beginning of the network there are the the parameter updates will not be so large.
+
+534
+01:20:54,400 --> 01:21:13,039
+But the problem is that they are relatively much larger than at the end of the network, and if you reduce the learning rate, then at the end of the network the parameter updates will be so small that again the end of the network will not uh train properly.
+
+535
+01:21:13,039 --> 01:21:25,279
+Okay, so these two cases: the vanishing gradient problem and the exploding gradient problem, these are the two sides of the same problem, and they can be summarized in the so-called unstable gradient problem.
+
+536
+01:21:25,279 --> 01:21:40,720
+So even in that case, when we have all these numbers, the derivatives of the activated activation functions and the weights, the parameters of the neural network, and we expect them to have an expected value of one.
+
+537
+01:21:40,720 --> 01:21:44,319
+So they are not expected to be smaller or larger.
+
+538
+01:21:44,319 --> 01:22:05,599
+Even then, we are taking many of these values and we are multiplying them together, we are taking a product of many of these values, and even if all of them have an expected value of one, but with some variance, with some positive variance, then the longer this product is, the less likely it is that the product is going to be around one.
+
+539
+01:22:05,600 --> 01:22:12,800
+It is more likely that it is going to be smaller, much smaller than one, or much larger than one.
+
+540
+01:22:12,800 --> 01:22:27,840
+So in general, consequently, if we have many layers in a neural network then it is more and more likely as we increase the number of the layers that the different parts of the network will have a different magnitude of
+
+541
+01:22:28,720 --> 01:22:36,479
+for the for the parameter updates, and the different parts of the network will learn with completely different speeds.
+
+542
+01:22:36,480 --> 01:22:50,800
+So, in one part of the neural network, learning will be very fast, the parameter updates will be very large, and meanwhile, at different parts of the network the parameter updates will be very small and learning will be very slow.
+
+543
+01:22:50,800 --> 01:23:05,439
+And if we increase the learning rate, then of course, the small updates are a bit corrected, so they will be a bit larger, but the larger updates will be so large that convergence is not going to happen.
+
+544
+01:23:05,440 --> 01:23:07,840
+And each step will lead to
+
+545
+01:23:09,520 --> 01:23:16,560
+such a position, such a parameter combination combination on the loss surface that it will have a higher loss value.
+
+546
+01:23:16,560 --> 01:23:22,079
+So the gradient distant iteration will not converge in this case.
+
+547
+01:23:22,079 --> 01:23:28,720
+And if we reuse the learning rate, then these larger parameter updates are handled.
+
+548
+01:23:28,720 --> 01:23:51,039
+But in other parts of the neural network, the parameter updates were uh inherently slow so originally originally small so if we decrease the learning rate then these will be so small that the learning of the neural network will just freeze and it will practically take forever to train the neural network.
+
+549
+01:23:51,039 --> 01:23:57,920
+It is actually an option that will improve this issue to assign individual learning rates to each parameter, and
+
+550
+01:23:59,119 --> 01:24:13,760
+while not the original SGD algorithm can do this, so it is not able to do this, but there are some adaptive algorithms that are, for example, available in the torch NN Optim module as well.
+
+551
+01:24:13,760 --> 01:24:23,359
+That will store individual learning rates for each of the parameters of the model, that means millions of learning rates possibly, and they will be adaptively handled.
+
+552
+01:24:23,359 --> 01:24:28,880
+So if they slow down then the algorithm will increase that specific learning rate.
+
+553
+01:24:28,880 --> 01:24:34,800
+This is not a complete solution unfortunately, but it helps a bit to this problem.
+
+554
+01:24:34,800 --> 01:24:36,319
+So in general, what is the problem?
+
+555
+01:24:36,319 --> 01:24:40,960
+Why does this unstable gradient problem arise at all?
+
+556
+01:24:41,520 --> 01:24:50,239
+Well, the problem is that the network doesn't know how to scale the backpropagated gradient for a better learning experience.
+
+557
+01:24:50,239 --> 01:24:52,159
+It is not trained to do that.
+
+558
+01:24:52,159 --> 01:24:55,439
+And it might not be wise to train this actually.
+
+559
+01:24:55,440 --> 01:24:58,640
+So then, what solutions exist to this problem?
+
+560
+01:24:58,640 --> 01:25:04,800
+Well, one of the solutions that was given just a single year after the introduction of the VGG19
+
+561
+01:25:05,760 --> 01:25:09,119
+network is the batch normalization.
+
+562
+01:25:09,119 --> 01:25:14,640
+Batch normalization is about the rescaling of the gradient at different parts of the network.
+
+563
+01:25:14,640 --> 01:25:17,199
+How do we rescale the gradient?
+
+564
+01:25:17,199 --> 01:25:25,840
+Well, if we remember these rules of backpropagation, then we should be able to recall the multiplication gate.
+
+565
+01:25:25,840 --> 01:25:26,960
+How does this work?
+
+566
+01:25:26,960 --> 01:25:34,159
+Well in the forward pass we have two arguments like two and three and these are multiplied together to form six the product.
+
+567
+01:25:34,159 --> 01:25:48,560
+Then some gradient is being backpropagated, for example, now let it be five, and to backpropagate this gradient towards the first argument and continue its path that way, we have to multiply it with the other argument.
+
+568
+01:25:48,560 --> 01:25:49,840
+How can this be?
+
+569
+01:25:49,840 --> 01:25:55,439
+Like if we have A times B and we want to backpropagate towards A.
+
+570
+01:25:55,440 --> 01:26:03,439
+So we are taking the derivative of A times B with respect to A, then it means then the gradient is multiplied by B.
+
+571
+01:26:03,440 --> 01:26:06,640
+Okay, so always the other branches forward
+
+572
+01:26:07,520 --> 01:26:11,840
+value is going to be multiplied together with the gradient.
+
+573
+01:26:11,840 --> 01:26:23,119
+So this means that we can actually scale the gradient by just multiplying the value that is being passed forward in the forward pass.
+
+574
+01:26:23,119 --> 01:26:46,720
+So if we have some simple value like the three inside the neural network, and if at one point we multiply this three this this value by two so double it it means that when the gradient is being backpropagated in this direction of the original value then the gradient is also going to be multiplied by two.
+
+575
+01:26:46,720 --> 01:26:57,600
+So by scaling the forward direction we can scale the backward direction as well and we don't have to explicitly manipulate the only the gradients.
+
+576
+01:26:57,600 --> 01:27:07,199
+We can simply insert these scaling operations in the normal computational graph and they will be applied in the forward pass as well.
+
+577
+01:27:07,199 --> 01:27:08,640
+So what do we want?
+
+578
+01:27:08,640 --> 01:27:14,880
+We want to keep the magnitude of the gradient similar throughout the different parts of the network.
+
+579
+01:27:14,880 --> 01:27:16,399
+How can we do that?
+
+580
+01:27:16,640 --> 01:27:33,439
+We should just keep the values that are being used in the being propagated forward in the forward pass, the normal evaluation values, the intermediate results of the layers, we should keep these at the same magnitude throughout the different parts of the network.
+
+581
+01:27:33,440 --> 01:27:41,679
+So into a multi-layer neural network, we should just simply insert these bash normalization operations at
+
+582
+01:27:42,640 --> 01:27:45,119
+certain distances from each other.
+
+583
+01:27:45,119 --> 01:27:56,079
+And at these locations, we should we should just apply some sort of normalization, for example, a standardization on the variables that are being used in the forward pass.
+
+584
+01:27:56,079 --> 01:28:08,319
+Throughout the network, at every few layers we just perform the standardization on the outputs of the specific layer that is located there individually for each variable.
+
+585
+01:28:08,319 --> 01:28:14,560
+So we can just transform these to have zero mean and a variance of one.
+
+586
+01:28:14,560 --> 01:28:24,479
+And we can measure these statistics on in the individual batches of data that are being passed forward when the network is evaluated.
+
+587
+01:28:24,480 --> 01:28:41,359
+One special thing is added to this batch normalization layer after the standardization for each individual variable we can learn a simple scalar uh scaling and um another scalar uh for translation of this value, so we just add another
+
+588
+01:28:42,800 --> 01:28:45,279
+scalar to the value of the scaled
+
+589
+01:28:46,159 --> 01:28:52,239
+variable, the scaled standardized variable, and these W and B values.
+
+590
+01:28:52,239 --> 01:29:04,800
+So there will be a pair of values for each of the variables at that hidden representation, and these are parameters of this layer, so these are learned together with other parameters of the network.
+
+591
+01:29:07,680 --> 01:29:10,559
+What other solutions do we have?
+
+592
+01:29:11,920 --> 01:29:26,399
+If we look at the chart of the annual winners of the Image Net competition, we can see that in 2015 something serious happened because suddenly the number of layers in the neural network scaled up very much.
+
+593
+01:29:26,400 --> 01:29:34,800
+So before we had around 20 layers and it was hard to even train them, and now we have hundred and fifty two layers.
+
+594
+01:29:34,800 --> 01:30:12,399
+And actually the winner, the Rashnet, was uh I think in the same year, maybe in the next year, it was demonstrated that it can learn with uh fifteen hundred layers also so uh like 1500 layers and this network was the first one that achieved the true superhuman performance and this human performance that is marked here this is expert human performance so these are experts who know uh very well the image net data set know all the 1000 categories and what's the difference between them okay there are quite uh small differences between some of the categories.
+
+595
+01:30:12,400 --> 01:30:19,920
+So I think between this 1000 category, maybe 30 category belongs to some sort of dogs, and there are 30 types of dogs.
+
+596
+01:30:19,920 --> 01:30:21,840
+And these humans are trained in that.
+
+597
+01:30:21,840 --> 01:30:31,199
+Okay, so these are not the ordinary humans and uh the performance of them was surpassed by neural networks in 2015 for the first time.
+
+598
+01:30:31,199 --> 01:30:32,720
+So what happened here?
+
+599
+01:30:32,960 --> 01:30:39,519
+What was the key that these neural networks could learn with more than 100 layers.
+
+600
+01:30:39,520 --> 01:30:47,840
+These were the so-called residual networks and this residual network architecture is not a special architecture that is like
+
+601
+01:30:49,039 --> 01:30:55,119
+such a variety like uh convolutional uh layers or or something like that.
+
+602
+01:30:55,119 --> 01:31:05,039
+But it is just an addition to a neural network architecture and this addition is compatible with all almost all the present day neural network architectures.
+
+603
+01:31:05,039 --> 01:31:11,599
+So these residual connections that we will just see how they work in a minute.
+
+604
+01:31:11,600 --> 01:31:26,000
+These can be used with convolutional neural networks, with multi-layer perceptrons, these are used in GPT style large language models as well like chat GPT, so these are very common and these are used until today.
+
+605
+01:31:26,000 --> 01:31:30,239
+Maybe in virtually almost all deep learning models nowadays.
+
+606
+01:31:30,319 --> 01:31:47,039
+Actually, batch normalization or some variant of this, like layer normalization or instance normalization, is also used in most of the neural networks today, but residual networks or residual connections are even more widespread.
+
+607
+01:31:47,039 --> 01:31:53,039
+The main concept of residual networks is to maintain a separate path in the computational graph.
+
+608
+01:31:53,039 --> 01:31:55,600
+Why is it necessary?
+
+609
+01:31:55,840 --> 01:32:10,559
+So if we have these separate paths, these so-called skip connections in the computational graph, then the gradient can be backpropagated without going through these layers with parameters.
+
+610
+01:32:10,560 --> 01:32:24,640
+So when the gradient is backpropagated through these key connections, then the derivatives of the activation functions in these layers and the parameter matrices they don't affect this backpropagated gradient.
+
+611
+01:32:24,640 --> 01:32:30,399
+This is also called gradient highway, but these are usually referred to as keep connections.
+
+612
+01:32:30,400 --> 01:32:34,800
+Here are some statistics about this RASNet architecture.
+
+613
+01:32:35,520 --> 01:32:48,720
+It has also many millions of parameters, but compared to the AlexNet and the VGG, now most of the parameters are actually in the convolutional layers and not in the fully connected layers
+
+614
+01:32:49,520 --> 01:32:53,840
+as it was with the Alexnet, for example.
+
+615
+01:32:54,400 --> 01:33:16,000
+Here we see a schematic of a residual block, so this can be part of a residual network and these can be any type of layers like fully connected layers or convolutional layers or they can be actually from those architectures that we haven't learned about yet like recurrent layers or self-attention layers, whatever.
+
+616
+01:33:16,000 --> 01:33:16,720
+So this
+
+617
+01:33:17,680 --> 01:33:20,000
+additional connection is what
+
+618
+01:33:20,960 --> 01:33:27,199
+makes these residual networks special and the layers can be from any architecture.
+
+619
+01:33:27,199 --> 01:33:29,359
+How do we use this skip connection?
+
+620
+01:33:29,359 --> 01:33:47,599
+So when we have a block of these layers with parameters, these neural network layers, then we take the input to these layers, which is x, and the output of these the last layer in these block of layers will have an output of fx.
+
+621
+01:33:47,600 --> 01:33:53,600
+Okay, so f is the function uh the composition of these layers as a function?
+
+622
+01:33:53,600 --> 01:33:55,680
+So the output is fx.
+
+623
+01:33:55,680 --> 01:34:00,239
+And we simply take the input, dx, and we add it to the fx.
+
+624
+01:34:00,239 --> 01:34:06,319
+So the output of this residual block will not be simply fx but fx plus x.
+
+625
+01:34:06,319 --> 01:34:09,119
+Okay, that will be the output of the block.
+
+626
+01:34:09,119 --> 01:34:11,359
+Why is this beneficial?
+
+627
+01:34:11,359 --> 01:34:18,559
+In order to see how it affects the backpropagated gradient, of course, we have to take the derivative of this module.
+
+628
+01:34:18,560 --> 01:34:22,079
+So we are not really interested in what this fx is.
+
+629
+01:34:22,079 --> 01:34:25,199
+These are some sort of layers, they have derivatives.
+
+630
+01:34:25,199 --> 01:34:30,880
+We just take them, the composition of them as a general function with this symbol fx.
+
+631
+01:34:30,880 --> 01:34:34,720
+So what is the derivative of the layer itself?
+
+632
+01:34:34,720 --> 01:34:38,960
+Well we have to take the derivative with respect to x.
+
+633
+01:34:38,960 --> 01:34:40,239
+We simply have
+
+634
+01:34:41,520 --> 01:34:48,319
+some sum of two symbols here so we can take the derivative of them individually and we can add them up together.
+
+635
+01:34:48,319 --> 01:34:51,039
+So first we have the derivative of fx
+
+636
+01:34:51,840 --> 01:34:57,119
+in the input of x and we take the derivative of x with respect to x, that is 1.
+
+637
+01:34:57,119 --> 01:35:02,079
+Okay, so that is the derivative of the layer f derivative x plus 1.
+
+638
+01:35:02,079 --> 01:35:10,559
+Let's see what happens if this layer is inside a neural network and we have a backpropagated gradient, this is the gradient that is coming back.
+
+639
+01:35:10,560 --> 01:35:24,319
+And so this is the for example the derivative of the loss function with respect to the output of this residual block, and we are interested in the derivative of the loss function with respect to the input of the block.
+
+640
+01:35:24,319 --> 01:35:29,279
+Because this is multiplied with the layer derivative.
+
+641
+01:35:29,279 --> 01:35:49,359
+We just have to expand this product and we can see that the gradient that is coming from the output of the network is multiplied by the derivative of this function, these layers, and then again we add the gradient that is coming backwards.
+
+642
+01:35:49,359 --> 01:36:11,279
+So if we say that the derivative of this f x is around zero, so it's not really large, then this actually solves the vanishing gradient problem because if this is around zero then this will be around zero, but it means that the derivative is mostly going to be unchanged.
+
+643
+01:36:11,279 --> 01:36:12,960
+Okay, mostly the
+
+644
+01:36:14,239 --> 01:36:21,760
+gradient at the input of the block is going to be approximately the same as the gradient at the output of the block.
+
+645
+01:36:21,760 --> 01:36:30,079
+So the block is not really changing in this case the gradient then the derivative of these layers are near zero.
+
+646
+01:36:30,079 --> 01:36:42,399
+Okay, so the gradient from the subsequent layers, the next layers, can be backpropagated without a serious disruption in this case.
+
+647
+01:36:43,039 --> 01:36:52,079
+Another advantage of this residual block that is more of an intuition, so I don't think it's a very exact argument for it.
+
+648
+01:36:52,079 --> 01:36:58,079
+But to understand it, let's imagine that we have a very large neural network with hundreds of layers.
+
+649
+01:36:58,079 --> 01:37:04,159
+And we are initializing these weights in the layers to zero when we are starting the training.
+
+650
+01:37:04,159 --> 01:37:08,000
+So in the beginning, these layers are not going to change anything.
+
+651
+01:37:08,000 --> 01:37:12,159
+The blocks are just going to propagate forward the input.
+
+652
+01:37:12,159 --> 01:37:18,960
+Okay, fx is going to be zero by default because the layers weights are parameters are initialized like that.
+
+653
+01:37:18,960 --> 01:37:28,880
+They can be used with, for example, real activation of functions, and that is compatible with that, so they stay zero, and only the input is going to be propagated forward.
+
+654
+01:37:28,880 --> 01:37:41,519
+So in the beginning, the whole network is just going to be a huge identity function because it will propagate through the skip connection the input until the output.
+
+655
+01:37:41,600 --> 01:37:54,880
+And when we start to train this neural network, then the of course the output is different from the input, so the input has to be like the input is propagated throughout the network and that is given as output.
+
+656
+01:37:55,039 --> 01:37:58,720
+But it will be different from the target labels, so
+
+657
+01:37:59,680 --> 01:38:05,920
+the predicted output will be gradually pushed towards the target labels.
+
+658
+01:38:05,920 --> 01:38:07,519
+But how will this happen?
+
+659
+01:38:07,680 --> 01:38:12,479
+So originally all the parameters in the layers are zero.
+
+660
+01:38:12,480 --> 01:38:20,880
+And as we just gradually push the estimated output away from the input, these weight layers will gradually get
+
+661
+01:38:21,760 --> 01:38:33,039
+small values that are different from zero, and actually, each of these blocks will just implement a very small transformation of the input.
+
+662
+01:38:33,039 --> 01:38:46,319
+So if we consider the processing step implemented by the whole neural network, the entire neural network, then the individual blocks are only adding little changes to these to the input.
+
+663
+01:38:46,319 --> 01:38:54,079
+So each of these blocks only implement a small processing step that only changes the input a little bit.
+
+664
+01:38:54,079 --> 01:38:57,920
+And the whole network, a composition of many of these blocks,
+
+665
+01:38:58,800 --> 01:39:08,399
+actually implements this large processing step as a composition of many small uh steps, and each step is only changing the input a little bit.
+
+666
+01:39:08,400 --> 01:39:17,920
+And this is what is referred to as residual learning, so we only learn in this weight layer a small change that is added to the main values.
+
+667
+01:39:17,920 --> 01:39:32,639
+And the composition of many of these small changes will form the large processing step implemented by the entire neural network that, is the processing between the input and the processing of the input into the output.
+
+668
+01:39:32,640 --> 01:39:50,880
+So it is claimed by many that the decomposition of such a the learning of such a processing step into a composition of small many small steps is actually ideal over the normal ordinary way of learning with a multi-layer neural network.
+
+669
+01:39:50,960 --> 01:40:11,119
+And a simple neural network without these skip connections cannot easily implement the learning of an identity function because they usually have a non-linearity and it just prevents the ordinary neural layers to estimate with their hypothesis to approximate an identity function.
+
+670
+01:40:11,119 --> 01:40:27,039
+So each of these ordinary neural net neural network layers will actually implement a transformation of the input or a mapping that is drastically different from an identity so each layer will change the data drastically.
+
+671
+01:40:27,039 --> 01:40:30,640
+And this is considered a less ideal way of learning.
+
+672
+01:40:30,640 --> 01:40:39,439
+Also, because with this the gradient is going to be changed drastically from layer to layer, while in the residual network it is not.
+
+673
+01:40:39,440 --> 01:40:45,840
+Okay, so these kind of skip connections around blocks of layers can be found in the most modern neural networks as well.
+
+674
+01:40:45,840 --> 01:40:47,119
+This is quiet.
+
+675
+01:40:47,119 --> 01:40:55,119
+Widespread, almost all neural networks have these connections that were developed after 2015.
+
+676
+01:40:57,520 --> 01:41:08,960
+For example, if we look at the model of the neural of the mobile net 2 neural network that we used to visualize the heat maps, we can see batch normalizations.
+
+677
+01:41:08,960 --> 01:41:13,760
+This operation is wrapped into individual layers, and these are actually residual blocks.
+
+678
+01:41:13,760 --> 01:41:17,519
+It is not clear from this, but if we look at the source code of this
+
+679
+01:41:18,960 --> 01:41:25,680
+model, then we will see that the input is being added to the output of these blocks of layers.
+
+680
+01:41:25,680 --> 01:41:40,319
+Okay, so typical deep neural network from 2018 has both of these features that improves the scaling of the gradient when being backpropagated and improves the learning of many layers.
+
+681
+01:41:40,319 --> 01:41:46,000
+MobileNet version 2, I think it has around 100 layers.
+
+682
+01:41:46,000 --> 01:42:02,319
+So ensuring the proper scaling of the gradient is one of the most important challenges in deep learning, and when we will look at another architectures like recurrent neural networks or attention-based networks, this is going to be one of the main properties that
+
+683
+01:42:03,199 --> 01:42:10,720
+we will inspect about that certain architecture because it defines how well that given architecture can be trained
+
+684
+01:42:13,199 --> 01:42:18,479
+So let's get back to this VGG90 network for just a few minutes.
+
+685
+01:42:20,400 --> 01:42:27,520
+Here, among its properties, we can find that originally it took two to three weeks to train it on four high-end GPUs.
+
+686
+01:42:27,520 --> 01:42:31,920
+This was uh quite a substantial amount of computation at that time.
+
+687
+01:42:31,920 --> 01:42:38,559
+Now, of course, we have neural networks that are trained on uh tens of thousands of GPUs for hundreds of
+
+688
+01:42:39,440 --> 01:42:44,960
+hours, like chat GPTs and other large language models.
+
+689
+01:42:44,960 --> 01:42:51,119
+But even this amount, like taking four high-end GPUs for two to three weeks.
+
+690
+01:42:51,520 --> 01:42:58,159
+This is such an amount of computation that we just cannot provide for training as simple users.
+
+691
+01:42:58,159 --> 01:43:07,119
+Okay, we don't have usually such amount of money to invest into four high-end GPUs and train for two to three weeks.
+
+692
+01:43:07,119 --> 01:43:18,960
+So does that mean that it's pointless for us to attempt to train them for meaningful tasks these large neural networks without having high-end hardware.
+
+693
+01:43:18,960 --> 01:43:22,479
+Well fortunately no.
+
+694
+01:43:22,480 --> 01:43:30,079
+We can absolutely utilize them for our needs in a special way of course and this is going to be transfer learning.
+
+695
+01:43:30,079 --> 01:43:36,079
+And for this, we need to recognize that it is not necessary to start training from scratch for every single task.
+
+696
+01:43:36,079 --> 01:43:47,199
+So what we are going to do is that for example we can find the train model of this, for example, a mobile net version 2, which is a deep neural network and it takes a long time to train.
+
+697
+01:43:47,199 --> 01:43:49,359
+We can just find one trained
+
+698
+01:43:50,239 --> 01:43:56,640
+version of this on the internet and we can continue training it for our own task.
+
+699
+01:43:56,640 --> 01:44:01,359
+Okay, there will be certain rules, but we will get to them in a minute.
+
+700
+01:44:01,360 --> 01:44:07,119
+But actually, there is another motivation for transfer learning, not just the hardware requirements.
+
+701
+01:44:07,119 --> 01:44:11,760
+So imagine that we would like to solve some simple example.
+
+702
+01:44:11,760 --> 01:44:19,760
+We have this data set of 500 dog images, high resolution images, and 500 cat images.
+
+703
+01:44:19,760 --> 01:44:24,399
+Now this doesn't count as a large dataset.
+
+704
+01:44:24,400 --> 01:44:36,000
+So how could we train a neural network to perform well in CAT and DOC classification, this binary classification task, only with these 500-500 photos.
+
+705
+01:44:36,000 --> 01:44:44,159
+So first we could try to train a really deep convolutional network like VGG19 or MobileNet 2 from scratch, of course.
+
+706
+01:44:44,400 --> 01:44:55,840
+The result, the problem is it overfits very quickly because these have uh these networks have millions of parameters and we can only provide five hundred plus five hundred examples for training.
+
+707
+01:44:55,840 --> 01:45:04,800
+We can utilize maybe data augmentation, but it won't change these images that much, so the variety of the images will still be very limited.
+
+708
+01:45:04,800 --> 01:45:15,600
+Okay, so we cannot simply train a deep neural network with millions of parameters, with only a total of 1000 examples.
+
+709
+01:45:15,600 --> 01:45:18,640
+It will overfit quickly.
+
+710
+01:45:18,640 --> 01:45:23,119
+So then we could think that we need to train a smaller convolutional network.
+
+711
+01:45:23,119 --> 01:45:32,479
+We cannot train the mobile net or the VGG 19 we could just create a small neural network, maybe a few convolutional layers, not so many parameters.
+
+712
+01:45:32,480 --> 01:45:42,720
+Well we can maybe train that but the result is very poor performance because the network with much fewer parameters won't be able to solve this complex task of
+
+713
+01:45:43,680 --> 01:45:50,319
+detecting those image features that are needed to distinguish between cats and dogs from images.
+
+714
+01:45:50,319 --> 01:45:52,880
+Okay, so this is also not a solution.
+
+715
+01:45:52,880 --> 01:45:59,840
+We can train a network, but it will perform very poorly, it will be just a bit better than random guessing.
+
+716
+01:46:00,239 --> 01:46:04,640
+So instead of these approaches, we can try transfer learning.
+
+717
+01:46:05,360 --> 01:46:08,960
+Our main problem is that we don't have enough data for our target task.
+
+718
+01:46:08,960 --> 01:46:15,680
+So instead, let's find a much larger data set, a different data set, but not so different.
+
+719
+01:46:15,680 --> 01:46:18,560
+It should be somewhat similar to our target data set.
+
+720
+01:46:18,560 --> 01:46:32,720
+So if we, for example, want to do dog and cat classification, binary classification as our target task, we should uh for example use uh imageNet as a much larger dataset.
+
+721
+01:46:32,720 --> 01:46:43,760
+We could say that this is cheating because ImageNet includes cat and dog images, but we could say that our target task is maybe something more special, but photo-based of, course.
+
+722
+01:46:43,760 --> 01:46:48,880
+So there are images, photos, we have to detect objects.
+
+723
+01:46:48,960 --> 01:47:01,039
+For example, our target task can be the differentiation between special species of birds that are quite similar to each other and they are maybe not present in ImageNet.
+
+724
+01:47:01,039 --> 01:47:09,680
+But it is still a good choice ImageNet because it has a variety of very different color images showing very different objects.
+
+725
+01:47:09,680 --> 01:47:15,519
+Okay, so let our choice be ImageNet for this example.
+
+726
+01:47:16,000 --> 01:47:25,439
+Next, let's take a really deep neural network like VGG19 or maybe mobile net is a bit more modern, and train this on the large data set.
+
+727
+01:47:25,440 --> 01:47:28,079
+Okay, this is going to be the pre-training task.
+
+728
+01:47:28,079 --> 01:47:29,760
+It's different than
+
+729
+01:47:30,720 --> 01:47:42,640
+the target task that you want to solve, but there is somewhat similar knowledge involved in this in the pre-training task than in the target task, and that will be the key to transfer learning.
+
+730
+01:47:42,640 --> 01:47:46,640
+Okay, so our pre-training task is the standard image net classification.
+
+731
+01:47:46,640 --> 01:47:52,560
+Challenge maybe we are doing 1000 wave classification into 1000 categories.
+
+732
+01:47:52,560 --> 01:47:53,920
+So we train this network.
+
+733
+01:47:53,920 --> 01:48:04,319
+It takes a very long time, of course, to train this network, but we have a lot of data, so it will be not so easy to overfit this model.
+
+734
+01:48:04,319 --> 01:48:12,479
+When the pre-training is finished, then take the pre-trained network and remove those parts of the network that are not needed for the target task.
+
+735
+01:48:12,480 --> 01:48:49,680
+So for example, previously the network was adapted to this 1000 category classification, and in the target task we have maybe cats and dogs or some birds or whatever, but we don't have 1000 categories and we are not really interested in these many object types in the image nets, so maybe we would like to remove the last two fully connected layers, or we could actually remove all of the fully connected layers, even some convolutional layers that are responsible for detecting these special objects that are inside ImageNet, and we might want to learn some different objects.
+
+736
+01:48:49,680 --> 01:48:58,560
+Okay, so we can cut off the end of the neural network, the plate neural network, and then we can adapt it to our task.
+
+737
+01:48:58,560 --> 01:49:11,279
+For example, if it's binary classification, we can add some layers, even convolutional layers can be added, but maybe we can just add fully connected layers that work on some pre-trained layers.
+
+738
+01:49:11,279 --> 01:49:21,439
+Um and the shape of our layers that we add, uh especially the last layer, it can be adapted to fit our target task.
+
+739
+01:49:21,440 --> 01:49:33,840
+So, for example, if it's binary classification, that if it can have a single neuron at the end, a single layer with a single neuron, and it will output a single probability.
+
+740
+01:49:33,840 --> 01:49:38,319
+And finally, we will fine-tune the network on the target task.
+
+741
+01:49:38,319 --> 01:49:46,800
+So that is cat and doc classification in this case, and we only have 500, 500 examples from the two categories.
+
+742
+01:49:47,279 --> 01:49:57,119
+But as the pre-trained layers already have a general knowledge of detecting and extracting image features from different kinds of photos.
+
+743
+01:49:57,119 --> 01:50:16,640
+Already at the beginning of the training, these new layers can access to input variables from the input variables in such that these are not original input variables, but these are going to be the outputs of the pre-trained layers, and these can be used as input input variables virtually by our new layers.
+
+744
+01:50:16,640 --> 01:50:19,920
+And they already have a lot of information about
+
+745
+01:50:21,279 --> 01:50:32,079
+our target target task, they can extract already image features that are relevant to our problem and can help to distinguish between the two categories.
+
+746
+01:50:32,079 --> 01:50:46,159
+Okay, and our new layers only need to learn to recognize that which variables from these, for example, this pre-trained representation are useful to solve the binary classification task.
+
+747
+01:50:46,159 --> 01:50:52,720
+Okay, so only these new layers will have randomly initialized weights.
+
+748
+01:50:52,720 --> 01:50:55,199
+So these are the steps of transfer learning.
+
+749
+01:50:55,199 --> 01:50:59,600
+We have first a pre-training and then a fine-tuning of this network.
+
+750
+01:50:59,600 --> 01:51:02,800
+So we train in two steps.
+
+751
+01:51:02,800 --> 01:51:12,960
+Okay, and this way we can actually train deep neural networks even if we only have a few hundred examples for our target task.
+
+752
+01:51:12,960 --> 01:51:20,640
+But of course, the training, that pre-training part, the training of a deep neural network from scratch is a very tedious job.
+
+753
+01:51:20,640 --> 01:51:24,880
+It takes a lot of resources, it takes a lot of time from us.
+
+754
+01:51:24,880 --> 01:51:44,720
+So if we can find a pre-trained neural network already that was uploaded to the internet with its weights, with its parameters, that had such a pre-training that is compatible with our target task, then we can just download those weights, load them in, uh discard those layers that we don't need.
+
+755
+01:51:44,720 --> 01:51:57,599
+Like for example, in the uh heat map visualization notebook, we discard the fully connected layers completely from the mobile net and we only use the convolutional layers.
+
+756
+01:51:57,600 --> 01:52:01,439
+But of course, in that notebook, we don't do any fine-tuning.
+
+757
+01:52:01,440 --> 01:52:09,039
+Okay, so in this case, we spare ourselves ourselves a lot of time and hardware resources.
+
+758
+01:52:09,440 --> 01:52:16,800
+Of course, it is imperative that the pre-training task and the target task they must be compatible with each other.
+
+759
+01:52:16,800 --> 01:52:27,760
+So, for this combination that we have some object detection from color images as a target task, the ImageNet pre-training will work very well.
+
+760
+01:52:27,760 --> 01:52:39,039
+Even in that case, if the target task contains only those only those kinds of categories that are not present in the original imaginal data set, even then it's a good choice.
+
+761
+01:52:39,039 --> 01:52:48,800
+However, if our target task is for example the segmentation or classification of maybe MRI images or CT images, medical images, then
+
+762
+01:52:50,079 --> 01:53:06,159
+the knowledge to extract meaningful features, image features from these kinds of medical imaging recordings, this is not really present in the ImageNet task, so this might not be a compatible pre-training task.
+
+763
+01:53:06,159 --> 01:53:46,559
+But even in this case, it is possible that for example our target task will be would be only maybe a classification or a segmentation of maybe only the knee joints, and we only have these MRI recordings of the knee joints, but maybe we can find such a pre-training data set that includes a lot of different MRI images not just about knees but maybe about other parts of the body and they have similar image features so they can be used as a pre-trained task simply because there are there is much more data in that data set that involves all the organs of the human body and not just the knee joints.
+
+764
+01:53:46,560 --> 01:53:55,760
+Okay, but this is important that we have to consider the compatibility of the pre-training task and the target task.
+
+765
+01:53:55,760 --> 01:54:06,720
+Another thing that we can do is weight freezing, and this is even more important in that case when our target data set is very very small.
+
+766
+01:54:06,720 --> 01:54:19,039
+So in this case, if we train the whole neural network, only these yellow parts are trained from scratch, all the others are pre-trained.
+
+767
+01:54:19,039 --> 01:54:19,680
+This will
+
+768
+01:54:20,560 --> 01:54:30,399
+quickly reach very good accuracies, but if we continue training, it will overfit very quickly because these parameters can be trained as well still.
+
+769
+01:54:30,400 --> 01:54:56,319
+And if we continue training this neural network only to the 500 dog and 500 cat images, then these uh convolutional filters will be gradually changing and gradually overfitting to these 1000 images, and they will overfit to exactly memorize only these 1000 images and start to forget everything that they learned before on the ImageNet task.
+
+770
+01:54:56,319 --> 01:55:12,960
+So if you really want to make sure that we don't overfit the neural network and we don't have many examples in the target dataset, then we could choose to freeze all the parameters all the weights in uh the pre-trained part of the neural network as much as possible.
+
+771
+01:55:12,960 --> 01:55:26,399
+Okay we can do it for example like this we can iterate through the parameters of the model object, and for each of those parameters that we want to freeze, we can set requires grad flag to false.
+
+772
+01:55:26,400 --> 01:55:29,840
+And there is no universally good solution about this.
+
+773
+01:55:29,840 --> 01:55:36,239
+We can say that weight freezing is more important when we want to make sure that there is no overfitting
+
+774
+01:55:37,039 --> 01:55:40,319
+and our target dataset is very very small.
+
+775
+01:55:40,319 --> 01:56:05,119
+But it is also possible that for example, if we freeze all the weights in the convolutional layers, the pre-trained layers, and we just add one or two fully connected layers to it to train to fine-tune our model to the target task, then the original pre-trained filters will not be enough to solve the target task with high accuracy.
+
+776
+01:56:05,119 --> 01:56:13,199
+Because the convolutional filters would be needed to change, uh needed to be changed a bit to adapt more to the target task.
+
+777
+01:56:13,199 --> 01:56:14,720
+So that is possible.
+
+778
+01:56:14,720 --> 01:56:18,479
+Okay, so generally, there is no universal solution.
+
+779
+01:56:18,480 --> 01:56:19,600
+Generally,
+
+780
+01:56:21,039 --> 01:56:25,199
+we should do multiple experiments with different setups.
+
+781
+01:56:25,199 --> 01:56:32,079
+Okay, we can try to freeze some of the weights maybe in the in the only in the first few pre-trained layers.
+
+782
+01:56:32,079 --> 01:56:49,359
+We can try to freeze more layers, we can try to freeze all of the layers uh in the pre-trained layers of course we shouldn't uh freeze all of the layers of the neural network even our new layers because then there are no ways to train so our model will be not will not be trained.
+
+783
+01:56:49,360 --> 01:56:58,000
+Okay, so generally we uh need to do some experimentation to find the optimal uh setup.
+
+784
+01:56:58,000 --> 01:57:11,840
+Here are some rules, uh and these are not going to be universally true for every situation, every concrete example, but still we can summarize our expectations and formulate some of these general
+
+785
+01:57:12,880 --> 01:57:14,880
+not so strict rules.
+
+786
+01:57:14,880 --> 01:57:28,800
+So for example if the data set for the target task is smaller then we should choose to usually choose to train a fewer number of layers or parameters during the fine-tuning.
+
+787
+01:57:28,800 --> 01:57:33,439
+And this is of course to avoid overfitting as much as possible.
+
+788
+01:57:33,440 --> 01:57:41,680
+And another similar rule that can be considered is when the target task is more different from the pre-trained task.
+
+789
+01:57:41,680 --> 01:57:51,840
+We should maybe choose to keep only a few layers from the pre-train network and drop more layers from the back of the network.
+
+790
+01:57:51,840 --> 01:57:54,880
+Okay, so this is not always true.
+
+791
+01:57:54,880 --> 01:58:02,159
+This is true for these maybe for these image-based pre-training tasks and fine-tuning tasks.
+
+792
+01:58:02,159 --> 01:58:05,279
+Of course, transfer learning can happen in non-image tasks as well.
+
+793
+01:58:05,279 --> 01:58:08,800
+We just considered here image image-based tasks.
+
+794
+01:58:08,800 --> 01:58:40,159
+But in this case, if we have pre-training on the ImageNet dataset, and then we want to do, for example, satellite satellite image segmentation or satellite image classification, then many of the this higher order knowledge that the collusional network learned during the classification of different objects from photos of like different dog types, different cat types, and whatever categories are there in the image net.
+
+795
+01:58:40,159 --> 01:58:50,880
+Most of this knowledge, this higher order knowledge is not going to be useful when we just want to mark for example the outlines of buildings from above.
+
+796
+01:58:50,880 --> 01:59:06,960
+And it is more likely that only the lower level knowledge that like the recognition of different geometric shapes and colors and transitions that will be more useful in case of satellite image processing.
+
+797
+01:59:06,960 --> 01:59:23,439
+Okay, so for example, in this concrete case, we might choose to drop even some of the convolutional layers from the pre-trained convolutional networks and maybe keep only half of the pre-trained layers from the convolutional net and
+
+798
+01:59:24,239 --> 01:59:30,960
+add additional convolutional layers for the fine-tuning task.
+
+799
+01:59:30,960 --> 01:59:36,960
+Okay, so these are some general rules, these are not going to be universally true, but
+
+800
+01:59:38,960 --> 01:59:42,319
+they can be taken in consideration.
+
+801
+01:59:42,319 --> 01:59:50,000
+Alright, this is the end of this lecture, and next time we will continue with the processing of sequences.

@@ -1,0 +1,2755 @@
+1
+00:00:00,960 --> 00:00:05,200
+Welcome to lecture number 10 of the Deep Network Development course.
+
+2
+00:00:05,200 --> 00:00:09,520
+As usual, let's start with a quick recap.
+
+3
+00:00:09,519 --> 00:00:22,879
+At the beginning of the previous lecture, we realized that we haven't yet learned about such a neural network architecture that was really suitable for the processing of variable length sequences.
+
+4
+00:00:22,879 --> 00:00:29,839
+However, there are many applications, many tasks that involve data in the form of a time series, a sequence.
+
+5
+00:00:29,839 --> 00:00:38,240
+We categorized these tasks into four categories based on the sizes and the shapes of their inputs and outputs.
+
+6
+00:00:38,240 --> 00:00:50,960
+The first category included such tasks where the input was a variable length sequence, and we had to produce as output some fixed-sized vector or maybe a scalar or perhaps some image.
+
+7
+00:00:50,960 --> 00:01:05,199
+This type of tasks was named n to one tasks, where the n referred to the variable length nature of the input sequence and the one referred to the fixed sized nature of the output that we had to produce.
+
+8
+00:01:05,200 --> 00:01:11,119
+It is important that one here doesn't mean that we have to produce a single value scalar.
+
+9
+00:01:11,120 --> 00:01:17,920
+So, for example, in the case of sentiment analysis, that is a good example for these types of tasks.
+
+10
+00:01:17,920 --> 00:01:27,840
+We have some variable length input text sequence, and we have to usually classify this text sequence into a set of predefined categories.
+
+11
+00:01:27,840 --> 00:01:35,840
+So in this case, the output is going to be a probability vector of a fixed length, the length is going to be the number of categories.
+
+12
+00:01:35,840 --> 00:01:43,519
+Okay, but the number of categories is not variable, so it won't change for the different sequences for the different data points.
+
+13
+00:01:43,519 --> 00:01:46,319
+Okay, this is what one refers to here.
+
+14
+00:01:47,200 --> 00:01:54,239
+The output can be a single value or some fixed size data in the form of a vector or a matrix, perhaps.
+
+15
+00:01:54,240 --> 00:01:58,640
+Where the opposite is the one to n category of tasks.
+
+16
+00:01:58,640 --> 00:02:03,120
+A good example is image captioning, where on the input we have an image.
+
+17
+00:02:03,120 --> 00:02:31,840
+This is by default fixed sized, it doesn't have variable length, so we refer to the shape of this image as one, and we have to describe the content of the image as a short text that is going to be the output that we are producing, and this is a variable length sequence, and we don't necessarily know the length of the sequence before seeing the image or even during the generation of this text sequence.
+
+18
+00:02:31,840 --> 00:02:35,920
+The third category of tasks is named n to n.
+
+19
+00:02:35,920 --> 00:02:42,960
+Good examples are when we have some time series and time series of for example vectors or images.
+
+20
+00:02:42,960 --> 00:02:52,160
+And on the output we would like to produce a time series of similar length as the input, but perhaps the elements are different.
+
+21
+00:02:52,159 --> 00:03:00,880
+So for example, here we classify the individual frames of a video and we provide some classification label on the output.
+
+22
+00:03:00,879 --> 00:03:16,479
+Of course, we could do this task just by classifying the frames individually, but by defining it as a sequence-based tasks, we can exploit some important relationships that might exist between the different frames.
+
+23
+00:03:16,480 --> 00:03:27,199
+And the final category was the M to N type of tasks where again both on the input and the output we have a variable length sequence, but their length might not match.
+
+24
+00:03:27,200 --> 00:03:48,240
+A good example for this was meshing translation, where on the input we have a text in some source language, and we have to produce the translation of the text in some target language, but the same piece of text might be expressed using a different number of words in this target language than compared to the source language.
+
+25
+00:03:48,240 --> 00:04:01,199
+And after seeing what type of tasks need to be solved, we have introduced a new neural network architecture for the solution and this was the vanilla recurrent neural network architecture.
+
+26
+00:04:01,200 --> 00:04:12,800
+This architecture can be adapted to all four task categories but starting with the end-to-end tasks, here is the architecture for these types of tasks.
+
+27
+00:04:12,800 --> 00:04:22,560
+And maybe the easiest way to understand how this architecture works, we could think of a two-layered multi-layer perceptron with two fully connected layers.
+
+28
+00:04:22,560 --> 00:04:32,800
+To solve the processing of each element of the input sequence independently, yes, we have to produce the same number of elements on the output sequence.
+
+29
+00:04:32,800 --> 00:04:37,600
+And of course, we use the same parameters to process every element in the sequence.
+
+30
+00:04:37,600 --> 00:04:45,120
+So actually, we just repeatedly apply the same multi layer perceptron on each input element.
+
+31
+00:04:45,280 --> 00:04:58,000
+However, by processing independently each element, we couldn't really discover and exploit the possible relationships that exist in the data between the individual elements of the sequence.
+
+32
+00:04:58,079 --> 00:05:01,200
+So that is why we modify this approach a bit.
+
+33
+00:05:01,199 --> 00:05:10,080
+And instead of just independently processing the elements of the input sequence, we will connect the processings of the elements.
+
+34
+00:05:10,079 --> 00:05:30,800
+So then we are estimating the hidden representation for the second element in the sequence, we know to we not only use information from the second input element, but we will also use information for this from the hidden representation produced during the processing of the first element, this is H1.
+
+35
+00:05:30,800 --> 00:05:45,520
+So this hidden representation, this sequence of vectors that is being produced, it can be understood as some sort of stateful memory that is being updated in each step during the processing of the subsequent elements.
+
+36
+00:05:45,519 --> 00:05:50,640
+So this modified architecture is going to be the one ill Ricor and Neural network.
+
+37
+00:05:50,639 --> 00:05:56,159
+And even with this update step, the parameters are shared across time.
+
+38
+00:05:56,160 --> 00:05:59,520
+So in each time step, we are using the same parameters.
+
+39
+00:05:59,519 --> 00:06:08,080
+And that means that the number of parameters in the network to be trained, this is independent from the length of the sequence that is being processed.
+
+40
+00:06:08,079 --> 00:06:20,160
+We have seen that the vanilla recurrence neural network architecture can be adapted to the one to n and n to one tasks just by simply leaving out parts of the original equations.
+
+41
+00:06:20,160 --> 00:06:26,560
+Okay, or maybe not producing specific outputs or not processing specific inputs.
+
+42
+00:06:26,560 --> 00:06:31,040
+For the training of these networks, we have to define, of course, a loss function.
+
+43
+00:06:31,040 --> 00:06:44,240
+And in those cases where the output of the network is a sequence, we have to define, of course, such a loss function that can compare an estimated sequence to a true sequence, a label sequence.
+
+44
+00:06:44,240 --> 00:06:52,240
+In the simplest cases, this loss function can be defined simply as an average of simpler element-wise losses.
+
+45
+00:06:52,240 --> 00:07:10,800
+However, there are certain tasks, especially natural language-based tasks, for example, machine translation, where comparing two pieces of text, an estimated translation and the reference translation, word by word only at the matching positions would not be a good strategy.
+
+46
+00:07:10,800 --> 00:07:14,480
+So in this case, more advanced loss functions are needed.
+
+47
+00:07:14,480 --> 00:07:21,200
+After we define these loss functions, we can just simply use the backpropagation algorithm to train these networks.
+
+48
+00:07:21,199 --> 00:07:27,839
+And in the case of sequence-based neural networks, we refer to this algorithm as backpropagation through time.
+
+49
+00:07:27,840 --> 00:07:32,080
+But essentially, this is the same algorithm, so there are no real differences.
+
+50
+00:07:32,079 --> 00:07:47,680
+However, a problem is that when we have very long sequences then the backpropagation paths are going to be very long as well as we have to backpropagate along these temporal connections in the length of the sequence.
+
+51
+00:07:47,680 --> 00:07:58,480
+And since very long paths during backpropagation result in many issues, we can choose to train this network on smaller slices of the original time series.
+
+52
+00:07:58,480 --> 00:08:03,280
+With this the stability and the efficiency of the training improves.
+
+53
+00:08:03,280 --> 00:08:16,399
+However, then the network is not going to be able to discover relationships in the data that have a temporal extent that is longer than the slices that were used during the training.
+
+54
+00:08:16,400 --> 00:08:21,920
+A frequent use case for recurrent neural networks is time series prediction.
+
+55
+00:08:21,920 --> 00:08:30,560
+In this case, our aim is to train the network to predict the next element of a sequence based on the previous few elements.
+
+56
+00:08:30,560 --> 00:08:57,360
+An efficient way to achieve this is to use an n to n record and neural network architecture provide a specific slice of a long time series as the input of the network, and make the network uh generate a time series, a slice of this time series that is shifted to the left by one compared to the original input slice of this time series.
+
+57
+00:08:57,360 --> 00:09:07,840
+And when we have trained our network for the task of next element prediction, we can actually use this train network for the generation of completely new time series.
+
+58
+00:09:07,840 --> 00:09:26,399
+To achieve this, we have to use our train neural network in a way that we only generate a single output element at a time, use this generated element as the next input element for the network, and then generate again one subsequent element.
+
+59
+00:09:26,399 --> 00:09:33,200
+And this step-by-step procedure is applied repeatedly to generate a complete time series.
+
+60
+00:09:33,200 --> 00:09:43,360
+The recurrent neural network can be adapted to the M to N type tasks as well, but in this case, as the length of the input and output sequences may differ.
+
+61
+00:09:43,759 --> 00:09:49,040
+We cannot use the previously seen N to N architecture.
+
+62
+00:09:49,039 --> 00:10:11,120
+So for this, we will need the so-called sequence-to-sequence architecture where we have an encoder part that processes the input sequence and produces a hidden representation vector that can be used by a decoder part which resembles either an n to n or a one-to-n recurrent neural network and produces the output.
+
+63
+00:10:11,120 --> 00:10:22,160
+As we have seen with text generation examples, the recurrent neural network and especially the vanilla recurrent neural network for which we see the equations here.
+
+64
+00:10:22,480 --> 00:10:32,799
+And this is important that a vanilla record neural network can look like this, can look like these, and also this can be a vanilla recurrent neural network as well.
+
+65
+00:10:32,800 --> 00:10:39,519
+So it doesn't depend on the architecture, it depends on the update equations.
+
+66
+00:10:39,519 --> 00:10:44,000
+So these are the update equations for the vanilla recurrent neural network.
+
+67
+00:10:44,480 --> 00:10:48,880
+So especially this one in the recurrent neural network is quite limited.
+
+68
+00:10:48,879 --> 00:10:57,519
+The maximum temporal context that it can process in a time series is like maybe ten or fifteen elements long.
+
+69
+00:10:57,519 --> 00:11:13,439
+Meaning that for example, when we use such a network for text generation, then the text is going to be only consistent, the generated text is only going to be consistent for maybe a length of 10 or fifty elements at a time.
+
+70
+00:11:13,440 --> 00:11:25,360
+If we have a character based language model then this means like maybe the two adjacent words are going to be more or less consistent with each other, but a whole sentence is not going to be consistent.
+
+71
+00:11:25,360 --> 00:11:28,399
+Why are these vanilla recorrel neural networks so limited?
+
+72
+00:11:28,399 --> 00:11:30,800
+What causes this issue?
+
+73
+00:11:31,120 --> 00:11:46,480
+For this, we investigated the update equations of the vanilla recorrel neural network and we have checked what type of operations are present in the computational graph, especially when backpropagation happens across time.
+
+74
+00:11:46,480 --> 00:12:00,000
+To understand how backpropagation is affected, we have seen the derivatives of a temporal update step of the hidden representation vector, which is actually very similar to the derivative of a fully connected layer.
+
+75
+00:12:00,000 --> 00:12:11,680
+As the backpropagated gradient is going to be multiplied in each temporal step with the derivative of the activation function and the parameter or the parameter matrix.
+
+76
+00:12:11,680 --> 00:12:33,440
+So we actually realized that the unstable gradient problem is an issue in this case as well but in the case of a record and neural network the problem is usually not the stacking of many layers on top of each other but applying the same processing steps over many temporal steps along the length of the sequence.
+
+77
+00:12:33,440 --> 00:13:01,279
+To reduce the effect of the unstable gradient problem in recurrent neural networks as well, we could actually use the same approaches as we did in the case of deep neural networks, where one of the solutions, the residual network, was based on an approach to try to create so-called skip connections in the computational graph that circumvent the activation functions and the multiplication with the parameter matrices.
+
+78
+00:13:01,279 --> 00:13:13,120
+One architecture that followed this approach was the long short-term memory recurrent neural network, which introduces a second hidden representation of second so-called memory vector.
+
+79
+00:13:13,120 --> 00:13:23,040
+This is the cell state vector that is updated in such a way that the gradient can be backpropagated through it without being affected much.
+
+80
+00:13:23,279 --> 00:13:38,879
+So the update of this cell state is a bit similar to how a residual network works, the skip connection in residual networks, but the LSTM network was introduced way earlier than the actual residual network architecture.
+
+81
+00:13:38,879 --> 00:13:51,920
+So to summarize, such more advanced variants of the recurrent neural network like the LSTM or maybe the GRU variant have some nicer properties with respect to learning.
+
+82
+00:13:51,920 --> 00:13:56,319
+And actually, this result was also produced with an LSTM network.
+
+83
+00:13:56,320 --> 00:14:03,360
+And this context window where the network can discover temporal connections between different elements.
+
+84
+00:14:03,360 --> 00:14:08,560
+It has an effective length of maybe 25 or 30 elements maximum.
+
+85
+00:14:08,560 --> 00:14:16,400
+In the case of the LSTM network, which is better than the classic Vanilla Ricoron neural network variant.
+
+86
+00:14:16,399 --> 00:14:28,800
+It is important to emphasize that when we are using an LSTM instead of a Vanilla LNN variant, then actually just these uh update equations are replaced.
+
+87
+00:14:28,800 --> 00:14:44,399
+Maybe in the case of the LSTM we have instead of one hidder representation vectors updated, there are two hidda representation vectors, but we can think of also the GRU network where uh there is only the HT uh hidden representation.
+
+88
+00:14:44,399 --> 00:14:48,880
+So in that case only the update equations are replaced and
+
+89
+00:14:51,680 --> 00:15:08,240
+For such architectures as like the N to N recurrent architecture, we can use the Vanilla update equations, we can use the LSTM update equations, and we can use the GRU update equations as well, and we can create the same three types of variants
+
+90
+00:15:09,120 --> 00:15:11,280
+in all four architecture types.
+
+91
+00:15:11,279 --> 00:15:27,840
+Okay, so these can be adapted to LSTM or GRU as well and also the sequence to sequence network can be used with LSTM updates or GLU updates instead of the vanilla updates.
+
+92
+00:15:27,920 --> 00:15:39,760
+In this lecture I won't really go into details with natural language processing, but I will briefly talk maybe a few minutes about how to represent text.
+
+93
+00:15:39,759 --> 00:15:44,960
+Maybe the simplest form of language representation is the character-based representation.
+
+94
+00:15:44,960 --> 00:15:53,920
+In this case, the text is represented as a sequence of characters, so each element of a sequence represents a single character.
+
+95
+00:15:53,920 --> 00:16:06,720
+In this, of course, we have to include letters or numbers and also white spaces, different white spaces, and maybe some sort of characters that are used in connection with neural networks.
+
+96
+00:16:06,720 --> 00:16:14,640
+So so, for example, a start token or end of sequence token to indicate the beginning of a sequence and the end of the sequence.
+
+97
+00:16:14,639 --> 00:16:24,640
+Now, when we mention character encodings, we might think of the SC encoding, which is very frequently used to represent text in a digital format.
+
+98
+00:16:24,800 --> 00:16:33,679
+In that case, each character has some sort of code, numeric code, like for example, age can be represented with the value
+
+99
+00:16:36,560 --> 00:16:42,800
+72, I can be represented with the value of 73 and so on.
+
+100
+00:16:42,800 --> 00:16:50,960
+In this case we represent the character values as continuous values, even if they are integers, they have some sort of natural ordering.
+
+101
+00:16:50,960 --> 00:16:55,680
+So after h i comes, after i j comes and so on.
+
+102
+00:16:55,680 --> 00:17:12,319
+And generally the problem with this approach is that the neural network will assume that the character i is very similar to the character H because it's close to it in the character encoding, and it is much less similar to the character Z since they are far away
+
+103
+00:17:13,200 --> 00:17:17,680
+from each other when we check their numerical values.
+
+104
+00:17:17,680 --> 00:17:38,400
+An even bigger problem is that when we generate text on the output, then if the reference text that we have to generate so, the true label, uh for example for a given character it's age, but we generate i instead, then the loss function, assuming a regression-based loss function like mean square there or element-wise.
+
+105
+00:17:38,400 --> 00:17:48,559
+For this the loss value between age and i is going to be much less than if we predicted for example the character Z instead of age and instead of i
+
+106
+00:17:49,360 --> 00:17:51,520
+compared to the true label age.
+
+107
+00:17:51,519 --> 00:18:00,240
+But in reality, estimating i instead of age and estimating z instead of h are equally wrong.
+
+108
+00:18:00,240 --> 00:18:05,279
+Okay, so even if z is much further away from h in their character encoding.
+
+109
+00:18:05,279 --> 00:18:07,839
+The error is still the same.
+
+110
+00:18:07,839 --> 00:18:14,480
+The character i is just simply not the character age, and the character z is again just simply not the character age.
+
+111
+00:18:14,480 --> 00:18:18,640
+This is an equal equal amount of error.
+
+112
+00:18:18,640 --> 00:18:25,600
+So eventually the problem is that we try to assume some sort of ordering of completely independent categories.
+
+113
+00:18:25,600 --> 00:18:31,200
+So in this case, it is much more ideal to use a category-based encoding of these characters.
+
+114
+00:18:31,200 --> 00:18:40,960
+So each character and the white spaces and these extra control characters are going to be individual categories.
+
+115
+00:18:40,960 --> 00:18:50,960
+And if we have text on the output accordingly, we are just solving a sequence of classification, multi-class classification tasks.
+
+116
+00:18:50,960 --> 00:19:00,399
+So with this category-based approach of this character representation: each character, each element of the sequence is going to be a probability vector.
+
+117
+00:19:00,400 --> 00:19:11,279
+When we are estimating these are going to be probabilities, and then we have some true information like input from actual data or true labels, then these are going to be one hot labels.
+
+118
+00:19:11,279 --> 00:19:13,600
+One hot vectors, sorry.
+
+119
+00:19:13,600 --> 00:19:24,559
+And the length of these vectors is going to be the number of categories, so the size of the alphabet, including of course white spaces and these extra control characters.
+
+120
+00:19:24,559 --> 00:19:30,640
+Now the biggest problem with the character-based encoding is that it's too low level.
+
+121
+00:19:30,640 --> 00:19:38,160
+The individual characters don't have a meaning in themselves, they only have a meaning if they are part of a longer sequence.
+
+122
+00:19:38,160 --> 00:19:48,319
+But the problem is that even for the expression of a word, we might need a sequence of with a length of maybe seven, eight, or nine characters.
+
+123
+00:19:48,319 --> 00:19:54,720
+And in that case, if we imagine processing these sequences with record on neural networks that have a limitation of
+
+124
+00:19:55,920 --> 00:20:06,880
+understanding a sequence of length of with a length with maybe 30 elements, then 30 characters are not really much.
+
+125
+00:20:06,880 --> 00:20:22,639
+So in the case of the character-based language representation, the network gets assigned a lot of the work as it is going to be responsible for the learning of not only the connection between the verse to form some meaning in the text but also
+
+126
+00:20:23,920 --> 00:20:33,680
+to learn how to form the individual words of a full dictionary from a sequence of characters.
+
+127
+00:20:33,680 --> 00:20:40,480
+So instead of this, a much better approach could be to have the elements represent individual words.
+
+128
+00:20:40,480 --> 00:20:45,600
+Each element will now have a meaning and the network can work directly with this meaning.
+
+129
+00:20:45,600 --> 00:20:55,680
+And at least the network doesn't have to learn how to build up all the tens of thousands of different words of the vocabulary from individual characters.
+
+130
+00:20:55,680 --> 00:21:00,000
+So a big part of the job is taken away from the network itself.
+
+131
+00:21:00,000 --> 00:21:09,680
+So we could assume that the network will have a bigger capacity to actually focus on the connections between the individual words.
+
+132
+00:21:09,680 --> 00:21:15,920
+Let's get back now to recurrent neural networks which we use for the processing of sequences.
+
+133
+00:21:15,920 --> 00:21:23,440
+These networks were quite popular around 2005-2010, maybe until 2015.
+
+134
+00:21:23,440 --> 00:21:26,080
+But now they are not used widely anymore.
+
+135
+00:21:26,079 --> 00:21:28,560
+What could be the reason for that?
+
+136
+00:21:28,799 --> 00:21:34,079
+Well, there are a number of disadvantages when we are working with recurrent networks.
+
+137
+00:21:34,079 --> 00:21:39,840
+First, the implementation is inefficient when the sequence length is variable or too long.
+
+138
+00:21:39,839 --> 00:21:49,519
+The main problem is that when we have such a network and we have a large sequence length, we have a long series of operations that have to be executed in order.
+
+139
+00:21:49,519 --> 00:21:59,120
+We cannot change the order of these operations, we cannot run them simultaneously, as for example, the evaluation of H2, the estimation of H2
+
+140
+00:22:00,079 --> 00:22:04,079
+relies on the result of H1.
+
+141
+00:22:04,079 --> 00:22:13,920
+Generally, when we have a long sequence length with recurrent neural networks, we usually have to compute a lot of operations involving a small amount of data only.
+
+142
+00:22:13,920 --> 00:22:18,559
+So for example, here we have a lot of small matrix multiplications.
+
+143
+00:22:18,559 --> 00:22:27,519
+And most of these different multiplications, these different matrix multiplications cannot be parallelized, they have to be executed in sequential order.
+
+144
+00:22:27,519 --> 00:22:41,279
+We could say, of course, that it's the same problem as we have with deep neural networks, the evaluation of a subsequent layer must rely on the result of the previous layer and these computations have to be done in order.
+
+145
+00:22:41,279 --> 00:22:43,040
+However, there is a difference.
+
+146
+00:22:43,039 --> 00:22:52,480
+In case of fleet forward neural networks, the network is able to see the entire data point, all the variable values right away.
+
+147
+00:22:52,480 --> 00:23:07,039
+And maybe if we want such a neural network that has some increased expressive power with maybe hundreds of neural network layers, then we have to rely on such a long sequence of operations.
+
+148
+00:23:07,039 --> 00:23:13,600
+But here we need this sequence of operations just to see the whole data point, the entire sequence.
+
+149
+00:23:13,600 --> 00:23:24,240
+And we are not yet talking about multiple recurrent layers because these layers can be stacked on top of each other orthogonally to the direction of the sequence.
+
+150
+00:23:24,240 --> 00:23:40,960
+As we have previously discussed, we can implement such operations very efficiently where the same operation is applied to a huge amount of data, and the subcomputations with the individual pieces of data are independent from each other.
+
+151
+00:23:40,960 --> 00:23:45,519
+So this can be implemented in a massively parallelized fashion.
+
+152
+00:23:45,519 --> 00:23:57,759
+In this case, however, we have a lot of operations that are not independent from each other, and in practice, these matrix multiplications in recurrent neural networks, these are usually not large matrices.
+
+153
+00:23:57,759 --> 00:24:12,079
+They might involve the CDA representations a few hundred variables maximum and this counts as a small amount of data in the world of deep learning.
+
+154
+00:24:12,079 --> 00:24:21,360
+Of course, for example, during training, we can use batches of sequences, so not just only one sequence is evaluated and trained at a time, but a batch of sequences.
+
+155
+00:24:21,360 --> 00:24:30,240
+In this case, we have to stick to a uniform slice from the sequences, so some uniform sequence length to have the different sequences
+
+156
+00:24:31,279 --> 00:24:34,079
+to make them have the same length.
+
+157
+00:24:34,079 --> 00:24:34,399
+Or
+
+158
+00:24:35,279 --> 00:24:45,680
+in another case, we can maybe use some sort of padding when the sequence length can be variable, but that complicates things a bit.
+
+159
+00:24:45,680 --> 00:25:07,279
+During evaluation, however, it can easily happen that we just want to evaluate the network on a single sequence, for example, generate a single sequence, and in that case, we do have a lot of sequential strictly ordered operation involving only a small amount of data, so implementation is inefficient.
+
+160
+00:25:07,279 --> 00:25:14,640
+The second problem: sequential data processing is not ideal for learning identifying complex relationships.
+
+161
+00:25:15,039 --> 00:25:21,280
+Let's have a look, for example, at this sequence-to-sequence model here that can be used for machine translation.
+
+162
+00:25:21,279 --> 00:25:34,640
+So let's say we have some sentence or some short text in a given language and we want to translate it and on the output estimate the same text but in a different language.
+
+163
+00:25:34,880 --> 00:25:36,559
+So how would this work?
+
+164
+00:25:36,559 --> 00:25:48,480
+Well, first we have the sentence or this input text in the source language, and we start processing it word by word or token by token, whatever is a token in this case.
+
+165
+00:25:48,480 --> 00:25:50,880
+First we process the first token.
+
+166
+00:25:50,880 --> 00:25:57,519
+And we have to store all the information in a fixed size vector, this is hidden representation at time step one.
+
+167
+00:25:57,519 --> 00:26:12,000
+Then we get to the next token, maybe the next word, and then we have to produce the hidden representation to the updated hidden representation vector that has to store all the information from the first two input tokens.
+
+168
+00:26:12,000 --> 00:26:17,680
+Then we continue with the following tokens, and then we reach the last token.
+
+169
+00:26:17,680 --> 00:26:31,359
+But when we process this last token, we still have to write everything into the same representation, and now this vector has to store all the information about the whole sequence and this sequence can have a variable length.
+
+170
+00:26:31,360 --> 00:26:41,680
+So maybe in some cases for some data points the sequence has a length of like 20 tokens, but in another case it might have a length of 400 tokens.
+
+171
+00:26:41,680 --> 00:26:51,359
+The problem is that in both cases we have to store or the network has to find a way to store all the information about this variable length sequence in a fixed size vector.
+
+172
+00:26:51,360 --> 00:27:05,360
+The vector has to be the same size always because it has to learn some fixed size parameter matrices and parameter vectors which produce the for example the updates of this hidden representations.
+
+173
+00:27:05,360 --> 00:27:08,960
+And these matrices can't change in size.
+
+174
+00:27:09,200 --> 00:27:22,000
+Also, the encoder part of this network has to always know what are those important pieces of information that are worth uh keeping from a given input token.
+
+175
+00:27:22,000 --> 00:27:34,960
+But this might be a very hard task because it might only turn out what is the what are those informations, what are those pieces of information that are actually needed from the input sequence when the output is being generated.
+
+176
+00:27:34,960 --> 00:27:42,000
+But unfortunately, at that time, the network has no way of looking back at the input sequence anymore.
+
+177
+00:27:42,000 --> 00:27:48,240
+Another problem here is that these hidden representations are updated with matrix multiplications.
+
+178
+00:27:48,240 --> 00:28:03,200
+At each time step, when we have some input information coming in from the given input token, then we have to store information about this input token, this given time step in the hidden representation vector.
+
+179
+00:28:03,200 --> 00:28:14,400
+But at the same time, we must keep all the information that was already in that hidden representation vector stored about the previous tokens.
+
+180
+00:28:14,400 --> 00:28:23,840
+So what the network here has to learn is some sort of very accurate, very precise database control if we regard this hidden representation as a database.
+
+181
+00:28:23,840 --> 00:28:32,320
+Of course, it is not, but we have to control the contents of this hidden representation vector very accurately, very precisely.
+
+182
+00:28:32,319 --> 00:28:43,039
+It is important that where can we store information inside this vector and what can we update when we have a subsequent incoming input token.
+
+183
+00:28:43,039 --> 00:28:54,079
+And we have to control these operations with simple matrix multiplications which might which might not be ideal.
+
+184
+00:28:54,079 --> 00:29:05,200
+Okay and the third problem is what we have already talked about in case of the vanilla recurrent neural network, the excessively long backpropagation paths.
+
+185
+00:29:05,200 --> 00:29:11,920
+And long backpropagation paths usually cause the unstable gradient problem to arise.
+
+186
+00:29:11,920 --> 00:29:22,640
+Now, of course, there are certain mechanisms that can certain techniques that can reduce the effect of unstable gradient problem, as we have seen with the LSTM network.
+
+187
+00:29:22,640 --> 00:29:31,840
+The cell state vector and its update is better with respect to the scaling of the gradients compared to the vanilla RNM.
+
+188
+00:29:31,840 --> 00:29:58,080
+So the LSTM network is stable for longer sequences than the vanilla recurrent neural network, but in practice these lengths are for example for the vanilla recurrent neural network it remains stable for maybe 10, 15 or 20 long sequences while the LSTM can do maybe 20, 300, or 4 long sequences, but that's about what it can do.
+
+189
+00:29:58,079 --> 00:30:09,839
+So even with the use of these more advanced techniques, we still have serious limitations concerning the sequence length that we can process.
+
+190
+00:30:09,840 --> 00:30:19,360
+Okay, so for example, in the sequence to sequence, this AGM hidder representation vector which stores all the information about the input sequence.
+
+191
+00:30:19,360 --> 00:30:24,559
+This is a fixed length vector for a variable length sequence, and this is a bottleneck.
+
+192
+00:30:24,559 --> 00:30:30,480
+All the back propagation paths have to go through this bottleneck.
+
+193
+00:30:30,559 --> 00:30:53,200
+As I think it was previously mentioned, we call this part of the sequence-to-sequence model, which processes the input sequence, the encoder, the encoder produces this age of hidden representation vector and the decoder is what is producing the output sequence and it is working from this A gem hidden representation.
+
+194
+00:30:53,200 --> 00:31:08,960
+So what if we could improve this architecture by going around this bottleneck and allowing the decoder to access information about the encoded input sequence even during the generation of the output sequence.
+
+195
+00:31:09,680 --> 00:31:15,039
+So let's say that we have these hidden encoded representations of the input.
+
+196
+00:31:15,039 --> 00:31:19,280
+These are named age1, age2, until age m.
+
+197
+00:31:19,519 --> 00:31:23,280
+These are the time steps 1, 2, and until M.
+
+198
+00:31:23,279 --> 00:31:30,240
+And then we have the decoder, and the decoder is outputting the tokens one by one.
+
+199
+00:31:30,240 --> 00:31:40,960
+And for each token, it first generates a hidden representation, a decoder representation like this, and from that the current output is going to be produced.
+
+200
+00:31:40,960 --> 00:31:46,240
+These are named H prime0, H prime 1, and so on.
+
+201
+00:31:46,240 --> 00:31:55,120
+Let's imagine that we are translating French sentences with this sequence to sequence model and we want to produce the English translation of the sentence.
+
+202
+00:31:55,120 --> 00:31:58,079
+So we have the French sentence Le Feu rouge.
+
+203
+00:31:58,319 --> 00:32:08,560
+This means that the light is red or the fire is red, but in this case it will mean the traffic light is red, and we want to produce the English uh translation of it.
+
+204
+00:32:08,559 --> 00:32:12,800
+So, as we see, the first uh output token was generated.
+
+205
+00:32:12,799 --> 00:32:15,519
+This is the preposition the okay.
+
+206
+00:32:15,519 --> 00:32:19,759
+This is the literal translation of the French le word.
+
+207
+00:32:19,759 --> 00:32:32,960
+So at this point, we are in the middle of the decoding of the output sequence and the next uh token to be uh decoded should be maybe this the subject of the sentence, something like traffic light.
+
+208
+00:32:32,960 --> 00:32:42,960
+To produce y2 or y hat 2 we have to first produce the hidden representation like here the h prime 2.
+
+209
+00:32:42,960 --> 00:32:59,600
+But instead of just producing it like in the previous case, just from h prime 1, we could actually produce this not only from h prime 1, so the previous decoder representation, but we could have access to all the hidden representations of the encoder.
+
+210
+00:32:59,600 --> 00:33:01,680
+But how can we do that?
+
+211
+00:33:02,000 --> 00:33:23,840
+One option maybe would be to take all these hidden encoder representation vectors and just add them up together so take their sum, and this would produce a similarly shaped vector as the hidden representations, and that would be maybe used with some sort of transformation to produce H prime 2 together from H prime 1.
+
+212
+00:33:23,840 --> 00:33:37,200
+Similarly, how we do it in a standard recurrent neural network when we are getting information from the current input and from the previous HIDA representation state.
+
+213
+00:33:37,200 --> 00:33:39,680
+Okay, so that would be one option.
+
+214
+00:33:39,680 --> 00:33:44,080
+But the problem with summing up all these HIDA representation vectors
+
+215
+00:33:45,120 --> 00:33:52,559
+would be that all the information from the input sequence would just just mix in a single vector.
+
+216
+00:33:52,559 --> 00:34:06,080
+So we would still have the original problem that we have a variable length sequence and all the information from the different elements of this variable length sequence is put together into a fixed size vector, it has to be stored together.
+
+217
+00:34:06,080 --> 00:34:13,599
+So all the information would be stored only in a fixed size vector and it would mix all the information available.
+
+218
+00:34:13,599 --> 00:34:17,199
+And that wouldn't be a better case than like this.
+
+219
+00:34:17,199 --> 00:34:24,000
+Okay, a gem here is just a mixture of all the information from the input sequence.
+
+220
+00:34:24,000 --> 00:34:26,400
+What else we could do?
+
+221
+00:34:26,559 --> 00:34:35,359
+For example, we could take this hidden representation of vectors and instead of adding them up, we could concatenate them into a longer vector, and then we could apply some
+
+222
+00:34:36,159 --> 00:34:43,279
+fully connected layers, some matrix multiplication and bias vector addition to produce a smaller vector.
+
+223
+00:34:43,280 --> 00:34:47,039
+Now the problem with that is that this is a variable length sequence.
+
+224
+00:34:47,039 --> 00:35:00,239
+So if we concatenate these vectors, then for each sequence the concatenation of this vector would result in a longer vector, but this longer vector would also have a variable length.
+
+225
+00:35:00,240 --> 00:35:09,360
+And with that we could we couldn't simply apply a fully connected layer because a fully connected layer always needs to get a similar number of input variables.
+
+226
+00:35:09,360 --> 00:35:18,559
+And if the number of input variables is changing to that layer, it wouldn't work simply, as we have to learn a fixed size parameter matrix in this case.
+
+227
+00:35:18,559 --> 00:35:21,759
+Okay, so this isn't a good option either.
+
+228
+00:35:21,760 --> 00:35:24,159
+But what if we tried something else?
+
+229
+00:35:24,159 --> 00:35:34,560
+What if we let the neural network to select for itself that which hidden representation is important for the current output generation.
+
+230
+00:35:34,559 --> 00:35:54,639
+We could have some sort of mechanism, maybe an additional neural network layer that would be able to compare the previous decoder hidden representation, like H prime 1 in this case, to all the individual encoder representation vectors h1, h2 and Hm.
+
+231
+00:35:54,639 --> 00:36:08,719
+And this mechanism, this layer, would try to estimate that which encoder representation is relevant for the generation of the next decoder representation and the next output token.
+
+232
+00:36:08,720 --> 00:36:28,079
+And when we have selected those hidden representations from the encoder sequence that are important for the generation of the next output token, then we could only use those HIDA representation vectors and we could maybe add them up, and that could be used to produce the next decoder representation.
+
+233
+00:36:28,079 --> 00:36:34,719
+Okay, so that will be the basis of attention-based models.
+
+234
+00:36:34,720 --> 00:36:38,000
+So let's have an additional f function.
+
+235
+00:36:38,000 --> 00:36:42,159
+This can be a simple neural network layer like a fully connected layer.
+
+236
+00:36:42,159 --> 00:36:46,159
+As fully connected layers are functions as well, but generally I just wrote f.
+
+237
+00:36:46,159 --> 00:37:01,599
+Okay, that this is some function, it has some parameters, and it can estimate a score when it uh gets the uh current decoder representation vector and one of the encoder representation vectors as input.
+
+238
+00:37:01,599 --> 00:37:14,560
+So for example, here this layer gets as input the H prime 1 decoder representation and the HIDA representation vector for the first input element.
+
+239
+00:37:14,559 --> 00:37:19,279
+This mechanism, this layer is going to produce a simple scalar score.
+
+240
+00:37:19,280 --> 00:37:22,239
+In this case, this is going to be 0.35.
+
+241
+00:37:22,480 --> 00:37:25,199
+This is going to be the attention score.
+
+242
+00:37:25,200 --> 00:37:26,960
+What does this mean?
+
+243
+00:37:26,960 --> 00:37:35,679
+It means that when we are generating the next output token, and this should be something like traffic or traffic light.
+
+244
+00:37:35,840 --> 00:37:42,879
+If we consider the original French sentence, the English translation should be the traffic light is red or something like this.
+
+245
+00:37:43,519 --> 00:37:49,920
+And as we already have the it's not a preposition, I might have made the mistake when I said this.
+
+246
+00:37:49,920 --> 00:37:51,519
+This is an article in English.
+
+247
+00:37:51,519 --> 00:37:53,600
+I'm not a linguist, sorry.
+
+248
+00:37:53,599 --> 00:37:55,039
+So this is the article
+
+249
+00:37:55,920 --> 00:37:58,719
+before the subject of the sentence.
+
+250
+00:37:58,720 --> 00:38:03,440
+So the subject of the sentence is the traffic light, which is red.
+
+251
+00:38:03,440 --> 00:38:11,759
+And as we have already generated the article of this subject, we have to generate the subject word now, the traffic light.
+
+252
+00:38:11,760 --> 00:38:17,279
+So when we are generating the word traffic light, which word should we focus
+
+253
+00:38:18,079 --> 00:38:21,440
+and by which scale, by which amount?
+
+254
+00:38:21,440 --> 00:38:24,480
+That will be estimated by the attention score.
+
+255
+00:38:24,480 --> 00:38:39,120
+So here, when we are generating, when we should generate the traffic light, then focusing on the French word LE, which is not corresponding to the traffic light, but it's corresponding to the article which is already generated.
+
+256
+00:38:39,119 --> 00:38:50,800
+So as a result, currently for the generation of traffic light, the word focusing on the word lear that the article is not important anymore, so we will get a low attention score.
+
+257
+00:38:50,800 --> 00:39:08,719
+Okay, and that will be the task of this F layer, this F mechanism, to estimate what is the relevance of a specific encoder representation vector when compared to the to the to the previous decoder representation vector.
+
+258
+00:39:08,720 --> 00:39:20,079
+So, what we do is we will produce this estimated attention score for the H'1 compared with all the H i hidda representation vectors.
+
+259
+00:39:20,079 --> 00:39:24,320
+For the first age, h1, we will get a low attention score.
+
+260
+00:39:24,320 --> 00:39:35,759
+But for the next one, when we compare H prime 1 with H2 using this F F layer, then we will get a higher attention score.
+
+261
+00:39:35,760 --> 00:39:37,039
+Why is that?
+
+262
+00:39:37,039 --> 00:39:47,679
+Because we need to generate in English the traffic light, the subject of the sentence and now H2 is corresponding to the subject of the French sentence.
+
+263
+00:39:47,679 --> 00:39:53,039
+So it is actually much more relevant for us the H2 than the H1.
+
+264
+00:39:53,039 --> 00:40:01,199
+Okay, and in this way we can produce an attention score for each of the hidden representation vectors like this.
+
+265
+00:40:01,440 --> 00:40:05,679
+After we produced all the attention scores, what should we do now?
+
+266
+00:40:05,679 --> 00:40:10,879
+Well we should normalize these attention scores for a sum of one.
+
+267
+00:40:10,880 --> 00:40:15,519
+For this, we simply use the softmax function over this vector.
+
+268
+00:40:15,760 --> 00:40:22,879
+The order of importance of the attention scores, of course, remain the same even when normalized.
+
+269
+00:40:22,960 --> 00:40:32,639
+And as a final step, we use these normalized attention scores to scale the individual age i hidder representation vectors.
+
+270
+00:40:32,639 --> 00:40:47,680
+So when scaling, for example, here h1 is a vector and we have a scalar, we scale all variables of this vector uniformly, and the scaled vectors are going to be added up element-wise.
+
+271
+00:40:47,679 --> 00:41:13,359
+So instead of our original idea to just take these all these hidden representation vectors and maybe sum those up or average those out and use it in the generation of H prime 2 decoder representation, instead, we will do this, but instead of a simple averaging or simple sum, we use a weighted averaging and we weigh them by these attention scores that are estimated by this F layer.
+
+272
+00:41:13,360 --> 00:41:24,639
+So this means that the resulting vector here is going to mostly have information from those encoder representations where the attention score was high.
+
+273
+00:41:24,639 --> 00:41:29,360
+Okay, so this part of this formula is produced here.
+
+274
+00:41:29,360 --> 00:41:41,520
+And then finally, when we want to generate H prime 2, the next decoder representation, we generate this H prime 2 using H prime 1, the previous deck, previous decoder representation and also
+
+275
+00:41:42,400 --> 00:41:52,159
+we use this scaled some of the encoder representations weighted individually by the corresponding attention scores.
+
+276
+00:41:52,159 --> 00:42:02,799
+Okay, and we produce this H prime the next H prime 2 in this case with this G function, which can also be some sort of fully connected layer.
+
+277
+00:42:02,800 --> 00:42:14,080
+Okay, so I I just use these symbols to indicate that this is some sort of function, of course, a function with parameters, and this can work similarly to how
+
+278
+00:42:15,920 --> 00:42:22,000
+in the classic record and neural network architecture, for example, the H2 is produced from two sources.
+
+279
+00:42:22,000 --> 00:42:24,640
+Okay, so this can be the same mechanism
+
+280
+00:42:25,840 --> 00:42:29,520
+if you want.
+
+281
+00:42:29,519 --> 00:42:33,759
+This coloring here might make it a bit easier to understand.
+
+282
+00:42:33,760 --> 00:42:36,720
+So we are producing the next decoder representation
+
+283
+00:42:37,599 --> 00:42:52,400
+H prime t from the previous decoder representation and also the weighted sum of all the encoder representations and these are weighted by the attention scores.
+
+284
+00:42:52,400 --> 00:42:57,919
+In the original paper where this sequence-to-sequence attention was introduced.
+
+285
+00:42:58,079 --> 00:43:00,639
+It is also called additive attention.
+
+286
+00:43:00,880 --> 00:43:10,319
+This F and G are fully connected layers, and in this case, the production of H prime 2 would look like this as the formula on the top.
+
+287
+00:43:10,320 --> 00:43:17,599
+Okay, so this is similar to how a vanilla RNN cell would work in this case.
+
+288
+00:43:17,599 --> 00:43:26,880
+Here we have some visualizations of the attention scores of this model when applied on machine translation from French to English.
+
+289
+00:43:27,119 --> 00:43:29,599
+Why is it a matrix of attention scores?
+
+290
+00:43:29,599 --> 00:43:38,639
+Well, if we look back at this model, we have a vector of attention scores when we are producing a single decoder representation.
+
+291
+00:43:38,639 --> 00:43:50,159
+So if we look at the whole English sentence that is being produced, for each decoder representation we will have a vector of encoder representation attention scores.
+
+292
+00:43:50,159 --> 00:44:04,400
+So eventually, when we are done with the whole output sequence, when we generated the whole output sequence, then we actually compared all decoder representations to all encoder representations with all possible pairings.
+
+293
+00:44:04,400 --> 00:44:14,960
+Okay, so this is why we have a matrix of attention scores and the individual French words are compared in a pairwise fashion to all possible English
+
+294
+00:44:15,920 --> 00:44:19,679
+output generated tokens.
+
+295
+00:44:19,679 --> 00:44:30,079
+Here in the matrix, either a row or a column corresponds to the vector of attention scores that are produced for a single decoder representation.
+
+296
+00:44:30,880 --> 00:44:39,519
+It depends on like how this matrix is oriented, it depends on which one is the source language, which one is the target language.
+
+297
+00:44:39,519 --> 00:44:57,840
+So for now we have in this figure we have the French as the source language and the English is the target language for each decode representation that means for each English word, we have a vector of attention scores.
+
+298
+00:44:57,840 --> 00:45:05,599
+So this vector of attention scores would be a column of this matrix because here is a single English word.
+
+299
+00:45:05,599 --> 00:45:13,440
+Okay, so for this corresponding decoder representation we have that vector here as a column of this matrix.
+
+300
+00:45:13,440 --> 00:45:20,480
+Okay, it is indicated here that it is the row, but it just depends on which uh language is the source language.
+
+301
+00:45:20,480 --> 00:45:27,199
+So this would probably correspond to the case when the English is the source language and the French is the target language.
+
+302
+00:45:27,200 --> 00:45:33,120
+Okay, so the result is the same just the matrix is transposed in that case.
+
+303
+00:45:33,119 --> 00:45:53,520
+What we see in this matrix is that the English words that are matching in meaning to the French words at those positions we find bright spots, so high values in this attention matrix, those are going to be the high attention scores and in this case for example La Coursule La Zone Economic European
+
+304
+00:45:54,639 --> 00:45:57,039
+this is in a different order than in English.
+
+305
+00:45:57,039 --> 00:46:01,920
+Okay, so these kind of names like European Union or European Economic Area.
+
+306
+00:46:02,240 --> 00:46:14,000
+The words in these kind of names are in a different order in French and in English and that is why we don't see a diagonal here in the matrix, but this is actually inverted.
+
+307
+00:46:14,000 --> 00:46:20,320
+Okay, but if we had two languages with exactly the same word order, we would probably see a diagonal.
+
+308
+00:46:20,320 --> 00:46:28,079
+And as you see mostly for each word in the source language we have a corresponding single word in the target language.
+
+309
+00:46:28,079 --> 00:46:29,519
+There are some exceptions.
+
+310
+00:46:29,519 --> 00:46:34,320
+Here we can see that the VAS signed and aete signe.
+
+311
+00:46:34,639 --> 00:46:51,200
+Here we see uh uh maybe a block because this is corresponding to the same word signed uh but this is in the past tense okay and this is the uh uh the the the corresponding form i t sine to the uh signed uh English form.
+
+312
+00:46:54,320 --> 00:47:08,719
+So this simply means that when we are producing, for example, the decoder representation for, like, for example, environment, then the attention mechanism in the network will automatically identify that environment
+
+313
+00:47:09,519 --> 00:47:13,440
+is the mostly corresponding word here.
+
+314
+00:47:13,440 --> 00:47:18,079
+Also it has an article, the L for the Environment.
+
+315
+00:47:18,079 --> 00:47:30,559
+But the network is almost exclusively going to focus on the Environment and its article, then generating the environment word at the output.
+
+316
+00:47:30,559 --> 00:47:37,360
+Okay, so it means that in this weighted averaging or weighted sum, when producing
+
+317
+00:47:38,480 --> 00:47:48,000
+this vector,hen the attention score corresponding to the French word environment that will be like 0.90 something.
+
+318
+00:47:48,000 --> 00:47:55,519
+Maybe the article will get some 0.0 something, and all the other attention scores will be almost zero.
+
+319
+00:47:55,519 --> 00:48:07,759
+So when mixing this vector then information will almost exclusively go into that vector from the word environment, the matching word and its article.
+
+320
+00:48:07,760 --> 00:48:15,039
+Okay, so there isn't much mixing as you can see it here in this case.
+
+321
+00:48:15,039 --> 00:48:27,199
+So we could ask now that how would this attention mechanism knows that which encoder representation är relevant when generating a certain dekoder representation.
+
+322
+00:48:27,280 --> 00:48:29,759
+Well, it will learn from the data.
+
+323
+00:48:29,760 --> 00:48:35,039
+How can this learn to to estimate a correct attention score.
+
+324
+00:48:35,039 --> 00:48:44,559
+Well, if an incorrect attention score is estimated for a relevant item, then this relevant item will be left out from this sum.
+
+325
+00:48:44,559 --> 00:48:48,880
+So that piece of information won't reach the decoder
+
+326
+00:48:50,000 --> 00:48:52,719
+representation vector generation.
+
+327
+00:48:52,720 --> 00:48:57,280
+And the network during the training, of course, wants to improve in accuracy.
+
+328
+00:48:57,280 --> 00:49:07,759
+So in order to improve it has to learn to correctly generate these attention scores and correctly propagate information from the relevant encoder representations.
+
+329
+00:49:07,760 --> 00:49:21,599
+Okay, so this whole thing just learns in an end-to-end fashion at the same time and it will automatically form correct attention scores if it can learn the connection between the input and the output sequences.
+
+330
+00:49:21,599 --> 00:49:30,639
+Okay, so this is the task of the network to automatically learn which are the relevant pairings of the input-output words.
+
+331
+00:49:30,639 --> 00:49:40,960
+And if it learned the correct pairing and the correct estimation estimation of attention scores, then that piece of information will be propagated to the output and it's less simple.
+
+332
+00:49:40,960 --> 00:49:49,920
+From a correct information, the decoder can decode an accurate output.
+
+333
+00:49:50,880 --> 00:49:53,199
+Some details here.
+
+334
+00:49:53,200 --> 00:49:55,679
+There are some variations to this architecture.
+
+335
+00:49:55,679 --> 00:50:13,120
+So, for example, it is possible that the decoder, when generating the next decoder representation, it will not only use the previous decoder representation and the mixed encoder representations, but it can access it can have access to the previously generated
+
+336
+00:50:14,000 --> 00:50:18,560
+output token Y hat 1 or y hat i minus 1
+
+337
+00:50:19,440 --> 00:50:27,360
+as a third information source we have seen these variations uh in case of recurrent neural networks in the previous lecture.
+
+338
+00:50:27,599 --> 00:50:35,840
+Another another option is here for the generation of the encoder representations is to not use a simple
+
+339
+00:50:36,880 --> 00:50:44,000
+unidirectional recurrent neural network layer, but instead use a bidirectional recurrent neural network layer.
+
+340
+00:50:44,000 --> 00:50:53,039
+So then these encoder representation vectors can have information from their neighbors in both directions.
+
+341
+00:50:53,039 --> 00:50:56,799
+Okay, so these can encode not only the previous few
+
+342
+00:50:57,760 --> 00:51:04,480
+inputs but also can have access to the other neighbors in the other direction.
+
+343
+00:51:04,480 --> 00:51:09,200
+Okay, these are some variations, they are not really important.
+
+344
+00:51:09,200 --> 00:51:13,119
+So what we have now we can call this the sequence to sequence attention.
+
+345
+00:51:13,119 --> 00:51:22,800
+Maybe in the original paper they use some other term for it, but I think it is quite clear why we can we refer to this as sequence to sequence attention?
+
+346
+00:51:22,800 --> 00:51:27,440
+Because we just took apart a sequence to sequence Vicar and neural network.
+
+347
+00:51:27,440 --> 00:51:51,440
+And instead of when generating the decoder representations and the outputs, instead of just working from HM, we in each step, uh in each uh time step when we are generating a decoder representation and the output, we can have repeated access so we can look back uh at the individual encoder representations, the individual input words again and again.
+
+348
+00:51:51,440 --> 00:51:58,079
+The original authors created a comparison of the original sequence to sequence model.
+
+349
+00:51:58,079 --> 00:52:02,719
+This was the red one, and the attention-based sequence to sequence model.
+
+350
+00:52:02,720 --> 00:52:04,319
+This is the blue one.
+
+351
+00:52:04,320 --> 00:52:16,640
+This is for I think machine translation, and in the function of the sequence length, the authors compared the performance of the two networks with a metric, so-called blue score.
+
+352
+00:52:16,639 --> 00:52:25,679
+The blue score is high when the reference translation and the estimated translation have a lot of shared words.
+
+353
+00:52:25,680 --> 00:52:34,239
+Okay, it is one of the metrics to evaluate the accuracy, the quality of a translation, or the or a or a generated text sequence.
+
+354
+00:52:34,240 --> 00:52:44,239
+So what the authors saw that in the original sequence to sequence RNN performance peaked around 20 tokens, so that was probably 20 words.
+
+355
+00:52:44,240 --> 00:52:59,039
+And then there were longer sequences passed to the network, then the performance started to deteriorate seriously, but in the case of this sequence-to-sequence attention model, the performance remained the same even for very long sequences.
+
+356
+00:52:59,039 --> 00:53:00,719
+So why is that?
+
+357
+00:53:00,720 --> 00:53:22,799
+Well, one of the main reasons is that for example, in case of a sentence length or sequence length of 50 words, then in the case of the original sequence-to-sequence architecture, we would have had uh backpropagation paths of uh length more than 50 units, more than 50 words.
+
+358
+00:53:22,800 --> 00:53:29,359
+And that would have seriously deteriorated uh the uh the stability of the learning.
+
+359
+00:53:29,360 --> 00:53:34,319
+But in this case, how long are our backpropagation paths?
+
+360
+00:53:34,320 --> 00:53:46,719
+Well we still have recurrent layers but they are not so important because all of the decoder representations are directly connected with all of the encoder representations in all possible pairings.
+
+361
+00:53:46,720 --> 00:53:57,520
+So in this case, the shortest backpropagation paths connecting the target sentence words and the source sentence words are like this.
+
+362
+00:53:57,519 --> 00:54:12,160
+Okay, so their length is independent of the sequence length, and that is the advantage of this sequence to sequence attention model, and that is why it can uh keep its performance consistent for longer sequences as well.
+
+363
+00:54:12,159 --> 00:54:15,599
+Here we see two different versions of this attention mechanism.
+
+364
+00:54:15,599 --> 00:54:31,039
+We talked about the soft attention mechanism, and in that case, the resulting mixed encoder representation is going to be the weighted sum of the encoder representations, and we have these soft attention scores that are scores between zero and one.
+
+365
+00:54:31,039 --> 00:54:48,559
+In case of the hard attention score, uh, we can apply, for example, an argmox operation over the scores and only have uh the maximal score to uh to be kept with a score of one and all the other scores will be set to zero.
+
+366
+00:54:48,559 --> 00:55:04,480
+In this case, the attention mechanism doesn't mix the different encoder representations but it only selects a single encoder representation and that is going to be propagated and used in the generation of the next decoder representation.
+
+367
+00:55:04,639 --> 00:55:12,480
+This sounds nice that we only select one word because like mixing vectors just by adding them together.
+
+368
+00:55:12,480 --> 00:55:16,239
+It doesn't seem like a refined way of combining information.
+
+369
+00:55:16,240 --> 00:55:24,000
+But unfortunately the problem with hard attention is that it cannot be used in a gradient descent based learning scheme.
+
+370
+00:55:24,000 --> 00:55:25,279
+Why is that?
+
+371
+00:55:25,280 --> 00:55:36,159
+Well, if you think about the generated attention scores, for example, let's say that the network originally generates these attention scores and then we apply an argmox function over them.
+
+372
+00:55:36,159 --> 00:55:39,599
+Well, argmox is not differentiable, that's one thing.
+
+373
+00:55:39,599 --> 00:55:47,679
+But also let's say that the attention mechanism thinks or estimates that this second element is the most important.
+
+374
+00:55:47,680 --> 00:56:01,199
+But maybe this just this is just some initial estimate with some initial parameters, and it is actually more ideal to propagate information from the first encoder representation.
+
+375
+00:56:01,200 --> 00:56:06,399
+So this score should be pushed higher and this score should be pushed lower.
+
+376
+00:56:06,400 --> 00:56:24,159
+If we have a soft attention and this first encoder representation is worth more to be propagated towards the output, then increasing this score will increase probably the accuracy of the network and decrease the loss of the network.
+
+377
+00:56:24,159 --> 00:56:28,400
+So the learning will prefer to increase this attention score.
+
+378
+00:56:28,400 --> 00:56:47,039
+And this change can be done in multiple steps, many steps throughout the iterations of gradient descent, and eventually after a lot of iterations, this might be the maximal score, not this one, because this is the preferable information source for the estimation of the correct output.
+
+379
+00:56:47,039 --> 00:56:51,839
+But in this case, in the hard attention case, this is not possible.
+
+380
+00:56:51,840 --> 00:57:10,879
+Because if there is a slight increase in the original attention score and uh instead of soft mox we apply an argmox then it will still be the not it is it will still not be the maximal score so in the end it still have uh a zero weight in the final result.
+
+381
+00:57:10,880 --> 00:57:19,840
+So it means that changing the parameters of the attention score estimation mechanism by a little won't change the result at all.
+
+382
+00:57:19,840 --> 00:57:22,319
+And it means that the derivative is zero.
+
+383
+00:57:22,320 --> 00:57:31,759
+Okay, so in this way we cannot use gradient descent-based learning to tune the weights of this attention mechanism when the hard attention is used.
+
+384
+00:57:31,760 --> 00:57:42,559
+This is actually the same problem why we can't use a simple step function as an activation function because the derivative would be zero where it can be differentiated.
+
+385
+00:57:42,559 --> 00:57:52,880
+And instead, for example, we chose to use a sigmoid in logistic regression or in the neuron because it has non-zero derivative everywhere.
+
+386
+00:57:52,880 --> 00:57:55,920
+Okay, and it can be used for learning.
+
+387
+00:57:55,920 --> 00:58:06,719
+And that is why, when we are using gradient descent in deep learning, then we will use this soft version of the attention score and not the hard version.
+
+388
+00:58:06,720 --> 00:58:12,400
+Here we see some visualizations for the attention scores of a hybrid network
+
+389
+00:58:13,680 --> 00:58:14,000
+where
+
+390
+00:58:14,960 --> 00:58:25,920
+this is used for image captioning and the input is an image and we would like to describe the image with some short text sequence so the output is a text sequence.
+
+391
+00:58:26,720 --> 00:58:34,159
+As the input is an image, it is processed by a convolutional network and the output of the convolutional network is a heat map.
+
+392
+00:58:34,159 --> 00:58:39,920
+And on the heat map of course we have some higher level representation of the image features encoded.
+
+393
+00:58:39,920 --> 00:58:54,239
+The text description for the image is generated by sequence to sequence decoder, so some sort of recurrent layer, and there is an attention mechanism that connects this sequence to sequence decoder with the heat maps.
+
+394
+00:58:54,240 --> 00:59:13,920
+And the heat map actually, it's originally a two-dimensional structure, like a small resolution image, and the small resolution image is rearranged into a simple vector and this is how this rearranged vector is connected with an attention mechanism to the
+
+395
+00:59:14,800 --> 00:59:18,079
+decoder that produces the text.
+
+396
+00:59:18,079 --> 00:59:22,320
+So here the decoder learned basics of the English grammar.
+
+397
+00:59:22,320 --> 00:59:36,000
+Of course it doesn't have to learn to generate any type of sentences, usually these captions for the images are they have some subject that is located somewhere and doing something, and that's it.
+
+398
+00:59:36,000 --> 00:59:38,960
+Most of the sentences have the same format.
+
+399
+00:59:38,960 --> 00:59:47,519
+But the decoder is responsible for the knowledge of the English sentences, the structure of the English sentences.
+
+400
+00:59:47,519 --> 01:00:09,199
+So it knows that which type of word wants to wants to generate, and for that, the attention mechanism in this network learn that for that certain type of word that is needed for the as the next output word for the output sequence, which parts of the image should we focus on.
+
+401
+01:00:09,200 --> 01:00:16,480
+And here we see the attention scores on this rearranged vector arranged back to this two dimensional structure.
+
+402
+01:00:16,480 --> 01:00:22,879
+So we see that which parts of the heat map does the attention mechanism focus on?
+
+403
+01:00:22,880 --> 01:00:28,480
+So the beginning of the sentence is about the subject of the sentence, the bird which is flying.
+
+404
+01:00:28,480 --> 01:00:42,559
+So now we are first focusing on the bird itself, and then when we describe the subject and what it is doing, then in the end it is focusing clearly on the background and not on the subject.
+
+405
+01:00:42,559 --> 01:00:52,079
+In the top row we see the soft attention maps, in the bottom row, we see hard attention maps.
+
+406
+01:00:52,079 --> 01:01:05,119
+Okay, so this sequence to sequence type network attention network can be used with different types of modalities, different types of inputs and outputs, so it doesn't have to be text translation.
+
+407
+01:01:05,119 --> 01:01:11,280
+But it can just generally find connections between a sequence of maybe visual signals and
+
+408
+01:01:12,159 --> 01:01:17,840
+possible text output tokens.
+
+409
+01:01:17,840 --> 01:01:21,680
+Here we see some additional examples for the same paper.
+
+410
+01:01:21,760 --> 01:01:35,519
+The underlying word is the one that is being generated, and we uh we see the visualizations for the attention scores that for the generation of this word, uh, what is the network focusing on?
+
+411
+01:01:35,519 --> 01:01:42,639
+And here we see some errors uh of this same model.
+
+412
+01:01:42,639 --> 01:01:48,000
+Now, this attention-based sequence-to-sequence model is not bad, but it has a serious limitation.
+
+413
+01:01:48,000 --> 01:01:56,400
+If we look at the architecture, we have a single encoder part, a decoder part, and between them an attention mechanism.
+
+414
+01:01:56,400 --> 01:02:04,239
+But this limits the complexity of the neural network, limits the capabilities, the expressive power of the network.
+
+415
+01:02:04,480 --> 01:02:12,159
+So what if we took this attention mechanism and we tried to create a new layer out of it?
+
+416
+01:02:12,159 --> 01:02:22,639
+A layer that is similar to, in some sense, to a fully connected layer or a convolu lationyeral or something like that from which we can build deep neural networks.
+
+417
+01:02:22,639 --> 01:02:30,000
+So we could repeat this same procedure multiple times inside a single neural network.
+
+418
+01:02:31,519 --> 01:02:36,879
+This new layer, what we will construct now, is going to be called a self-attention layer.
+
+419
+01:02:36,880 --> 01:02:49,200
+The name is quite descriptive because now we are not connecting two sequences, an encoder and a decoder representation sequence, but we will be operating on a single input sequence.
+
+420
+01:02:49,200 --> 01:03:02,239
+This doesn't have to be the input of the network because we can have multiple layers of this, and this sequence can be coming out of a previous another self-attention layer, maybe.
+
+421
+01:03:02,240 --> 01:03:08,719
+Okay, so we name them not x1, x2 and xm but h1, h2, HM
+
+422
+01:03:10,079 --> 01:03:18,159
+referring to that these vectors can be hidden representations, outputs of other layers inside the neural network.
+
+423
+01:03:18,159 --> 01:03:30,319
+And this self-attention layer will not connect elements coming from two different sources, two different sequences, like the sequence to sequence attention that connected the encoder sequence and the decoder sequence.
+
+424
+01:03:30,320 --> 01:03:37,279
+But now we will focus on a single sequence that is going to be the input of the layer, this H1 to Hm.
+
+425
+01:03:37,280 --> 01:03:47,279
+And we will just compare the different elements of this sequence with each other in order to find some important relationships in the data in the sequence.
+
+426
+01:03:47,760 --> 01:03:59,039
+This self-attention layer was proposed in 2017, and the authors introduced a sort of intuitive way to think about how this layer works.
+
+427
+01:03:59,039 --> 01:04:11,359
+This doesn't have to be taken very seriously, this is just an intuition that might that might make it possible or easier to understand how this layer and this mechanism works.
+
+428
+01:04:11,360 --> 01:04:29,519
+So, the authors proposed that for this intuitive example we should think of the different elements of this input sequence as different websites, for example, on the internet, and when we are, for example, searching for websites, we are using a web search engine.
+
+429
+01:04:29,519 --> 01:04:46,240
+But instead of just being us who searches for these websites, all of these websites, these are sort of actors and they are looking for other websites which might be related to them or which might be important to them in some aspect.
+
+430
+01:04:46,880 --> 01:04:52,480
+Okay, meanwhile, I have another intuitive example: countries are looking for each other.
+
+431
+01:04:52,480 --> 01:05:02,319
+They are interested in the others for some goals, maybe for partnership or some resources, or maybe just out of love.
+
+432
+01:05:02,320 --> 01:05:07,440
+In these intuitive examples, we will have so-called queries and keys.
+
+433
+01:05:07,440 --> 01:05:17,199
+In the search engine example, for example, we could regard the queries as the search keywords, which we can use to find some websites.
+
+434
+01:05:17,280 --> 01:05:28,240
+Okay, we don't have to specify the whole content of the website, just a few search words that describe the websites that we want to find in some way.
+
+435
+01:05:28,240 --> 01:05:50,319
+Besides the queries, we will have keys and these keys will be a set of keywords, a short description for each website, so that when we want to know the approximate content of the website, then we don't have to read the whole content of the website, but just read these keywords and we will know approximately what is the topic of the website.
+
+436
+01:05:50,320 --> 01:05:58,400
+And when we are going to look for relevant websites to us, then we use our search words, so we use our query.
+
+437
+01:05:58,400 --> 01:06:06,719
+And we take all the websites on the internet and we compare their keywords, their keys with our queries.
+
+438
+01:06:06,720 --> 01:06:20,559
+And if the search keywords match approximately the keywords that are describing describing the websites, so their identity keywords, then we have high matches and we should pay attention to those websites.
+
+439
+01:06:20,559 --> 01:06:31,519
+But instead of just us having search words, imagine that each of the elements of the sequence are websites that are looking for other websites that are relevant to them.
+
+440
+01:06:31,519 --> 01:06:34,719
+And each of these websites will have queries.
+
+441
+01:06:34,720 --> 01:06:40,559
+Those are the search words that describe those kind of sites that they are looking for.
+
+442
+01:06:40,800 --> 01:06:52,400
+Each of these websites will have keys that describe their identity in a short form, and then we can make comparisons between all of the
+
+443
+01:06:53,680 --> 01:07:12,880
+search keywords of the websites and all of the sets of keywords that are describing the content of the website, and when we have high similarities, then we can say that we found relevant connections between the different websites.
+
+444
+01:07:12,800 --> 01:07:17,360
+Okay, it's a bit hard to understand, but I have another uh intuitive example.
+
+445
+01:07:17,360 --> 01:07:20,800
+There are countries, they are looking for other countries.
+
+446
+01:07:20,800 --> 01:07:23,760
+Uh the countries' keys are their identities.
+
+447
+01:07:23,760 --> 01:07:25,679
+So, for example, we can represent the
+
+448
+01:07:26,480 --> 01:07:28,559
+countries with their flags.
+
+449
+01:07:28,559 --> 01:07:39,759
+And each of these countries wants something, wants to connect to another country in some way, and they have some ideas on what do they want, which countries are they searching for.
+
+450
+01:07:39,760 --> 01:07:56,160
+And for finding relationships, strong relationships here we compare the interests of all the countries with the keys of so the queries of all the countries with the keys, the identities of all the countries.
+
+451
+01:07:56,160 --> 01:07:58,480
+Between some we will find good matches.
+
+452
+01:07:58,480 --> 01:08:11,119
+So for example, the Q1, this is going to be the query of the first country, will match very well with the identity, the key of the second country.
+
+453
+01:08:11,119 --> 01:08:15,600
+However, this will generate an attention score so we will
+
+454
+01:08:16,480 --> 01:08:22,399
+refer to this as an attention score of the first element towards the second element.
+
+455
+01:08:22,399 --> 01:08:24,559
+This doesn't have to be symmetric.
+
+456
+01:08:24,560 --> 01:08:37,039
+So when we compare the query of the second country with the key of the first country, then we will find that in this case, for example, it's not a very good match, so the attention score is low.
+
+457
+01:08:37,039 --> 01:08:50,079
+So attention scores don't have to be symmetric, as we have seen those matrices of attention scores when between the English and French translations, they don't have to be symmetric matrices.
+
+458
+01:08:50,079 --> 01:09:02,800
+We also compare the queries of each element with their own keys, so it's not just finding relationships between different elements of a sequence, but also comparing this to the self.
+
+459
+01:09:02,800 --> 01:09:10,399
+So for example, here the query for the first country has a high match with the key of the first country.
+
+460
+01:09:10,399 --> 01:09:16,880
+Okay, so it has a high attention high attention score the first element with itself.
+
+461
+01:09:16,880 --> 01:09:30,880
+So following this logic, if we have a sequence of m elements, then we will have an attention score matrix full of attention scores, and its size will be M by M.
+
+462
+01:09:30,880 --> 01:09:34,000
+And it doesn't have to be symmetric, of course.
+
+463
+01:09:34,000 --> 01:09:36,640
+Let's get back to the formulation now.
+
+464
+01:09:36,640 --> 01:09:40,559
+So we have a layer, a neural network layer, and it will have an input.
+
+465
+01:09:40,560 --> 01:09:42,559
+This input will be a sequence.
+
+466
+01:09:42,560 --> 01:09:57,039
+It doesn't have to be necessarily the same as the network input, but it can be this layer can be an intermediate layer inside the neural network, so it might get sequence input from another previous layer which produced another sequence.
+
+467
+01:09:57,039 --> 01:10:05,199
+Okay, so we have these HI, these are going to be the elements of the input sequence to this layer.
+
+468
+01:10:05,199 --> 01:10:10,399
+And we will have two parameter matrices, WQ and W key.
+
+469
+01:10:10,399 --> 01:10:13,279
+These will be the same for all of the elements.
+
+470
+01:10:13,440 --> 01:10:20,559
+And we apply this WQ to each element and we produce the query vectors.
+
+471
+01:10:20,560 --> 01:10:36,559
+Similarly, we will have this WQ, a parameter matrix that is a learned parameter matrix, and we will apply it to each of the elements, each of the vectors, multiply the vectors, and from each of these multiplications we we get an independent key vector.
+
+472
+01:10:36,560 --> 01:10:54,000
+Okay, so for each element of the sequence, the input sequence, we will have a query vector produced and the key vector produced, and these are produced simply by the multiplication of a parameter matrix with the element vector itself, the input vector.
+
+473
+01:10:54,000 --> 01:11:09,279
+Okay, so these are all different, the qi and key i vectors are all different for each element, but the parameter matrices that are producing these queries and keys, this is these are uh just two parameter matrices all over um for the whole sequence.
+
+474
+01:11:09,279 --> 01:11:13,359
+Okay, so we use the same parameter matrices, we share the weights.
+
+475
+01:11:13,359 --> 01:11:14,720
+What do we do now?
+
+476
+01:11:14,720 --> 01:11:24,880
+We will produce the attention scores, and the attention scores will be in this self-attention layer the dot product of a query vector with a key vector.
+
+477
+01:11:24,880 --> 01:11:30,560
+And we produce these attention scores for all the possible combinations, okay, even with the self.
+
+478
+01:11:30,560 --> 01:11:38,479
+So for example, A11 will produce the attention scores of the first element towards itself.
+
+479
+01:11:38,720 --> 01:11:41,359
+That is the dot product of Q1 with
+
+480
+01:11:42,159 --> 01:11:52,159
+the key1 vector, and we do this dot product of the different query vectors and key vectors for each combination.
+
+481
+01:11:52,159 --> 01:12:05,920
+So next we compare q1 and key two, the dot product of the two vectors will produce the A12 attention score.
+
+482
+01:12:05,920 --> 01:12:09,599
+And this way we can produce a whole matrix of scores.
+
+483
+01:12:09,600 --> 01:12:29,039
+So this is similar to what we have seen in the case of the sequence to sequence attention, but in this case we don't compare two different sequences but we compare the query vectors produced from the input sequence and the key vectors produce from the same input sequence.
+
+484
+01:12:29,039 --> 01:12:40,559
+Just as a reminder: the dot product of two vectors will be higher if there are similar values in these two vectors, assuming of course some some given length.
+
+485
+01:12:40,560 --> 01:12:43,279
+Because if we increase the length of the vectors then
+
+486
+01:12:44,800 --> 01:12:48,399
+of course we are expected to have higher dot products as well.
+
+487
+01:12:48,399 --> 01:13:05,840
+Okay, and I'm referring to length here, I'm referring to the uh to the Euclidean length of lector vectors, so not just the size of the vector, but the length of the geometric representation of this vector, okay, in some vector space.
+
+488
+01:13:05,840 --> 01:13:18,079
+So this means that the attention score is going to be high for those pairs of elements where the queries and the keys for the corresponding elements are more similar to each other.
+
+489
+01:13:18,079 --> 01:13:25,359
+Next, we will use these attention scores similarly to how they were used in the case of sequence-to-sequence attention.
+
+490
+01:13:25,359 --> 01:13:31,600
+So we just normalize these scores, and these will be normalized for a given query.
+
+491
+01:13:31,600 --> 01:13:50,479
+Okay, so when we are producing these attention scores with the comparison of Q1 with the key1 or k1, K2, Km, but Q1 is fixed, then we will have a set of attention scores, and these are going to be normalized with the soft max to a sum of one.
+
+492
+01:13:50,480 --> 01:14:05,519
+And after they are these attention scores are normalized, these attention scores are used as scalars to the key vectors, and the weighted sum of these key vectors is going to produce the corresponding output.
+
+493
+01:14:05,600 --> 01:14:08,079
+Okay, this is not yet self-attention layer.
+
+494
+01:14:08,239 --> 01:14:09,520
+This is a bit incomplete.
+
+495
+01:14:09,520 --> 01:14:14,479
+We will add something else, but this is the basic mechanism.
+
+496
+01:14:14,480 --> 01:14:20,159
+So again, for example, for the production of the first output element, this is going to be a vector.
+
+497
+01:14:20,159 --> 01:14:22,800
+We use the query one vector.
+
+498
+01:14:22,800 --> 01:14:26,399
+We compare it to all the key vectors of the sequence.
+
+499
+01:14:26,400 --> 01:14:29,279
+We get attention scores with this comparison.
+
+500
+01:14:29,279 --> 01:14:42,640
+And where the attention score is high, the that key vector will be scaled uh with a higher weight and it will be over represented in this sum and this sum will produce the uh output vector.
+
+501
+01:14:42,640 --> 01:14:48,000
+Okay, and we do this for each of the elements with a different query vector.
+
+502
+01:14:48,000 --> 01:15:02,000
+Okay, so y2 will be produced, the attention scores for y2 will be produced with q2 query vector and so on.
+
+503
+01:15:02,000 --> 01:15:03,679
+One more thing, uh
+
+504
+01:15:05,199 --> 01:15:09,119
+here we have a normalization.
+
+505
+01:15:09,119 --> 01:15:15,920
+Or here it is actually called scaling because this is the formula for the scaled dot product attention.
+
+506
+01:15:15,920 --> 01:15:21,920
+We take the individual attention scores and we divide with the square root of dq.
+
+507
+01:15:21,920 --> 01:15:23,279
+What is dq?
+
+508
+01:15:23,279 --> 01:15:29,920
+It's the size of the query vector, so how many variables, how many elements are in the query vector itself.
+
+509
+01:15:29,920 --> 01:15:31,439
+Why is this needed?
+
+510
+01:15:31,440 --> 01:15:33,439
+Well, the problem is that
+
+511
+01:15:34,239 --> 01:15:43,199
+if we have a query vector or key vector that are longer so they have more elements, then the dot product is also expected to be higher.
+
+512
+01:15:43,199 --> 01:15:47,039
+Because we are just multiplying more elements and adding them together.
+
+513
+01:15:47,039 --> 01:15:56,559
+Okay, so uh the problem is that if we have these uh bigger vectors here, uh the dot product can be uh higher.
+
+514
+01:15:56,560 --> 01:16:01,359
+And then we have higher values inside the softmox operation, then
+
+515
+01:16:02,720 --> 01:16:05,680
+the gradient of this operation is going to be near zero.
+
+516
+01:16:05,680 --> 01:16:14,479
+It's very similar to the sigmoid, how the sigmoid is going to flatten out when the input is far away from zero.
+
+517
+01:16:14,480 --> 01:16:23,680
+Okay, so we wouldn't like very large values inside the softmax because then the derivative would be very small and we would have vanishing gradients.
+
+518
+01:16:23,680 --> 01:16:27,119
+So that is why we divide this attention score with some
+
+519
+01:16:28,239 --> 01:16:35,039
+larger value, and in this case, the value is going to be the size of the query vector.
+
+520
+01:16:35,039 --> 01:16:46,880
+And that is also equal to the size of the key vector, of course, because we have to do a dot product here.
+
+521
+01:16:46,880 --> 01:16:52,479
+Okay so this is the basic self-attention mechanism but our layer is not yet complete.
+
+522
+01:16:52,640 --> 01:17:04,720
+If you think about the intuition with the search engine, then what we were doing is that we are comparing the search keywords with the keywords that are describing a website.
+
+523
+01:17:04,720 --> 01:17:08,000
+But what are we what are we returning in this case?
+
+524
+01:17:08,000 --> 01:17:10,000
+We are returning the keys.
+
+525
+01:17:10,000 --> 01:17:23,920
+Okay, we are taking the keys, we are weighting them together across the different elements and we are adding them up, and we are returning some sort of mixture of the keywords that are describing the different websites.
+
+526
+01:17:23,920 --> 01:17:31,039
+But in case of a search engine, we don't want the keywords to be returned, but we want the contents of the websites to be returned.
+
+527
+01:17:31,039 --> 01:17:36,399
+So we want to have something else corresponding to each element.
+
+528
+01:17:36,400 --> 01:17:44,880
+If we go back to the countries example, here the countries were looking for each other to make some connection between each other.
+
+529
+01:17:44,880 --> 01:17:50,640
+And they had an idea what type of countries are they looking for, and each of the countries had an identity.
+
+530
+01:17:50,640 --> 01:17:56,399
+Okay, these were the query vectors and key vectors of the individual countries.
+
+531
+01:17:56,400 --> 01:17:57,359
+But if we
+
+532
+01:17:58,159 --> 01:18:07,119
+just take the previous attention mechanism that we used, then in this case we would just return the flags of the countries.
+
+533
+01:18:07,119 --> 01:18:15,519
+But usually one country is not interested in another country because of their flags, but because of something else they might want to get, for example.
+
+534
+01:18:15,520 --> 01:18:22,640
+So let's say that we have something else, and this is analogous to the contents of the websites that we want to return.
+
+535
+01:18:22,640 --> 01:18:34,479
+We don't just want to return the flags of the countries, but each country wants to get something from the other country, and let's say that they want to get the national food of their favorite countries.
+
+536
+01:18:34,480 --> 01:18:43,760
+And once the countries decided that which other countries they pay attention to, they found their potential partners, and it's not symmetrical in this case.
+
+537
+01:18:43,760 --> 01:18:47,359
+After that, they want to get the national foods.
+
+538
+01:18:47,359 --> 01:18:48,720
+Okay, so uh this
+
+539
+01:18:49,840 --> 01:19:00,640
+intuition is analogous a bit to uh that case when we are looking for websites and we are not returning the keywords describing the websites but the actual content of the websites.
+
+540
+01:19:00,640 --> 01:19:08,079
+Okay, so we will have an extension to the attention mechanism accordingly, and this will be the full self-attention
+
+541
+01:19:09,680 --> 01:19:11,119
+layer.
+
+542
+01:19:11,119 --> 01:19:24,479
+So now we will have a third parameter matrix called WV and we will apply this parameter matrix with matrix multiplication, of course, to each of the elements, the input elements of the layer.
+
+543
+01:19:24,480 --> 01:19:30,559
+The parameter matrix is going to be the same in case of all the elements, but these AGI, these are different.
+
+544
+01:19:30,560 --> 01:19:34,640
+So the result, these are going to be called the value vectors.
+
+545
+01:19:34,640 --> 01:19:39,439
+These are going to be, of course, different for each element as well.
+
+546
+01:19:39,440 --> 01:19:42,880
+We will calculate the attention score similarly.
+
+547
+01:19:42,880 --> 01:19:49,840
+So in the website case, the search keywords are still matching the keywords that are describing the website.
+
+548
+01:19:49,840 --> 01:20:00,319
+So attention score generation is unchanged, and we have the same normalization and scaling as before, but how we produce the output is a bit different now.
+
+549
+01:20:00,319 --> 01:20:07,359
+Okay, so here are the input elements of the layer, the sequence, and we have three parameter matrices.
+
+550
+01:20:07,359 --> 01:20:18,319
+The same three parameter matrices are applied to each of the input elements, and we will have accordingly three vectors: the query vectors, the key vectors, and the value vectors.
+
+551
+01:20:18,319 --> 01:20:24,560
+And from the pairings of the query and key vectors we will produce the attention scores.
+
+552
+01:20:24,960 --> 01:20:31,760
+Again the attention score matrix will be m by m because we are comparing m elements to m elements also
+
+553
+01:20:32,640 --> 01:20:35,359
+between so also to self.
+
+554
+01:20:35,359 --> 01:20:39,279
+This is similar to the previous version.
+
+555
+01:20:39,279 --> 01:20:42,159
+And then we have all the scaled attention scores.
+
+556
+01:20:42,159 --> 01:20:47,920
+We will use these attention scores to scale not the key vectors, but we will scale the value vectors.
+
+557
+01:20:47,920 --> 01:20:58,640
+Okay, so actually the weighted mixture, weighted sum of the value vectors are going to be returned similarly instead of the key vectors.
+
+558
+01:20:58,640 --> 01:21:01,199
+So what is the sense behind this?
+
+559
+01:21:01,199 --> 01:21:19,680
+The key the key vectors and the query vectors can be used to identify each other of these elements, but we want to return something else because it would be a really strict constraint if we had to return the vectors that are used for the identification between each element.
+
+560
+01:21:19,680 --> 01:21:31,439
+So instead of these, a third set of vectors are used for this mixing and, from a mixture of these will be produced the output elements.
+
+561
+01:21:31,440 --> 01:21:51,600
+In this country's intuitive example, we calculated the attention scores based on the wishes of the countries that which other countries are they interested in, and that was compared to the identity of the countries, so the flags, for example, and from these we got the attention scores, we have an attention matrix.
+
+562
+01:21:51,600 --> 01:21:56,960
+So as we see, for example, here this is uh this dark blue means uh a higher value.
+
+563
+01:21:56,960 --> 01:22:11,199
+Uh in this case, I uh encoded the higher values with the darker values, so for example the first country is interested highly in the second country, but for example, the second country is not really interested in the first country.
+
+564
+01:22:11,199 --> 01:22:18,559
+But instead of acquiring their flag, they The value vectors are going to be the national foods.
+
+565
+01:22:18,560 --> 01:22:27,600
+So the outputs of the first country will be mixed from the national foods of those countries in which the first country is interested in.
+
+566
+01:22:27,760 --> 01:22:40,880
+Okay, and in those countries which the first country is not so much interested in, their corresponding national foods are not really going to have a big impact in the output of that the first country.
+
+567
+01:22:40,880 --> 01:22:52,239
+Okay, and if we follow the formula of the self-attention layer, then we have to uh sum these different foods up as vectors with the weight of the corresponding attention scores.
+
+568
+01:22:52,239 --> 01:23:01,760
+Okay, so we get a mixture of these foods, like we use a blender and we blend everything together, but differ we take different amounts from the different foods.
+
+569
+01:23:01,760 --> 01:23:04,399
+Okay, this is just an intuitive example.
+
+570
+01:23:04,400 --> 01:23:15,359
+Uh I'm not sure it's very good and I'm not sure either that the original example that the authors propose this website and search engine example is very good either.
+
+571
+01:23:15,359 --> 01:23:27,920
+Actually I haven't yet found a very good very good intuitive example to describe the self-attention mechanism, but through these intuitive examples, it might be easier to understand this layer.
+
+572
+01:23:27,920 --> 01:23:34,000
+So this one is the full self-attention mechanism where we have queries, keys, and values as well.
+
+573
+01:23:34,000 --> 01:23:41,840
+And as you see, the input of the layer is a sequence of vectors, and the output of the layer is also a sequence of vectors.
+
+574
+01:23:41,840 --> 01:23:57,599
+So it can be a self-contained layer, and this can be repeatedly stacked in a neural network, and this layer can produce some sort of intelligent attention-based mixing of information between the different elements of the
+
+575
+01:23:58,800 --> 01:24:00,159
+input sequence.
+
+576
+01:24:00,159 --> 01:24:12,640
+And if we have many of these in a neural network, then this neural network might be able to implement some sort of complicated data processing procedure.
+
+577
+01:24:12,640 --> 01:24:14,399
+Okay, so this is the
+
+578
+01:24:15,680 --> 01:24:18,399
+sense of this layer.
+
+579
+01:24:18,400 --> 01:24:22,800
+Here we see a figure of this self-attention layer in a vectorized form.
+
+580
+01:24:22,800 --> 01:24:25,199
+This is how it is usually implemented.
+
+581
+01:24:25,199 --> 01:24:29,519
+So the whole input sequence is just handled as a matrix.
+
+582
+01:24:29,520 --> 01:24:41,760
+We have m number of elements, and each element is a vector of size D, and we have learned parameter matrices that produce the query vectors, key vectors, and value vectors.
+
+583
+01:24:41,760 --> 01:24:46,800
+You can see the sizes here, some of the dimensions have to match, of course.
+
+584
+01:24:46,800 --> 01:24:57,680
+And by multiplying the parameter matrices with the input sequence matrix, we get the query vector matrix, the key vector matrix, and the value vector matrix.
+
+585
+01:24:57,680 --> 01:25:14,479
+And as you see, the sequence length dimension is untaged, it's unaffected, so there are still M input M query vectors, M key vectors, and M value vectors, an individual query key and value vector for each input element.
+
+586
+01:25:14,480 --> 01:25:34,720
+It is important that the length of the the size of the query vector and the key vector has to match because we take their dot products in all the possible pairings, and this is actually a matrix multiplication between the b Q and the big K matrix, and this will produce the attention score matrix.
+
+587
+01:25:34,720 --> 01:25:38,800
+Okay, and it will be M by M, so the length of the sequence is M.
+
+588
+01:25:39,199 --> 01:25:44,079
+We apply a softmox along the appropriate dimension.
+
+589
+01:25:44,079 --> 01:25:47,119
+And then we will just take the V matrix that is the
+
+590
+01:25:48,319 --> 01:25:53,920
+value vectors for the matrix of value vectors for all of the input elements
+
+591
+01:25:54,880 --> 01:25:57,359
+and we multiply it with the attention score.
+
+592
+01:25:57,359 --> 01:26:04,479
+So this is the vectorized form of the weighting of these value vectors and mixing out the weighted sums.
+
+593
+01:26:04,480 --> 01:26:07,920
+The output sequence will have a similar number of elements.
+
+594
+01:26:08,319 --> 01:26:12,880
+The size of the vectors in them can be different, so it has to match the
+
+595
+01:26:14,000 --> 01:26:15,199
+value vectors.
+
+596
+01:26:15,199 --> 01:26:21,519
+Okay, it can be different than the input vectors, the size of them.
+
+597
+01:26:21,520 --> 01:26:31,519
+Here it is important to keep in mind that the learned model parameters of the self-attention layer are these WQ, WQ, and WV matrices only.
+
+598
+01:26:31,520 --> 01:26:46,239
+And for each of the self-attention layers, I'm talking about single head attention layers because there will be multi-head attention layers, but for the simplest case the single head attention layers, uh the only parameters of these self-attention layers are these three matrices.
+
+599
+01:26:46,239 --> 01:26:50,560
+Okay, and there are only three of them, not three times M matrices.
+
+600
+01:26:50,560 --> 01:26:55,279
+So for each element we apply the same matrices, these are shared across time.
+
+601
+01:26:55,279 --> 01:26:59,760
+And here the attention scores that are produced, these are not learnable parameters.
+
+602
+01:26:59,760 --> 01:27:08,560
+These are estimated from the dot product, estimated as the dot product of the the Q, the care the query vectors and the key vectors.
+
+603
+01:27:08,560 --> 01:27:15,680
+So it's just produced from intermediate in internal hidden representations of this layer.
+
+604
+01:27:15,680 --> 01:27:21,439
+Okay, so the attention scores are not the model parameters, they are not learned through gradient descent.
+
+605
+01:27:21,440 --> 01:27:26,479
+They are just estimated based on the content of the sequence.
+
+606
+01:27:26,480 --> 01:27:35,599
+Here is one interpretation of this self-attention layer compared to our previously learned layers, for example, fully connected convolutional layers.
+
+607
+01:27:35,920 --> 01:27:46,800
+So in these layers, fully connected layers, convolution layers, we have learned parameter matrices, but these have fixed elements, these have fixed weights.
+
+608
+01:27:46,800 --> 01:27:58,079
+So when we have a neural network and there is a fully connected layer inside, then there are per there is a parameter matrix W matrix that is applied on the input, there is a bias vector that is added.
+
+609
+01:27:58,079 --> 01:28:03,840
+But when the network is used for inference, these are these are going to be constant, these are not changing.
+
+610
+01:28:03,840 --> 01:28:15,039
+So it means that these layers, fully connected layers, and also convolutional layers, also the simple recurrent neural networks, they apply the same mapping on the different data that they can receive.
+
+611
+01:28:15,039 --> 01:28:23,199
+So regardless of the content of the input, they always apply the same mapping, the same processing step on the data.
+
+612
+01:28:23,199 --> 01:28:31,680
+However, in case of the self-attention layer, we have learned model parameters which are fixed and these will be applied to the data.
+
+613
+01:28:31,680 --> 01:28:34,880
+The data is the input sequence applied similarly.
+
+614
+01:28:34,880 --> 01:28:45,840
+We just multiply the input sequence elements with these matrices which are fixed matrices as they are learned model parameters to produce the query and key vectors.
+
+615
+01:28:45,840 --> 01:28:54,399
+But afterwards we produce the attention scores matrix, and again we use this attention score matrix to multiply the value matrix.
+
+616
+01:28:54,400 --> 01:28:57,359
+So we apply on the data first
+
+617
+01:28:58,159 --> 01:29:00,640
+the WV-fixed mapping.
+
+618
+01:29:00,640 --> 01:29:18,560
+That is a constant processing step that is independent of the data, independent of the content of the data, but then we actually produce another processing step, another mapping that is dependent on the content of the data, dependent on the content of the input.
+
+619
+01:29:18,560 --> 01:29:22,479
+And we apply this mapping here to produce the output.
+
+620
+01:29:22,480 --> 01:29:41,680
+So the self-attention layer is different to our previously learned layers in that it not only applies fixed learned mappings on the input, but it will produce another mapping, another processing step based on the content of the input.
+
+621
+01:29:41,680 --> 01:29:45,760
+This is the attention score matrix actually, and it will apply on the
+
+622
+01:29:47,359 --> 01:29:49,119
+the processed input.
+
+623
+01:29:49,119 --> 01:29:58,640
+Okay so we can interpret this in that way that the behavior of this layer is highly dependent on the content of the data.
+
+624
+01:29:58,640 --> 01:30:14,479
+Okay, so only these are the learned model parameters and these are the attention scores or sometimes called affinities, which are not model parameters because they are not learned by gradient descent, but they are estimated by the layer.
+
+625
+01:30:14,480 --> 01:30:24,399
+We can also differentiate between the two mappings here: the mappings with the learned parameter matrices and then the attention score matrix on their nature
+
+626
+01:30:25,440 --> 01:30:37,039
+so the learned parameter matrices are applied in a way that they will mix or actually linearly combine the different variables inside each element
+
+627
+01:30:38,400 --> 01:30:38,960
+of the
+
+628
+01:30:39,920 --> 01:30:49,199
+input sequence so it will not mix different vectors but it will only mix variables inside individual vectors.
+
+629
+01:30:49,199 --> 01:30:51,119
+While the attention scores
+
+630
+01:30:52,400 --> 01:31:06,800
+matrix is when it's applied to this V matrix, it will not mix the individual variables inside the value vectors with each other, inside one value vector with each other, but it will only mix the different value vectors.
+
+631
+01:31:06,800 --> 01:31:12,399
+So the value vectors corresponding to different elements of the sequence together.
+
+632
+01:31:12,400 --> 01:31:19,359
+So first we have mixing inside the elements, and here we have mixing across the elements.
+
+633
+01:31:19,359 --> 01:31:25,679
+Okay, these are the two processing steps implemented by a self attention layer.
+
+634
+01:31:25,680 --> 01:31:30,800
+And with the self attention layers, neural networks became much more powerful.
+
+635
+01:31:30,800 --> 01:31:39,599
+The transformer network was introduced in 2017, and its main component was the self-attention layer.
+
+636
+01:31:39,600 --> 01:31:47,760
+And modern large language models are based on the transformer network, so like ChatGPT is also based on this transformer network.
+
+637
+01:31:47,760 --> 01:31:58,159
+Of course, ChatGPT and other variants are much larger than the classic transformer network that was introduced in 2017.
+
+638
+01:31:58,159 --> 01:32:09,039
+But its main components, the self-attention layer, and a lot of the different techniques that are applied, like positional encodings, masking multi-head attention.
+
+639
+01:32:09,039 --> 01:32:15,599
+These are more or less present in modern large language models as well.
+
+640
+01:32:15,920 --> 01:32:21,199
+Here we see a visualization of the attention scores of a trained GPT-2 model.
+
+641
+01:32:21,199 --> 01:32:24,239
+This is also a transformer model, just a larger one.
+
+642
+01:32:24,239 --> 01:32:28,319
+And the network was trained on some sort of text-based stuff.
+
+643
+01:32:28,319 --> 01:32:43,680
+And the author of this paper and this GitHub repo actually visualized for different words in the text that which are the other words in the text that the model finds relevant to these first words.
+
+644
+01:32:43,680 --> 01:33:05,680
+So for example, we can see here that in one of the self-attention layers and in one of the heads because there are multi-uh multi-head um self-attention layers where there are not only three matrices but there are multiple times free matrices and multiple sets of query key and value vectors are produced.
+
+645
+01:33:05,680 --> 01:33:18,800
+This is similar how multiple channels are processed in convolutional layers so we just want multiple patterns to be to be recognized at the same time simultaneously in convolutional layers.
+
+646
+01:33:18,800 --> 01:33:27,359
+So we apply multiple filters, and uh multi-head self-attention is very similar to that, just with self-attention layer, of course.
+
+647
+01:33:27,359 --> 01:33:34,000
+So such multi-head self-attention layers can find connections based on different attributes.
+
+648
+01:33:34,000 --> 01:33:41,760
+Okay, so there are multiple possible types of relationships that it can reveal simultaneously between the elements.
+
+649
+01:33:43,119 --> 01:33:47,199
+Okay, so in such transformer networks these
+
+650
+01:33:49,119 --> 01:33:52,159
+multi-header tension layers are used.
+
+651
+01:33:52,159 --> 01:34:06,640
+So here the authors saw that for example, at one part of the text, the pronoun she was connected with high attention scores in one of the heads of a self-attention layer to the the and girl words.
+
+652
+01:34:06,640 --> 01:34:14,159
+Also, another head of a self-attention layer could identify proper names and connect them to pronouns.
+
+653
+01:34:14,159 --> 01:34:27,199
+And also, this revelation here is a bit uh sexist: that different professions are estimated for the different uh persons appearing in the text, and they are connected into the pronouns.
+
+654
+01:34:27,199 --> 01:34:47,599
+Okay, so from this visualization we can make a guess on how a transformer network processes complicated text and gets information out of it by simply finding lots of lots of different types of connections between the different parts of the text.
+
+655
+01:34:47,600 --> 01:34:54,239
+So, as a summary of the lecture, let's compare the advantages of the attention-based models.
+
+656
+01:34:54,400 --> 01:34:59,599
+Let's compare attention-based models to the recurrent models for sequence processing.
+
+657
+01:34:59,600 --> 01:35:09,840
+First of all, the impact of the unstable gradient problem is mitigated because the backpropagation paths are going to be much shorter and they don't depend on the length of the sequences.
+
+658
+01:35:09,840 --> 01:35:26,880
+So as you see here in the self-attention layer, the sequence length is in the horizontal axis here on the slide, while backpropagation happens across the multiple self-attention layers in the vertical style here in the slides or vertical direction.
+
+659
+01:35:26,880 --> 01:35:36,640
+So even if the input sequence length is like 10,000 elements, still, the backpropagation paths are independent of that and it's good.
+
+660
+01:35:37,520 --> 01:35:43,519
+They are going to have a constant length.
+
+661
+01:35:43,520 --> 01:36:03,359
+In contrast to this, if you want to apply a recurrent neural network to learn uh temporal relationships in a sequence of uh several thousands of elements length, and we for example want temporal relationships to be learned to an extent of like a distance of up to one thousand elements length.
+
+662
+01:36:03,359 --> 01:36:24,000
+It means that we have to train this recorder neural network with at least uh one thousand uh element sequence length and it means that the backpropagation paths will have up to 1000 elements length, which is really not ideal from the point of view of the unstable gradients problem.
+
+663
+01:36:24,000 --> 01:36:40,559
+Okay, so in this case the on in attention-based models the backpropagation path lengths are independent of the sequence length, so we can apply such layers to find very distant connections in long texts without having problems
+
+664
+01:36:41,440 --> 01:36:48,640
+with unstable gradients and learning stability problems.
+
+665
+01:36:48,640 --> 01:36:50,800
+Another advantage is that we don't have to learn
+
+666
+01:36:52,720 --> 01:36:56,319
+We can look back at any part of the text anytime.
+
+667
+01:36:56,319 --> 01:37:05,199
+Okay, so we can make easy connections back in time to a distance of several thousand words possibly.
+
+668
+01:37:05,199 --> 01:37:20,479
+The third advantage of such a layer is that the evaluation is much more efficient because here, if we look at this structure, we don't have long chains of operations that must be executed in a strict order.
+
+669
+01:37:20,480 --> 01:37:38,159
+But these matrix multiplications, especially with large matrices, and especially when we are producing the attention scores matrix, this will be a very large matrix because this is the sequence length times sequence length, so it can have up to billions of elements.
+
+670
+01:37:38,159 --> 01:37:50,000
+The computation of such matrices and generally matrix multiplication can be massively parallelized because it's just a lot of dot products calculated independently.
+
+671
+01:37:50,000 --> 01:37:57,680
+Okay, so this can actually be uh this computation can be split up to multiple GPUs at the same time if it's necessary.
+
+672
+01:37:57,680 --> 01:38:00,559
+Okay, so there are much better properties in
+
+673
+01:38:02,079 --> 01:38:06,000
+parallelization of these computations.
+
+674
+01:38:06,000 --> 01:38:20,720
+It is important to note one disadvantage compared to recurrent neural networks is that now we are doing pairwise comparisons of the different elements of the input sequence with all possible pairings.
+
+675
+01:38:20,880 --> 01:38:31,519
+Okay, so if we have one million elements in the input sequence, it will mean one million times one million affinity or sorry attention scores to be computed.
+
+676
+01:38:31,520 --> 01:38:35,840
+And that is a total of one billion dot products to be computed.
+
+677
+01:38:35,840 --> 01:38:50,560
+So the computational cost of calculating the self-attention layer to evaluating the self-attention layer is scaled quadratically with respect to the sequence length, and that is not the case with the recurrent neural network.
+
+678
+01:38:50,560 --> 01:38:59,199
+As the recurrent neural network, in that case, we will apply the same processing step for each element of the input sequence.
+
+679
+01:38:59,199 --> 01:39:08,800
+So if we have a sequence length doubled compared to some original sequence length, then we will have to apply this processing step two times
+
+680
+01:39:09,920 --> 01:39:12,960
+as much as in the original case.
+
+681
+01:39:12,960 --> 01:39:19,039
+So the amount of computations needed to evaluate a recurrent neural network layer
+
+682
+01:39:20,239 --> 01:39:22,880
+scales linearly with the sequence length.
+
+683
+01:39:22,880 --> 01:39:27,199
+Okay, if the sequence length is doubled, then the computational cost is doubled as well.
+
+684
+01:39:27,199 --> 01:39:34,880
+But in case of the self-attention layer, the computational cost scales quadratically with the sequence length.
+
+685
+01:39:34,880 --> 01:39:47,920
+So if the sequence length is doubled, then the attention score matrix will be doubled across both dimensions, and it means there will be four times as many elements, so it scales quadratically.
+
+686
+01:39:47,920 --> 01:39:55,279
+And as a result, large language models that are relying heavily on self-attention layers and they are using usually very long
+
+687
+01:39:56,159 --> 01:40:00,960
+sequence lengths, up to hundreds of thousands of elements.
+
+688
+01:40:00,960 --> 01:40:07,920
+Such large language models need an extreme amount of computations to be evaluated and of course to be trained as well.
+
+689
+01:40:08,480 --> 01:40:21,279
+So, this is the reason why Nvidia is currently the number one company in the world regarding stock market capitalization.

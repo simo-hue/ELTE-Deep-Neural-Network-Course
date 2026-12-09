@@ -1,0 +1,3107 @@
+1
+00:00:00,640 --> 00:00:05,280
+Welcome to lecture 9 of the deep network development course.
+
+2
+00:00:05,280 --> 00:00:08,720
+As usual, let's start with a quick recap.
+
+3
+00:00:08,720 --> 00:00:12,720
+Two weeks ago we introduced a new type of neural network architecture.
+
+4
+00:00:12,720 --> 00:00:25,039
+These were the convolutional neural networks, and these were much more suitable for image processing and other image-based tasks than our classic multi-layer perceptron networks.
+
+5
+00:00:25,039 --> 00:00:35,760
+The Lunat 5 network considered to be the first convolutional neural network consists of alternating convolutional and pooling layers in the frontal part of the neural network.
+
+6
+00:00:35,759 --> 00:00:43,760
+These layers implement a kind of hierarchical pattern recognition functionality that can be trained from data.
+
+7
+00:00:43,759 --> 00:00:52,799
+At the end of the model, we can find fully connected layers that are adapted to the task that is being learned, either regression or a classification task.
+
+8
+00:00:52,800 --> 00:01:08,399
+While this classic architecture is quite odd, it is from 1998, but still, most more modern convolutional neural networks follow a similar architecture, a similar arrangement of the different layer types.
+
+9
+00:01:08,400 --> 00:01:16,319
+When we implement such networks in PyTorch, we generally follow the same approach as we did with the simple multi-layer perceptrons.
+
+10
+00:01:16,320 --> 00:01:23,039
+We usually create a new class, define a new class that is a subclass of the torch n module class.
+
+11
+00:01:23,040 --> 00:01:35,280
+In the constructor function, we define all the layers that has that have parameters as members of the class and the forward function implements the hypothesis function of the neural network.
+
+12
+00:01:35,280 --> 00:01:42,399
+So it gets uh the input here, it is x, and it will return the output of the neural network.
+
+13
+00:01:42,400 --> 00:01:48,479
+The classic convolutional network architecture expects images on the input and on the output.
+
+14
+00:01:48,480 --> 00:01:54,400
+We usually have a single scalar or a vector representation depending on the task that we are solving.
+
+15
+00:01:54,640 --> 00:01:59,039
+It can be regression, binary classification, or multi-class classification.
+
+16
+00:01:59,040 --> 00:02:11,680
+Accordingly when we work with such an architecture in PyTorch, then the input shape, this will be a tensor, containing a batch of images, it will have four dimensions usually.
+
+17
+00:02:11,680 --> 00:02:28,240
+The first dimension will be similarly to the simple multilayer perceptron network, will be the batch dimension, then we have the channel dimension, and then the resolution of the image by default in the matrix order y and x.
+
+18
+00:02:28,240 --> 00:02:31,440
+Okay, so vertical and horizontal axis.
+
+19
+00:02:31,439 --> 00:02:39,760
+Throughout the frontal part of the network where we have the convolutional and pooling layers, we maintain usually this four-dimensional structure.
+
+20
+00:02:39,759 --> 00:02:46,160
+The number of channels generally increases while the resolution of the heat maps generally decreases.
+
+21
+00:02:46,159 --> 00:02:51,040
+And when we reach the fully connected layers at the end of the network.
+
+22
+00:02:51,039 --> 00:02:58,160
+Then by default these fully connected layers expect two-dimensional tensors where we have a separate batch dimension.
+
+23
+00:02:58,159 --> 00:03:07,600
+So this is untouched, it will be maintained separately throughout the network, but all other dimensions have to be collapsed into a single dimension.
+
+24
+00:03:07,599 --> 00:03:10,480
+These will be just a simple vectors.
+
+25
+00:03:10,479 --> 00:03:24,720
+So here we reorder, rearrange all the pixels of these heat maps in these multiple channels into a single vector, and that will be processed by the first fully corrected layer and then the subsequent layers.
+
+26
+00:03:24,719 --> 00:03:34,000
+So, in order to do this, after the final convolutional or pooling layer, we have to apply a reshape operation and reshape like this.
+
+27
+00:03:34,000 --> 00:03:38,560
+And the end of the network is aligned with the task that we are solving.
+
+28
+00:03:38,560 --> 00:03:48,720
+So in this case, where we have 10-way multi-class classification to classify these digits, then the output tensor shape will be bad sized by 10.
+
+29
+00:03:48,719 --> 00:04:04,160
+So this is the classic LANET 5 style convolutional network architecture, but there are other architectures as well, especially for tasks, image processing tasks that we have not discussed in these lectures.
+
+30
+00:04:04,319 --> 00:04:14,800
+For example, for the task of image segmentation, where we would like to mark the pixels of the image and assign semantic labels to them.
+
+31
+00:04:14,800 --> 00:04:25,920
+For example, mark the different objects in an image, what category these objects fall into, and have every pixel of the image assigned to one of these categories.
+
+32
+00:04:25,920 --> 00:04:37,279
+In that case, the output should be producing an image itself, so in that case this classic architecture would not be suitable.
+
+33
+00:04:37,280 --> 00:04:45,279
+A minor inconvenience in the case of this style of architecture is that in some cases we have to calculate these
+
+34
+00:04:46,319 --> 00:05:01,439
+resolutions manually, the output resolutions of the different layers throughout the network convolution and pooling layers, as each of these layers reduce the resolution by some amount.
+
+35
+00:05:01,439 --> 00:05:05,600
+In order to make things easier, we can, for example, use padding.
+
+36
+00:05:05,600 --> 00:05:11,840
+And the most popular choice to use this padding in the convolutional layer with this padding equals the same argument.
+
+37
+00:05:11,840 --> 00:05:33,759
+In this case, the padding, which is just a frame of values that is added added around the original input image, the width of this frame is automatically calculated based on the filter size so that the resolution of the output image is going to match the resolution of the unpedded original input image.
+
+38
+00:05:33,759 --> 00:05:36,719
+And this means that we can apply consecutive
+
+39
+00:05:38,160 --> 00:05:44,800
+convolutional layers in this style and they just simply won't change the resolution of the image.
+
+40
+00:05:44,800 --> 00:05:48,160
+Another feature of these layers is the stride parameter.
+
+41
+00:05:48,160 --> 00:05:56,400
+This is actually the step size of the placement of in case of the convolution layer the placement of the filter over the image.
+
+42
+00:05:56,400 --> 00:05:59,439
+By default it is one, but it doesn't have to be one.
+
+43
+00:05:59,439 --> 00:06:09,759
+And of course if the step size is not one, then we will have much less placements of the filter over the image so that the resolution of the output image will be significantly smaller.
+
+44
+00:06:09,759 --> 00:06:12,800
+The stride can be specified for pooling layers as well.
+
+45
+00:06:12,800 --> 00:06:26,800
+In this case, the blocks that are being downsampled to produce the output image, the distance or step size between these individual block placements that will be the stride.
+
+46
+00:06:26,800 --> 00:06:37,839
+During the previous lecture, we discussed several basic approaches to make it easier for us to understand what convolutional neural networks learn.
+
+47
+00:06:37,840 --> 00:06:46,480
+One of the most simple approaches is to just simply visualize the outputs of the intermediate convolutional layers, the heat maps.
+
+48
+00:06:46,480 --> 00:06:52,720
+So what we did is we just downloaded the pre-trained convolutional neural network, a deep one.
+
+49
+00:06:52,720 --> 00:07:01,519
+This was a mobile net version 2 network with more than 100 layers, and we took an image and applied it to the input of the neural network.
+
+50
+00:07:01,519 --> 00:07:12,000
+We evaluated the network and extracted the sum of the outputs of the intermediate layers from the network and visualized these outputs.
+
+51
+00:07:12,000 --> 00:07:14,240
+These were the heat maps.
+
+52
+00:07:14,240 --> 00:07:33,439
+Through the visualization of these heat maps, we could understand that the first layers of a convolutional network usually learn to detect these most basic image features close to the pixel level so for example edges with different orientations, color transitions, maybe corner points.
+
+53
+00:07:33,680 --> 00:07:55,439
+And as we move further into the subsequent layers of the network, the layers later in the network closer to the output, the filters corresponding to these layers will be responsible for the detection of sometimes complete objects, like in this case, the recognition of human faces.
+
+54
+00:07:55,439 --> 00:08:12,079
+In the case of our own cat and dog classification example, we could actually find such heat maps at the outputs of the last convolutional layer in the mobile network that were capable of identifying a cat's and the dog's head.
+
+55
+00:08:12,079 --> 00:08:38,000
+Another way to visualize the knowledge learned by such a convolutional network or actually any other type of neural network is to find such inputs for which a filter of a given convolutional layer or neural network layer inside the network will activate very highly, meaning that the corresponding heat map will have very high, very bright uh pixel values.
+
+56
+00:08:38,000 --> 00:08:50,000
+The authors of this paper did this experiment, they analyzed the individual filters inside trained convolutional neural network, and they had consistent results with what was previously told.
+
+57
+00:08:50,159 --> 00:09:02,640
+So that filters in last convolutional layers of these networks are usually responsible for the detection of very specific objects, and they are mostly activated by only these types of objects.
+
+58
+00:09:03,519 --> 00:09:16,800
+So this was another indication that the convolutional networks can automatically learn a sort of hierarchical pattern recognition functionality purely from the data in an end-to-end fashion.
+
+59
+00:09:16,800 --> 00:09:36,720
+Following this, we talked about the training of deep neural networks and the experiences of researchers who were the first to try to design and train such networks that have more than 10 or 15 layers around the year 2013 and 14.
+
+60
+00:09:36,720 --> 00:09:48,560
+As they were creating more and more deep neural networks, it seemed that it becomes more and more hard, more and more difficult to actually train these networks successfully.
+
+61
+00:09:48,560 --> 00:09:58,800
+To understand the reason for this, we analyzed how a simple fully connected layer would modify the backpropagated gradient during the training of such a network.
+
+62
+00:09:58,800 --> 00:10:01,200
+Our example layer was very simple.
+
+63
+00:10:01,200 --> 00:10:08,000
+We assumed the one-by-one parameter matrix and the bias vector of length one.
+
+64
+00:10:08,000 --> 00:10:11,840
+So we actually worked with scalar parameters and scalar inputs.
+
+65
+00:10:11,840 --> 00:10:27,040
+But still, we could see that even in this case, the two things affecting the backpropagated gradient was the derivative of the activation function and then the parameter matrix or the parameter itself in this case.
+
+66
+00:10:27,039 --> 00:10:35,840
+And with each additional layer added to the network, the backpropagated gradient is going to be multiplied by these two values.
+
+67
+00:10:35,840 --> 00:11:06,080
+Now, if we look at the derivatives of the activation functions that we usually use, we can see some serious problems, especially with these sigmoid curves like the sigmoid or the uh tangent uh the hyperbolic tangent function because then the input to these activation functions becomes becomes further away from zero so uh further into the negative or the positive domain, then the values of these the derivatives of the activation function will be very small.
+
+68
+00:11:06,080 --> 00:11:20,080
+So for example, if we have many sigmoid activation functions in a neural network, then it can often happen that each of these layers multiply the backpropagated gradient with a very very small number near zero.
+
+69
+00:11:20,080 --> 00:11:34,159
+And in this case the parameter updates to train the neural network in the frontal part of the network, so the first layers near the input, these can be extremely small because they are multiplied with a series of these very small numbers.
+
+70
+00:11:34,159 --> 00:11:40,000
+So it means that the training of the frontal layers of the network will be extremely slow.
+
+71
+00:11:40,000 --> 00:11:56,400
+Of course, we could increase the learning rate, but in that case, the normal size parameter updates at the end of the network would be increased as well to that point where the parameter updates would be too large for convergence.
+
+72
+00:11:56,399 --> 00:12:23,759
+This issue is called the vanishing gradients problem, but actually this is just part of a much broader problem, the unstable gradient problem and this is about the fact that in each layer we have these activation functions and the derivatives of the activation functions and the values of the parameters, the values inside the parameter matrices, these can be arbitrary and we cannot really explicitly control their magnitudes.
+
+73
+00:12:23,759 --> 00:12:32,240
+So when the gradient is backpropagated throughout many of these layers, then the gradient is going to be multiplied with these arbitrary numbers.
+
+74
+00:12:32,240 --> 00:12:38,560
+And because of this, the parameter updates at different parts of the network will have different sizes.
+
+75
+00:12:38,560 --> 00:12:50,320
+So while at some parts of the network, training will be very slow at other parts, training will be very fast because the updates would be small, too small, or too large.
+
+76
+00:12:50,320 --> 00:13:06,000
+To reuse this effect, especially the case of the vanishing gradients, we can choose to use activation functions with better properties than sigmoid or the hyperbolic tangent, for example, the rectified linear unit.
+
+77
+00:13:05,920 --> 00:13:15,040
+Where the value of the derivative function in the positive side is going to be 1, so it doesn't change the backpropagated gradient.
+
+78
+00:13:15,039 --> 00:13:31,120
+However, even with these more ideal activation functions, the unstable gradient problem is inherently happening after a num after a network size of maybe 8, 10, or 12 layers.
+
+79
+00:13:31,120 --> 00:13:40,399
+So in order to fight this problem more efficiently, we need more explicit approaches to control the flow of the gradients in the network.
+
+80
+00:13:40,399 --> 00:13:50,000
+One of these techniques is called batch normalization, where we insert batch normalization layers at specific parts of the network.
+
+81
+00:13:50,000 --> 00:14:10,879
+And what we do is just take the variables of the vector representations, and each variable is going to be standardized, the mean measured over a few batches is going to be subtracted from the variable values and then it is going to be divided by the deviation of this variable.
+
+82
+00:14:10,879 --> 00:14:24,480
+So in other words we are, just normalizing the variables individually, and as we do this normalizing, this scaling in the forward pass of the network evaluation, this is going to
+
+83
+00:14:25,519 --> 00:14:35,680
+affect the backward pass as well following the multiplication rule for the gradient backpropagation.
+
+84
+00:14:35,680 --> 00:15:02,399
+Another technique is to use these residual connections in these networks where we form blocks from two or three consecutive layers of the network and we take the input to these blocks X and we add this input to the output of this block so that the modified output of this block is going to be the output of the uh the layers themselves, the block, plus the input to the block.
+
+85
+00:15:02,399 --> 00:15:09,919
+So that if we take the derivative of this block, this can be called a residual block together with this skip connection.
+
+86
+00:15:09,920 --> 00:15:16,000
+Then this will be the derivative of the original block itself in the input plus one.
+
+87
+00:15:16,000 --> 00:15:30,879
+So assuming that the derivative of the block is small, the original block of course, so the derivative of these layers, then adding one will result in derivative values for the whole residual block around one.
+
+88
+00:15:30,879 --> 00:15:41,039
+So it means that when the gradient is being backpropagated then this residual block is going to multiply the backpropagated gradients by values around one.
+
+89
+00:15:41,039 --> 00:15:44,400
+So that their magnitude won't change much.
+
+90
+00:15:44,399 --> 00:16:02,160
+These two techniques, the batch normalization and the residual connections, can effectively mitigate the effect of the unstable gradient problem so that they open the way for neural networks to have several hundreds or even several thousand layers.
+
+91
+00:16:02,159 --> 00:16:08,240
+Modern modern architectures therefore regardless of what type of networks are these?
+
+92
+00:16:08,240 --> 00:16:14,720
+So they can be from fully connected layers, they can be convolutional networks, they can have
+
+93
+00:16:15,680 --> 00:16:21,360
+attention-based uh layers that we will learn about them in the next lecture.
+
+94
+00:16:21,600 --> 00:16:32,160
+So for example, like transformer networks, large language models, they usually include some form of batch normalization, sometimes they are called instance normalization or layer normalization.
+
+95
+00:16:32,159 --> 00:16:44,879
+There are different forms, but they are mostly used for the better control of gradient backpropagation, and they are almost always using residual connections like this.
+
+96
+00:16:44,879 --> 00:16:57,920
+Okay, so residual networks are not a special type of neural networks, they are a technique that are that can be used with almost any type of architecture of neural networks.
+
+97
+00:16:57,920 --> 00:17:13,200
+In the final part of the last lecture, we were trying to find the answer for a special situation where we have some complicated problem, like for example, image classification, but we only have a small data set.
+
+98
+00:17:13,200 --> 00:17:16,480
+Our options in the in this case are the following.
+
+99
+00:17:16,480 --> 00:17:31,519
+We can try to train a deep neural network with this small data set, but in this case we have many parameters to train and only small amount of data so we will definitely overfit the network and our network will not learn to generalize
+
+100
+00:17:32,559 --> 00:17:37,519
+for for the problem that we are trying to solve so on unseen data it will not work well.
+
+101
+00:17:37,519 --> 00:17:57,759
+Another option would be to choose a smaller network with a smaller parameter count, but in this case a smaller network and less complicated network with a smaller expression of power will uh possibly not have the power to solve a complicated task like this with a high accuracy.
+
+102
+00:17:57,759 --> 00:18:01,920
+Okay, so in this case we will have a low performance.
+
+103
+00:18:01,920 --> 00:18:23,279
+But fortunately, instead of these two, we can turn to a third option called transfer learning, where we take a complicated deep neural network with uh possibly many parameters, uh, but instead of training on the original target dataset, we can find a pre-training dataset that can be much larger.
+
+104
+00:18:23,279 --> 00:18:30,240
+The only criteria for this is that it has to be somewhat similar to our target dataset.
+
+105
+00:18:30,240 --> 00:18:42,319
+The objective of the pre-training part, the target, the pre-training task, can be a different task on this pre-training dataset, but it should be somewhat related to our target
+
+106
+00:18:43,120 --> 00:18:44,160
+task.
+
+107
+00:18:44,160 --> 00:18:48,159
+And since our pre-training task, our pre-training dataset ideally
+
+108
+00:18:49,120 --> 00:18:55,840
+includes a lot of data, we can train a complicated deep neural network for this pre-training task.
+
+109
+00:18:55,839 --> 00:19:16,480
+When we are finished with this, we can adapt the network to our target task by keeping as many weights as it is necessary and optimal, but keeping most of the weights to use the knowledge that was gained through the pre-training part of the training.
+
+110
+00:19:16,480 --> 00:19:27,680
+And we only replace a smaller part of the network generally, these are the last layers in the network that has to be, of course, suitable for the target task.
+
+111
+00:19:27,680 --> 00:19:36,559
+And then in the second phase, this is called the fine-tuning phase, we train the network for the smaller target dataset.
+
+112
+00:19:36,559 --> 00:19:59,760
+And as we already have trained ways to process the samples of the target data set, the trained part of this, the pre-trained part of this neural network functions as a trained feature extractor and at the output of these pre-trained layers it can produce a high level representation that contains useful features for the solution of our target task
+
+113
+00:20:00,720 --> 00:20:02,400
+ideally as well.
+
+114
+00:20:02,400 --> 00:20:14,319
+And as a result, the adapted part of this network, these final few layers can learn very quickly from these high-level useful features to solve the target task.
+
+115
+00:20:14,319 --> 00:20:20,319
+So generally the fine-tuning part is very quick and usually it doesn't need much data.
+
+116
+00:20:20,319 --> 00:20:30,560
+If we want to make sure that we won't overfit during the fine-tuning, we can actually freeze as much of the pre-trained weights of the network as we need.
+
+117
+00:20:30,559 --> 00:20:34,560
+But of course, this means that these weights are not going to be trained anymore.
+
+118
+00:20:34,559 --> 00:20:52,319
+So if the features extracted by these this frozen part of the network are not useful enough, then the performance of the transfer learning, the result of the transfer learning will not be as good as we might need it to be.
+
+119
+00:20:52,559 --> 00:21:09,279
+And of course, for most of the tasks, we don't need to do this pre-training part manually, but we can find pre-trained deep neural network weights on the internet, we can load them and adapt our network and then do the fine-tuning right away.
+
+120
+00:21:09,279 --> 00:21:18,319
+So this way we can have access to the high performance of deep learning without needing expensive computer hardware.
+
+121
+00:21:18,319 --> 00:21:26,560
+Of course, in this case, it is important that the pre-training task must match to a certain extent to the target task.
+
+122
+00:21:26,559 --> 00:21:43,759
+So, for example, if our pre-training task is ImageNet based, then maybe uh target task of processing these medical images, MRI images or CT images, uh this matching of pre-training and target task it might not be very good.
+
+123
+00:21:43,759 --> 00:21:51,440
+And finally, some practical rules that cover many of the transfer learning scenarios, but not all of them.
+
+124
+00:21:51,440 --> 00:21:55,680
+Okay, so there are exceptions to these.
+
+125
+00:21:56,319 --> 00:22:00,720
+Alright, let's move on to the topic of today's lecture.
+
+126
+00:22:00,720 --> 00:22:11,680
+First, let's see what type of neural network architectures have we learned about in this course and what type of data can they suitably process?
+
+127
+00:22:11,680 --> 00:22:15,119
+First of all, we have the multi-layer perceptor.
+
+128
+00:22:15,120 --> 00:22:22,879
+These types of networks and their main components, the fully connected layers, are mostly suitable to process tabular datasets.
+
+129
+00:22:22,880 --> 00:22:38,160
+We generally call those types of datasets tabular where the different columns are the different input variables and they have some sort of special meaning, and this meaning is unique and usually different to each column.
+
+130
+00:22:38,160 --> 00:22:42,080
+And the rows are the data points in the dataset.
+
+131
+00:22:42,079 --> 00:22:57,200
+So, for example, a medical data set where we have maybe the weight of the patient as one of the columns, the age of the patient as the second column, and the other columns are some sort of laboratory results of the corresponding patient.
+
+132
+00:22:57,200 --> 00:23:00,720
+This can be a good example for the tabular data set.
+
+133
+00:23:00,720 --> 00:23:17,759
+The multi-layer parceptron network and the fully connected layers are suitable to process these kind of data sets as these layers and that networks assign a set of unique weights to process each individual variable in the dataset.
+
+134
+00:23:17,759 --> 00:23:30,799
+Another type of data possibly includes many variables, so it can be high-dimensional, but the variables can be ordered, can be indexed along one or several axis.
+
+135
+00:23:30,799 --> 00:23:39,440
+So we can think of time series for example, where we have a series of values, and these values are the individual input variables.
+
+136
+00:23:39,440 --> 00:23:45,360
+And this can be of course indexed since the time series has a natural ordering.
+
+137
+00:23:45,360 --> 00:23:52,480
+Another example is images, but in this case, not a single but two dimensions can be indexed and can be ordered.
+
+138
+00:23:52,480 --> 00:24:03,519
+So the pixels of the images are the individual variables of this type of data, and they have two indices: they have a horizontal and a vertical index.
+
+139
+00:24:03,519 --> 00:24:08,160
+But we can generalize this same concept for multiple dimensions.
+
+140
+00:24:08,160 --> 00:24:23,840
+And an important thing here is that the variables, so the individual elements of the times, elements of the time series or the pixels of the image, they have a sort of equivalent role, meaning that they are not differentiated like in the first case.
+
+141
+00:24:23,839 --> 00:24:46,399
+So if we have some pattern that can be present that can be expected in a time series or in an image, then it is often the case that actually we can expect this pattern to be present in the time series or the or in the image at any positions or at least at different multiple different positions throughout the image or the time series.
+
+142
+00:24:46,400 --> 00:25:11,519
+So for example, if we know that we can expect cats in our images to be present, then we can expect these cats to be present at any location mostly in our images and this means that those kind of networks like the multilayer perceptron which assign a unique set of weights uh for the different locations of the dot the different uh input variables, those are just not suitable to process these kind of
+
+143
+00:25:12,480 --> 00:25:23,680
+time series or images as the knowledge that is learned at a certain location is not transferred automatically to different locations in the time series or the image.
+
+144
+00:25:23,680 --> 00:25:51,120
+So that is why we introduced the convolutional layer and the convolutional neural networks, because they have the so-called translational invariance or translational equivariance properties depending on whether we are talking about layers or the networks, meaning that they assign the same set of weights, they apply the same processing step at the different locations of a time series or an image.
+
+145
+00:25:51,120 --> 00:25:57,359
+Now, what is that type of data that we can't really process with our existing methods?
+
+146
+00:25:57,360 --> 00:26:02,400
+It is when we have sequences and our sequences can have a variable length.
+
+147
+00:26:02,400 --> 00:26:13,759
+So we can imagine a data set maybe full of text sequences and each of these text sequences, let's say sentences or short texts, each of these have a different length.
+
+148
+00:26:13,759 --> 00:26:26,480
+Now if we have a look at our previous methods, the multi-layer perceptron, it is quite straightforward that we cannot process this type of data with it or its fully connected layers.
+
+149
+00:26:26,480 --> 00:26:34,159
+And that is simply because the fully connected layers of a multi-layer perstatron are trained for a given fixed number of variables.
+
+150
+00:26:34,160 --> 00:26:42,000
+And after training, we cannot just simply change the number of input variables as there are unique weights assigned to each input variable.
+
+151
+00:26:42,000 --> 00:26:48,319
+Now the case uh the situation with the convolutional networks are a bit uh is a bit different.
+
+152
+00:26:48,319 --> 00:27:03,200
+If we only consider a single convolutional layer, a trained convolutional layer that was trained on a given resolution of images, let's say 200 by 200, this can be applied to higher resolution images without a problem.
+
+153
+00:27:03,200 --> 00:27:12,559
+Since the weights, the parameters that we have learned, these are in the filters, and we place the filter at different locations in the image.
+
+154
+00:27:12,559 --> 00:27:25,840
+And if we apply this convolutional layer on an image with a different resolution, then we will just simply have a different number of placements of this filter so the output heat map will have a different resolution.
+
+155
+00:27:25,840 --> 00:27:28,559
+But it can be applied without a problem.
+
+156
+00:27:28,559 --> 00:27:30,560
+Pulling layers similarly.
+
+157
+00:27:30,640 --> 00:27:39,600
+They just take apart our images into small blocks and they reuse these blocks into single pixels and these will be the pixels of the output image.
+
+158
+00:27:39,600 --> 00:27:49,119
+If we have a high resolution input, then there will be more blocks, and these blocks are going to be reduced in a higher number of pixels.
+
+159
+00:27:49,120 --> 00:27:59,039
+So on a higher resolution image, the pooling layer is going to produce a higher resolution output image accordingly.
+
+160
+00:27:59,039 --> 00:28:20,240
+Now these were the individual layers, but we still have a problem with the classic convolutional neural network architecture because this usually includes fully connected layers and even though we can apply the convolution layers and heat map uh pooling layers on higher resolution images, uh and as a result we will get higher resolution heat maps.
+
+161
+00:28:20,240 --> 00:28:34,400
+The problem is that we want to process eventually these heat maps, these small resolution or low resolution heat maps with fully connected layers, and these fully connected layers must be trained and then used with a given number of input variables.
+
+162
+00:28:34,400 --> 00:28:44,720
+So if our convolutional network has fully connected layers, then we cannot apply this network to inputs of variable size.
+
+163
+00:28:44,720 --> 00:28:52,160
+So in the end, we haven't really heard about such a network type that can process sequences of a variable length.
+
+164
+00:28:52,160 --> 00:28:57,039
+And there is actually an even more difficult family of tasks.
+
+165
+00:28:57,039 --> 00:29:03,279
+So it is possible that the sequence is not only on the input but it can be on the output.
+
+166
+00:29:03,279 --> 00:29:09,120
+Imagine that we have some images and we want to describe the content of the images in a few words.
+
+167
+00:29:09,120 --> 00:29:12,559
+Okay, this is called image captioning.
+
+168
+00:29:12,559 --> 00:29:21,519
+But before we analyze the image, we don't really know how many words we need to describe the content of the images as text.
+
+169
+00:29:21,519 --> 00:29:26,960
+So it means that in advance we won't know the length of the output sequence.
+
+170
+00:29:26,960 --> 00:29:34,160
+And for this scenario, our existing networks are definitely not suitable.
+
+171
+00:29:34,160 --> 00:29:45,359
+First, let's go through some example tasks that involve the processing of sequences on the input, or they produce sequence on the output, or actually both.
+
+172
+00:29:45,360 --> 00:29:55,200
+We can categorize these tasks into different categories, different families based on the shape of the input, the output.
+
+173
+00:29:55,680 --> 00:30:04,880
+And following this approach, one of the categories will be the n to one category, where on the input we expect a variable length sequence and n
+
+174
+00:30:05,759 --> 00:30:08,880
+just indicates that.
+
+175
+00:30:08,880 --> 00:30:15,599
+The output here is one, but one doesn't mean that it has to be a scalar, it means that it doesn't have a variable length.
+
+176
+00:30:15,600 --> 00:30:24,880
+So it can be maybe a category vector, it can be also a scalar, but it can be, for example, an image as well with a fixed resolution.
+
+177
+00:30:24,880 --> 00:30:33,599
+So an example application for this kind of tasks is sentiment analysis, text-based sentiment analysis or emotional recognition.
+
+178
+00:30:33,600 --> 00:30:41,279
+As input, we have a sequence of words or characters, a variable length text, and we would like to
+
+179
+00:30:42,160 --> 00:30:45,920
+estimate the emotional content of this text.
+
+180
+00:30:45,920 --> 00:30:55,200
+So, for example, we can do simply a classification, and our label will be a probability vector over different emotional categories.
+
+181
+00:30:55,200 --> 00:31:12,559
+In this case, there will be a fixed number of emotional categories throughout the different examples, so it means that the output will be a fixed size vector, but on the contrary, the input will have a variable length.
+
+182
+00:31:12,559 --> 00:31:23,360
+And here we are actually motivated to process the whole text, and based on the whole text, not just the individual words, we estimate a single category vector for the whole text.
+
+183
+00:31:23,360 --> 00:31:43,600
+And this is because if we look at the individual emotional categories or sentiments of the individual words, then we see that in this message for example there are two words that have a positive meaning and two words which have a negative meaning while the others are more or less neutral.
+
+184
+00:31:43,600 --> 00:31:49,680
+So based on this, we cannot really decide whether the message has a positive or a negative sentiment.
+
+185
+00:31:49,680 --> 00:32:02,240
+However, if we process the entire sequence and decide based on the whole context, then we can see that the message has a rather negative sentiment.
+
+186
+00:32:02,240 --> 00:32:06,000
+Another family of problems are the n to n problems.
+
+187
+00:32:06,000 --> 00:32:12,799
+In this case, both on the input and the output we have a sequence with a variable length.
+
+188
+00:32:12,799 --> 00:32:17,119
+However, the input sequence has the same length as the output sequence.
+
+189
+00:32:17,120 --> 00:32:25,200
+An example for this type of task is the labeling of each frame of a video, for example, the classification of each frame of a video.
+
+190
+00:32:25,200 --> 00:32:54,720
+We can imagine, for example, some footage of an Olympics event of different track and field sports where in the stadium they simultaneously the different athletes do different sports for example uh high jump or triple jump or 100 meter sprint and just based on a single frame it is sometimes very hard to decide which for which sport they are currently showing.
+
+191
+00:32:54,720 --> 00:32:59,599
+So that is why we need to see a context of a frame as well, a short video sequence
+
+192
+00:33:00,640 --> 00:33:09,519
+based on which we can decide that at a certain frame which actual track and field support is being shown.
+
+193
+00:33:09,519 --> 00:33:28,160
+Okay, so the classification of the individual frames but with the inclusion of the processing of the context of the frame, so finding some temporal relationships in the video and deciding on the individual frame labels based on this context as well.
+
+194
+00:33:28,160 --> 00:33:34,480
+This is a good example of the N-to-N type of tasks.
+
+195
+00:33:34,480 --> 00:33:40,079
+Another type is when not on the input but on the output we have a variable length sequence.
+
+196
+00:33:40,080 --> 00:33:42,639
+And a good example for this is image captioning.
+
+197
+00:33:42,640 --> 00:33:47,600
+So we have a single image, we can also say that it has a fixed resolution.
+
+198
+00:33:47,600 --> 00:34:05,760
+So this corresponds to the one, and the output should be a description, text-based description of the image, and this can have a variable length, and we don't really necessarily know in advance that how many words do we need to describe this image.
+
+199
+00:34:05,759 --> 00:34:09,839
+So this will be the N part of the description.
+
+200
+00:34:10,720 --> 00:34:19,199
+And ultimately we have a fourth category where both on the input and the output we have sequences but they are not of the same length.
+
+201
+00:34:19,199 --> 00:34:26,399
+And actually there are several tasks that motivate this category, for example, machine translation.
+
+202
+00:34:26,400 --> 00:34:41,920
+When we are translating, for example, from German to English, then it is not necessary that the number of characters or words whichever are elements in the sequences, the length of the two sequences are the same.
+
+203
+00:34:41,920 --> 00:34:44,000
+Okay, so it doesn't have to be.
+
+204
+00:34:44,000 --> 00:34:48,480
+And for these kinds of tasks, we have this M to N category.
+
+205
+00:34:49,519 --> 00:34:56,640
+So we have seen our potential tasks to be solved, but we don't really have a network that is suitable for solving these tasks.
+
+206
+00:34:56,639 --> 00:35:03,119
+So in order to be able to efficiently learn to process sequences, we will need a new approach.
+
+207
+00:35:03,119 --> 00:35:12,000
+Generally, our sequences will look like this: we will have a series of elements, and each of the elements in the series will be a fixed-length vector.
+
+208
+00:35:12,000 --> 00:35:14,239
+Okay, so in each element we will have
+
+209
+00:35:15,360 --> 00:35:19,439
+a vector of the same size.
+
+210
+00:35:19,440 --> 00:35:29,600
+Now the problem with variable length data is that in order to learn a processing step, we will need a fixed number of weights to learn this processing step.
+
+211
+00:35:29,599 --> 00:35:51,679
+Even in a convolution layer, which can be applied to a variable length dotter, at one time step, we have a fixed length filter in case of, for example, one dimensional convolution, the filter is a vector, and this will be the length of the processing window, and we apply this processing step step by step moving across the sequence.
+
+212
+00:35:51,679 --> 00:36:06,639
+So the good approach to process sequence is that we have some sort of fixed window size, or maybe we can even say this is more general, that we just learn to process one element at a time and we move step by step.
+
+213
+00:36:06,639 --> 00:36:12,400
+Now just processing the elements one by one and outputting something independently.
+
+214
+00:36:12,400 --> 00:36:23,359
+This approach won't be able to exploit the context of an element and cannot find relationship or cannot exploit relationships between nearby elements.
+
+215
+00:36:23,360 --> 00:36:25,039
+So it would be good that when
+
+216
+00:36:25,920 --> 00:36:40,240
+we are moving through this sequence step by step, we could maintain some sort of state representation or some sort of memory in which we can store important information about prior elements of the sequence.
+
+217
+00:36:40,240 --> 00:37:03,760
+Additionally, we should have the same expectation towards the sequence, as in the case of the convolutional layer, that when we have a sequence, for example, a text, and we would like to process the content of the text, then we can expect a given content to be present at any position in the text, either at the beginning or in the middle or at the end.
+
+218
+00:37:03,760 --> 00:37:12,159
+And for this, we will need to learn the same processing step and apply this same processing step all over the sequence.
+
+219
+00:37:12,159 --> 00:37:21,600
+Okay, so we will need some similar property, like in the case of convolutional layers, we had the translational invariance or translational equivariance.
+
+220
+00:37:21,599 --> 00:37:26,080
+We will need the same property, we will call this temporal invariance because
+
+221
+00:37:27,039 --> 00:37:30,319
+we often refer to these sequences as time series.
+
+222
+00:37:30,320 --> 00:37:36,480
+So as we are moving through the sequence, it can be interpreted as moving across time.
+
+223
+00:37:36,480 --> 00:37:47,760
+But this is just different interpretation, and temporal invariance in this context or temporal equivariance is equivalent to translational invariance or translational equivariants
+
+224
+00:37:48,720 --> 00:37:54,399
+discussed in case of convolutional layers and convolutional networks.
+
+225
+00:37:54,400 --> 00:37:59,519
+So we have these kinds of requirements for our model to be able to process sequences.
+
+226
+00:37:59,519 --> 00:38:04,960
+And our next neural network model, the recurrent neural network will have such properties.
+
+227
+00:38:04,960 --> 00:38:16,000
+A diagram of a simple so-called vanilla recurrent neural network can be seen here and this is suitable to process or so of n to n tasks.
+
+228
+00:38:16,000 --> 00:38:20,960
+So we have a sequence on the input and a similar length sequence on the output.
+
+229
+00:38:20,960 --> 00:38:28,639
+And first we can imagine that we are just processing these individual input elements and producing the corresponding output elements.
+
+230
+00:38:28,639 --> 00:38:38,079
+Okay, so in this view, what we have in each time step is actually similar to a two-layer multi-layer perceptron.
+
+231
+00:38:38,079 --> 00:38:50,640
+We have the input element, we have a fully connected layer that is producing hidden representation, and then we have another fully connected layer that is producing the output, the estimate for the label.
+
+232
+00:38:50,639 --> 00:38:57,279
+Now the problem with this approach, is that now we are separately processing the individual elements of the sequence.
+
+233
+00:38:57,280 --> 00:39:05,199
+So we cannot really exploit any relationships in the sequence between the elements at different time steps.
+
+234
+00:39:05,200 --> 00:39:33,360
+So what, we could do is that we take these individual processing steps that were like two-layered multi-layer perceptrons, and for example, when processing the time step two, then when we estimate this HIDA representation 2, then we shouldn't only use the second input vector to produce this second HIDA representation, but we should also use the HIDA representation produced in the first time step.
+
+235
+00:39:33,360 --> 00:39:43,359
+So that when we are generating the second output a vector, we can utilize information that was created during the processing of the first time step.
+
+236
+00:39:43,360 --> 00:39:50,640
+And in this way we, can exploit temporal relationships in the data when we are producing our estimates.
+
+237
+00:39:50,639 --> 00:39:59,039
+Now, one of our requirements was to use the same processing step at each time step, and in the diagram we, can actually see that.
+
+238
+00:39:59,039 --> 00:40:12,400
+So if we look at the different processing of the different elements, then we can see that the same weight matrices, parameter matrices, and vectors are being used at each time step.
+
+239
+00:40:12,400 --> 00:40:25,199
+So we can actually have a much simpler representation of this diagram where the time is not shown, but instead we have this circular edge here that is indicating a recursion in the model.
+
+240
+00:40:25,200 --> 00:40:34,480
+And from this diagram, it is clear that we are using the same weights, the same parameters, to process each of the elements of the time series.
+
+241
+00:40:34,480 --> 00:40:37,839
+So we are actually sharing weights across time.
+
+242
+00:40:37,840 --> 00:40:55,039
+And this HT hidden representation vector is actually the memory vector that is being updated in each step, and for the updated values, the current input values and the previous hidden representations are being used.
+
+243
+00:40:55,039 --> 00:40:59,280
+Let's see some more formal definition of this model with these equations.
+
+244
+00:40:59,280 --> 00:41:02,559
+These are going to be the parts of the hypothesis function.
+
+245
+00:41:02,559 --> 00:41:07,599
+So in a given time step t we have this input vector xt.
+
+246
+00:41:07,599 --> 00:41:15,360
+We take a WX matrix and we apply this with matrix multiplication, of course, on the input vector.
+
+247
+00:41:15,360 --> 00:41:24,399
+We also have a bias parameter vector here, and these together actually can be interpreted as a fully connected layer that is processing the input.
+
+248
+00:41:24,400 --> 00:41:28,960
+Okay, but to produce the hidden representation.
+
+249
+00:41:28,960 --> 00:41:29,280
+We
+
+250
+00:41:30,240 --> 00:41:36,880
+will not only use the current time step input, but we will use the previous time step hidden representation as well.
+
+251
+00:41:36,880 --> 00:41:39,039
+This is ht minus 1.
+
+252
+00:41:39,039 --> 00:41:46,000
+The hidden representation vector from the previous time step is going to be updated with this WH matrix.
+
+253
+00:41:46,000 --> 00:41:49,039
+And also we again have this bias vector.
+
+254
+00:41:49,039 --> 00:41:59,279
+So this together in the square plus the bias vector can be interpreted as a fully connected layer being applied to the previous HIDA representation.
+
+255
+00:41:59,280 --> 00:42:12,960
+So what we do here in order to get the current HIDA representation vector is we apply f aully connected layer on the previous hidden representation vector, we get an output vector from this.
+
+256
+00:42:13,280 --> 00:42:29,360
+We apply a fully connected layer on the current input vector representation we get another output vector from this, and these two output vectors are going to be added together, and the shared activation function is going to be used on this
+
+257
+00:42:30,480 --> 00:42:31,440
+vector.
+
+258
+00:42:31,440 --> 00:42:40,160
+It would be of course possible to learn two separate BIOS vectors: one BIOS vector for this layer, one BIOS vector for this layer.
+
+259
+00:42:40,159 --> 00:42:52,079
+But as we are summing them together, it is just simpler to learn the sum of them and represent the sum of the two with a simple parameter vector.
+
+260
+00:42:52,079 --> 00:42:59,919
+Okay, so this is how this Ht is going to be produced from the Xt and the H T minus 1.
+
+261
+00:42:59,920 --> 00:43:07,919
+The other equation is for producing the output, we just simply take the current HIDA representation and then apply another fully connected layer.
+
+262
+00:43:07,920 --> 00:43:12,560
+This fully connected layer and the others have individual weights.
+
+263
+00:43:12,559 --> 00:43:17,039
+Here there is a separate bias parameter vector as well.
+
+264
+00:43:17,039 --> 00:43:28,000
+And once we apply this fully connected layer, we have a final activation function, and this activation function is actually chosen based on the task that we want to solve.
+
+265
+00:43:28,000 --> 00:43:40,159
+So if we have a classification task for each time step of course, so each element is for example a probability vector on the output, then this should be some sort of like a softmax function.
+
+266
+00:43:40,159 --> 00:43:50,399
+But if we are doing regression and we have continuous variables on the output then maybe this activation function, this sigma y should be omitted.
+
+267
+00:43:50,400 --> 00:43:59,120
+Okay, so this is the way that we produce the estimated output for a given time step.
+
+268
+00:43:59,119 --> 00:44:15,359
+The sizes of the different vectors and matrices can be seen here, so we can assume maybe an input vector length of n, a hidden representation length of s, and an output vector length of k, they don't have to be the same.
+
+269
+00:44:15,360 --> 00:44:26,319
+And from these we can infer the parameter matrix sizes and the bias vector lengths because they work similarly, these equations, as fully connected layers.
+
+270
+00:44:26,320 --> 00:44:38,639
+So for example, with Wx, here we are just mapping from the input to the hidden representation, and as the input has a length of n, hidden representation have a length of s.
+
+271
+00:44:38,639 --> 00:44:43,279
+Accordingly, the matrix WX will have a size of S by M.
+
+272
+00:44:43,280 --> 00:44:53,440
+Okay, it is worth to note that the WH matrix that is updating the Ida representation, it has to be a square matrix.
+
+273
+00:44:53,599 --> 00:45:02,719
+And that is because we are starting for from a given hidden representation length, and the hidden representation length will stay the same, only the content will change.
+
+274
+00:45:02,720 --> 00:45:10,480
+Okay, so if we have a hidden representation length of S, then this will be an S S by square matrix.
+
+275
+00:45:10,480 --> 00:45:28,559
+In a classic vanilla recurrent neural network the activation function that is producing the hidden representation is typically a hyperbolic tangent, but there are actually many variants of the recurrent neural network that are more modern and using different activation functions.
+
+276
+00:45:28,559 --> 00:45:30,960
+Also, in the equations, this part
+
+277
+00:45:31,760 --> 00:45:37,919
+here with the Ht minus 1, when we are producing the H1.
+
+278
+00:45:37,920 --> 00:45:50,480
+So the for the first time step, the inner representation, of course, we don't have an H0, so that part should be omitted from the equation, or we can replace it with an O0 vector, for example.
+
+279
+00:45:50,800 --> 00:46:04,559
+The network architecture that we have just seen, it was suitable for handling n to n type tasks, but for the 1 to n and n to 1 tasks we can adapt to this same architecture.
+
+280
+00:46:04,559 --> 00:46:25,359
+The difference is only going to be that, for example, in the 1 to n case we will only have a single input and from that with a hidden represent with the fully connected layer we produce H1, the first HIDA representation, and all the consecutive the subsequent HIDA representations and outputs are going to be generated from this.
+
+281
+00:46:25,360 --> 00:46:37,760
+Okay, as we will see it later, this is not an ideal architecture for the generation of sequences, but as a naive way, as a simple solution, this can work.
+
+282
+00:46:37,760 --> 00:46:44,560
+In case of the N to one task, we have an inverted shape of this architecture.
+
+283
+00:46:44,559 --> 00:46:45,840
+We produce
+
+284
+00:46:46,800 --> 00:47:00,399
+Ht from Xt, so T goes from 1 to N, and then only in the end we produce the single output representation vector.
+
+285
+00:47:00,400 --> 00:47:04,000
+Alright, so these are the hypothesesis functions.
+
+286
+00:47:04,800 --> 00:47:07,039
+How do we train these networks?
+
+287
+00:47:07,039 --> 00:47:10,080
+For training, first we will need a loss function.
+
+288
+00:47:10,079 --> 00:47:13,759
+What should be a loss function for such networks?
+
+289
+00:47:13,760 --> 00:47:33,360
+Well for those architectures where we have a single output that's trivial because it would work as a simple feed-forward neural network, we only need to calculate the loss over a single element, okay, between a single estimate and a single true label, and the difference is going to be, for example, squared, or maybe cross-entropy is going to be used.
+
+290
+00:47:33,360 --> 00:47:35,199
+So we have a regular loss function.
+
+291
+00:47:35,200 --> 00:47:40,480
+So what is the case when we have multiple outputs?
+
+292
+00:47:40,480 --> 00:48:00,480
+Well, in those sort of applications where we have objective labels for the given individual timestamps, for example, we would like to estimate daily temperatures and on the output we produce maybe the temperatures, the average temperatures for the next 10 days.
+
+293
+00:48:00,480 --> 00:48:11,919
+And when we train this, we usually have labeled data and we have some observed temperatures for a series of days and we can use them as true labels.
+
+294
+00:48:11,920 --> 00:48:26,879
+And when we have some estimate temperatures, then these individual temperatures at given days they can be compared individually separately and the losses can be calculated for the separate days.
+
+295
+00:48:26,880 --> 00:48:41,919
+So the separate losses for these individual days these work similarly as in the case of simple feed forward networks where we have individual losses, loss values computed for the different data points of the data set.
+
+296
+00:48:41,920 --> 00:48:43,840
+So we can just interpret
+
+297
+00:48:45,920 --> 00:48:54,480
+A sequence of time steps as individual data points in a dataset and apply a composite loss function over all of them.
+
+298
+00:48:54,480 --> 00:49:00,159
+So what we can do is just take the individual losses and we can just average them out.
+
+299
+00:49:00,159 --> 00:49:11,279
+And naturally this approach can work with regression-based losses like mean squared error or classification-based losses like binary or categorical cross-entropy as well.
+
+300
+00:49:11,280 --> 00:49:21,360
+There are some special applications, however, where this won't work, and it is especially the case with natural language processing based tasks.
+
+301
+00:49:21,360 --> 00:49:30,799
+For example, when we want to learn machine translation and our network has learned to produce some translation of the input text sequence on the output.
+
+302
+00:49:30,800 --> 00:49:36,480
+Then we can compare this estimated translation with some reference translation, a true label.
+
+303
+00:49:36,480 --> 00:49:46,000
+But the problem is that usually there can be potentially multiple correct translations of a given sentence in another language.
+
+304
+00:49:46,000 --> 00:50:00,719
+We can for example use synonyms for some of the individual words, and there are some languages where the word order is not so fixed, especially for example in Hungarian, word order is quite flexible.
+
+305
+00:50:00,720 --> 00:50:23,360
+So in these kind of situations, using such a loss function that only compares the elements at the matching positions, for example, the estimated label and the true label, and takes the for example the, square difference between them and averaging out these element-wise differences to create a composite loss value.
+
+306
+00:50:23,360 --> 00:50:30,960
+These kind of loss functions are not suitable for these tasks where the output is, for example, text-based.
+
+307
+00:50:30,960 --> 00:50:34,799
+Okay, either in machine translation or for example image captioning.
+
+308
+00:50:34,800 --> 00:50:40,559
+There can be multiple correct captions for the description of a given image.
+
+309
+00:50:40,559 --> 00:50:46,319
+Now for the training we have discussed the loss functions, but how to actually train the networks.
+
+310
+00:50:46,320 --> 00:50:52,319
+Of course, we can use gradient descent, and for the implementation of that, the backpropagation algorithm.
+
+311
+00:50:52,320 --> 00:51:08,480
+So when we have such a network, a computational graph can be defined in a similar way as for a feed forward network, but in the computational graph we will possibly have all the time steps included at the same time.
+
+312
+00:51:08,480 --> 00:51:20,239
+Okay, this computational graph here, this shouldn't be taken seriously, it's not the same format as it is shown in lecture six, because there all the different operations
+
+313
+00:51:21,039 --> 00:51:23,279
+have a corresponding node in the graph.
+
+314
+00:51:23,280 --> 00:51:24,639
+Here it is not like that.
+
+315
+00:51:24,639 --> 00:51:41,759
+Okay, so this shouldn't be taken as a similar computational graph, but there can be a similar computational graph defined for accurate neural networks as we did in the sixth lecture, it will be just simply bigger and more complicated.
+
+316
+00:51:41,760 --> 00:51:45,840
+So when we are training such networks, we will use backpropagation as well.
+
+317
+00:51:46,000 --> 00:52:02,640
+There is a specific name for this backpropagation through time for recurrent neural networks, uh BPTT, BPTT in short, but this is actually the same algorithm what we have for the regular feed forward neural networks.
+
+318
+00:52:02,639 --> 00:52:19,759
+One thing to note is that in this computational graph, even when we are using matrix notation, we will have this copy gate, this branching, as for example, here the h1 is going to be used in the production of y hat1 and also in the production of h2.
+
+319
+00:52:19,760 --> 00:52:31,360
+And in this case, the backpropagated gradients coming from the direction of h2 and y hat1 are going to be added together to be propagated backwards towards, for example, X1.
+
+320
+00:52:31,840 --> 00:52:45,839
+So if we think about these computational graphs for these recurrent neural networks where we have very long sequences, our computational graphs will consequently be very large as well, because there are long temporal paths in the graph.
+
+321
+00:52:45,840 --> 00:52:48,960
+What can be the problem with this?
+
+322
+00:52:48,960 --> 00:52:57,119
+Well, first of all, it takes a very long time and a huge number of operations to compute the entire backpropagation for the whole sequence.
+
+323
+00:52:57,119 --> 00:53:02,399
+And imagine here that we can have very long sequences of hundreds or thousands of elements.
+
+324
+00:53:02,400 --> 00:53:07,600
+And in this case back propagation can only be implemented in a very inefficient way.
+
+325
+00:53:07,599 --> 00:53:27,680
+Because for the backward passing back propagation we need to store a lot of intermediate result during the forward propagation that we can use to evaluate our symbolical derivatives, and it's possible that all of these at the same time won't simply fit into the for example the graphics card memory.
+
+326
+00:53:27,680 --> 00:53:30,639
+So, in order to do a full backward pass on a thousand
+
+327
+00:53:31,840 --> 00:53:40,480
+element long sequence, we would have to store a lot of intermediate results and copy them to the main memory and do a lot of copying during backpropagation.
+
+328
+00:53:40,480 --> 00:53:42,719
+So it is just inefficient.
+
+329
+00:53:42,720 --> 00:53:47,119
+So what could we do to make it a bit more efficient?
+
+330
+00:53:47,119 --> 00:53:55,839
+We could modify this backpropagation algorithm slightly, and this will be the truncated version of this backpropagation through time T B P T T
+
+331
+00:53:57,119 --> 00:54:02,800
+and the essence of this will be to only perform training and
+
+332
+00:54:03,680 --> 00:54:09,279
+therefore back propagation on slices of these long sequences.
+
+333
+00:54:09,280 --> 00:54:22,000
+So for example, let's say that we have sequences of length 4, which is not much, but just for the illustration here, and we find that sequence length of 4 is too long.
+
+334
+00:54:22,000 --> 00:54:50,799
+Then we can slice it up with the sliding window style this long sequence into shorter sequences so we will have a shorter sequence including uh only the first two elements, then element two and element three, that will be another slice, and then another slice uh here indicated with blue um is going to be uh including only element three and element 4, and of course the whole processing steps for these two time steps.
+
+335
+00:54:50,800 --> 00:54:58,399
+So what we did is we had a long sequence and we split it up into several overlapping, possibly overlapping
+
+336
+00:54:59,280 --> 00:55:02,240
+slices of shorter sequences.
+
+337
+00:55:02,240 --> 00:55:08,400
+For these n to n architectures where we have a similar input and output length we can
+
+338
+00:55:09,200 --> 00:55:14,879
+apply this technique, this truncation and this slicing quite easily.
+
+339
+00:55:14,880 --> 00:55:20,239
+While this approach makes the training of these networks more efficient, it has its own drawbacks.
+
+340
+00:55:20,240 --> 00:55:37,279
+So when we have a given slice length or chunk length, the network won't be able to learn relationships between the different elements of the data, relationships that has a longer span over time than the length of the slices.
+
+341
+00:55:37,280 --> 00:55:54,799
+So in this case the slice length was two, and it simply means that if our task is like that or in our data is like that, that we can make some inferences based on for, example, the connections between the first and the fourth element.
+
+342
+00:55:54,800 --> 00:56:02,159
+This cannot be discovered by the network, this cannot be learned by the network when we use a slice length of two.
+
+343
+00:56:02,159 --> 00:56:06,000
+Of course, this slice length of two was just for illustration here.
+
+344
+00:56:06,000 --> 00:56:12,799
+In practice we usually have slice lengths of a few dozens of elements, maybe up to a hundred elements.
+
+345
+00:56:12,800 --> 00:56:18,159
+Okay, but there will be limitations of these networks, as we will see.
+
+346
+00:56:18,159 --> 00:56:23,119
+The variant of recurrent neural networks are bidirectional recurrent neural networks.
+
+347
+00:56:23,440 --> 00:56:32,079
+The classic recurrent neural network architecture has one disadvantage that information flows unidirectionally.
+
+348
+00:56:32,079 --> 00:56:44,240
+So for example, for the estimation of the Y1 element, we cannot use any information from the second, third and other consecutive input elements.
+
+349
+00:56:44,240 --> 00:56:51,760
+For this, the answer is the bidirectional RNN, and in this case, we have two sets of hidden representation vectors.
+
+350
+00:56:51,760 --> 00:56:57,039
+We have these H i, but also the H prime i vectors.
+
+351
+00:56:57,039 --> 00:57:07,039
+These are independently produced from the inputs, but for the hidden representation updates, the h i is updated in the forward direction.
+
+352
+00:57:07,039 --> 00:57:18,079
+So for example, h for2 we use h1 and x2, but the other set of hidden representations are updated in the backward direction.
+
+353
+00:57:18,079 --> 00:57:25,600
+So for example, for the update of age prime 2, we use X2 and H prime 3.
+
+354
+00:57:25,599 --> 00:57:41,600
+An example task, maybe a toy example, but still a good example: that only bidirectional recurrent neural networks can solve and not the simple unidirectional recurrent neural networks is the reversal of a sequence.
+
+355
+00:57:41,599 --> 00:57:49,440
+So let's say that we get an input sequence and our aim is to reverse the order of the elements on the output.
+
+356
+00:57:49,440 --> 00:58:07,920
+If we look at the architecture of a simple Vanilla RNM, then we can see that if we wanted to reverse this sequence x1, x2, x3, x4, the element that is located at X4, it should go to this location on the output, Y1, or Y hat1.
+
+357
+00:58:07,920 --> 00:58:18,079
+But the problem is that information from X4 can only go to H4 and not to h3 because this update is in the forward direction.
+
+358
+00:58:18,079 --> 00:58:19,519
+So only y4
+
+359
+00:58:20,400 --> 00:58:24,000
+can be predicted based on information from x4.
+
+360
+00:58:24,000 --> 00:58:33,440
+So for this we can use the bidirectional recurrent neural network, and in this case, the xn should go to y1 or y hat1.
+
+361
+00:58:33,440 --> 00:58:43,440
+But this is possible as h prime n will be based on information about Xn and this can be propagated to H prime 1.
+
+362
+00:58:43,440 --> 00:58:48,880
+And H prime 1 can be used in the estimation of the first output element.
+
+363
+00:58:48,880 --> 00:58:58,000
+Okay, so this type of network is suitable for, for example, the reversal of sequences or other tasks where we need bidirectional context.
+
+364
+00:58:58,000 --> 00:59:07,599
+The disadvantage of this architecture is that we always have to unroll the computational graph, and it means that we have to know the length of the sequence in advance.
+
+365
+00:59:07,599 --> 00:59:17,119
+Because when we are producing these updated hidden representations sequentially we have to know when we meet from the two directions and at which element do we meet?
+
+366
+00:59:17,119 --> 00:59:22,719
+Okay, and for this we have to know the number of elements that are that are in the sequence.
+
+367
+00:59:22,720 --> 00:59:42,320
+So, in cases of, for example, image captioning, the caption that is being produced, we only know the length of this caption, then the network will produce a so-called end of end-of-sequence or end token, and it will indicate that it doesn't wish to generate any other words, and then we know the sequence length.
+
+368
+00:59:42,480 --> 00:59:53,120
+But it cannot be produced with such a bi-directional recurrent network, recurrent neural network, at least not in a trivial way.
+
+369
+00:59:53,119 --> 01:00:12,719
+The basic recurrent neural network architecture has a single hidden representation and it is called a single hidden layer recurrent neural network because only the first uh layer is considered the hidden layer and the last layer is considered the non-recurrent layer, so this is just a layer producing the different outputs.
+
+370
+01:00:12,720 --> 01:00:20,319
+But these recurrent layers can be stacked, so we can actually have a subsequent or multiple subsequent recurrent layers.
+
+371
+01:00:20,320 --> 01:00:27,200
+And each of them will have its own hidden representation for each time step.
+
+372
+01:00:27,200 --> 01:00:38,400
+Okay, and the corresponding weights can be different, but these weights as well are shared across time, so we use the same weight matrices for the different time steps.
+
+373
+01:00:38,400 --> 01:00:43,279
+An important application of recurrent neural networks is time series prediction.
+
+374
+01:00:43,280 --> 01:00:51,520
+So the task here is to be able to predict the next element in a time series based on the past few elements.
+
+375
+01:00:52,320 --> 01:00:58,720
+Okay we can say that we are trying to predict the next character of a text.
+
+376
+01:00:58,720 --> 01:01:04,239
+For this, we use a simple naive character-based text representation.
+
+377
+01:01:04,240 --> 01:01:10,719
+In this language representation, the elements of the sequence are corresponding to individual characters.
+
+378
+01:01:10,720 --> 01:01:13,039
+How can we store characters?
+
+379
+01:01:13,280 --> 01:01:20,240
+Well one would possibly think of the SC character coding where the different characters of the
+
+380
+01:01:21,519 --> 01:01:29,440
+English alphabet primarily are represented as numbers between 0 and 127.
+
+381
+01:01:29,440 --> 01:01:38,000
+Okay, there is some extended version where there are characters up to 255, so a single character can be stored on 8 bits.
+
+382
+01:01:38,000 --> 01:01:48,800
+And this means that approximately, for example, the character E is encoded as the value, let's say I'm not sure about it exactly, but let's say that the value of 50.
+
+383
+01:01:49,039 --> 01:01:51,360
+The character age can be encoded as
+
+384
+01:01:53,280 --> 01:01:55,920
+53 if I'm counting correctly.
+
+385
+01:01:55,920 --> 01:02:01,519
+So these can be integer indices and these can be listed in the same order as the alphabet.
+
+386
+01:02:01,519 --> 01:02:04,480
+Now what's the problem with this representation.
+
+387
+01:02:04,480 --> 01:02:11,599
+This is actually the problem of representing independent categories as continuous values.
+
+388
+01:02:11,599 --> 01:02:18,639
+Because if we represent characters as integers, they will be interpreted as continuous values by neural networks.
+
+389
+01:02:18,639 --> 01:02:36,480
+And this would mean that when our model is, for example, estimating for a certain location the character maybe Q, so that would be the predicted character, but the true character that should be estimated was O.
+
+390
+01:02:36,480 --> 01:02:46,559
+Then the distance between the two characters is only if I'm counting correctly, two characters in the alphabet because in the English alphabet O P Q.
+
+391
+01:02:46,559 --> 01:02:48,159
+So this is quite a good guess.
+
+392
+01:02:48,480 --> 01:02:51,760
+Q is very close to the character O.
+
+393
+01:02:51,760 --> 01:03:05,360
+But if we estimate, for example, the character A, that is far away in this indexing in this ST coding from the O, so that would involve a much higher loss than if we estimated the character Q.
+
+394
+01:03:05,360 --> 01:03:17,039
+But the problem is that in both cases with the character Q and the character a they were just simply incorrect characters and the uh q is not better than a because the correct one would have been o.
+
+395
+01:03:17,039 --> 01:03:24,319
+Okay so we have to realize that the different characters are individual categories and they cannot be really ordered.
+
+396
+01:03:24,320 --> 01:03:28,559
+Of course, in an alphabet they are ordered, but this ordering is quite arbitrary.
+
+397
+01:03:28,800 --> 01:03:33,519
+We could reorder it and just use such a language representation.
+
+398
+01:03:33,519 --> 01:03:49,679
+So instead, we should think of characters as categories as they are completely independent and one character in the sense of what it represents in language, it is not similar, not more similar to another character than to a third character.
+
+399
+01:03:49,680 --> 01:03:54,559
+Okay, so these are quite equally independent in role.
+
+400
+01:03:54,559 --> 01:04:01,199
+So if this is a if we use a categorical representation, then how would we represent characters?
+
+401
+01:04:01,200 --> 01:04:16,879
+Well, they would be categorical vectors, probability vectors, when we are estimating characters, and the length of these probability vectors would be the number of characters in the alphabet, including for example white spaces and maybe some special characters.
+
+402
+01:04:16,880 --> 01:04:24,719
+Okay, so the estimates would be probability vectors and the true labels would be one hot vectors of course.
+
+403
+01:04:24,720 --> 01:04:35,280
+Okay, so if we have the English alphabet, then there are I think 26 characters in the English alphabet, there are some white space characters, but for the sake of simplicity just ignore them.
+
+404
+01:04:35,680 --> 01:04:41,199
+So we have the probability vectors will have a length of 26 in this case.
+
+405
+01:04:41,200 --> 01:05:04,160
+So simple approach to do time series prediction, the prediction of the next element, the next character, would be to use this n to one type of recurrent neural network model, and on the input we would have the previous given number of characters, and the next single character would be predicted on the output.
+
+406
+01:05:04,159 --> 01:05:13,360
+One thing that we have to think of is that in this way, when we are generating the next character, we always have to generate a legal character.
+
+407
+01:05:13,360 --> 01:05:21,679
+Okay, because uh the elements of the probability vector are corresponding to valid characters of the English alphabet.
+
+408
+01:05:21,680 --> 01:05:26,639
+But what would happen if we wanted to indicate the end of the sequence?
+
+409
+01:05:26,639 --> 01:05:35,760
+If we only encode valid characters in this character encoding in this language representation, then we can only produce infinite sequences.
+
+410
+01:05:35,760 --> 01:05:47,040
+So for this end, we will need a new element in these categorical vectors, a new category, and this will be the AND token, or sometimes it's called EOS token, end of sequence token.
+
+411
+01:05:47,039 --> 01:06:00,159
+And now with the help of this token, our model can actually estimate an end of a text by just simply predicting the corresponding category with the highest probability corresponding for the N token.
+
+412
+01:06:00,160 --> 01:06:12,239
+Okay, so besides the categories for the legal valid letters of the alphabet we will have an extra category and that will correspond to this AND token.
+
+413
+01:06:12,240 --> 01:06:30,320
+Okay, if we look at this end-to-one architecture and we imagine that we have a very long input sequence, so we are working from a long input context in order to be able to accurately predict the next character, then this architecture is quite inefficient.
+
+414
+01:06:30,320 --> 01:06:30,880
+Why?
+
+415
+01:06:30,880 --> 01:06:36,799
+Because it is only producing a single output transcript: What could be more efficient than this?
+
+416
+01:06:36,800 --> 01:06:40,559
+Well, the end to end model for time series prediction.
+
+417
+01:06:40,559 --> 01:06:42,960
+Why is this more efficient?
+
+418
+01:06:42,960 --> 01:07:06,480
+This way, when we are training the model, then we are just taking a slice of text from the training data set or training text sequence, and we use this slice as input, and then we take another slice that is only offset by one, so shift it to the right by one position, and we take this second slice, and this will be the output.
+
+419
+01:07:06,480 --> 01:07:09,519
+Okay, the target sequence, the label.
+
+420
+01:07:09,519 --> 01:07:20,640
+This approach is much more frequently used than the previous approach for time series prediction, and that is because in this way we can calculate the loss over much more elements.
+
+421
+01:07:20,639 --> 01:07:33,920
+If we have a sequence length of, for example, 100, then we can estimate 100 elements and it means that we can compare these 100 estimate estimated elements with 100 target elements, the true labels.
+
+422
+01:07:33,920 --> 01:07:40,239
+And our loss is going to be built up of 100 simple element-wise loss constituents.
+
+423
+01:07:40,240 --> 01:07:50,239
+So when we are taking the average of the loss, the aggregate loss, that will be based on the comparison of 100 elements instead of a single element.
+
+424
+01:07:50,240 --> 01:08:09,759
+In this second case, the loss computed over 100 elements will be simply a much more accurate indication of the performance of the network, so it will be a much more precise loss, and consequently the gradient update that will be calculated from this much more precise loss will be also much more precise.
+
+425
+01:08:09,760 --> 01:08:17,359
+So the training will be much smoother and will proceed much quicker than in this case.
+
+426
+01:08:17,520 --> 01:08:34,239
+In this case, the loss is only computed over a single element, which can have a huge variance, and we need to average tens or hundreds of these individual losses calculated in order to get similar quality accurate loss as in the previous case.
+
+427
+01:08:34,239 --> 01:08:41,439
+And of course, we could say that in this case we have to do much less computations because these outputs are not produced.
+
+428
+01:08:41,440 --> 01:08:56,880
+But if we compare the two architectures, we can see that actually uh the extra calculations that are needed in this case are just the production production of these extra outputs, but the either representation is calculated anyway.
+
+429
+01:08:56,880 --> 01:09:10,000
+Okay, so maybe for the this extra computational overhead that is not too much, we can get a much more precise loss and a much more precise gradient update with this architecture.
+
+430
+01:09:10,000 --> 01:09:14,880
+Okay, so this is the preferred way of time series prediction.
+
+431
+01:09:14,880 --> 01:09:19,439
+We also have to introduce a new character, and this will be the start token.
+
+432
+01:09:19,440 --> 01:09:25,680
+Because if we don't have this, then we cannot simply make the network predict the first character of a text.
+
+433
+01:09:25,680 --> 01:09:30,319
+We also always have to input a legal character as the first character.
+
+434
+01:09:30,319 --> 01:09:34,000
+And then our network has to continue that character.
+
+435
+01:09:34,000 --> 01:09:58,559
+But we can make our network decide what will be the first character, and for that, we can use the start token to indicate that we are looking for the first character and the network should predict it on the first output transcript: So this will be another category included with the in the end of sequence token and the legal characters.
+
+436
+01:09:58,560 --> 01:10:15,920
+If you look at the architecture superficially in this n to n modal case when we are doing time series prediction, we could ask that on the input we actually provide the first character, this H character, and we expect the network to produce this H character.
+
+437
+01:10:15,920 --> 01:10:23,039
+So why can't the network trivially solve this and produce this character just by copying it from the input?
+
+438
+01:10:23,039 --> 01:10:28,800
+Well, this is because on the output, the same sequence is shifted to the left by one.
+
+439
+01:10:28,800 --> 01:10:37,439
+So the same character that appears on the input, it will appear on the output just one time step before.
+
+440
+01:10:37,440 --> 01:10:42,960
+And since this is a unidirectional model, it just simply cannot propagate information backwards.
+
+441
+01:10:42,960 --> 01:10:51,519
+So in order to estimate uh y hat one, it cannot use x2 because the the information just doesn't flow in that direction.
+
+442
+01:10:51,520 --> 01:10:59,039
+Okay, we need this constraint in order to avoid the solution of the task in a trivial way.
+
+443
+01:10:59,039 --> 01:11:03,199
+Okay, just the by the network uh learning how to copy the data.
+
+444
+01:11:03,199 --> 01:11:07,039
+Okay, so we have to prevent this with a unidirectional model.
+
+445
+01:11:07,039 --> 01:11:10,319
+We cannot use a bi-directional model in this case.
+
+446
+01:11:10,319 --> 01:11:18,559
+Or actually we can, but we have to implement it in a some alternative way through, for example, masking.
+
+447
+01:11:18,560 --> 01:11:23,359
+Time series prediction doesn't have to include text necessarily.
+
+448
+01:11:23,359 --> 01:11:33,599
+So for example, if we have some sort of time series of continuous values, maybe some temperature data or some financial data, then we can just
+
+449
+01:11:34,480 --> 01:11:44,559
+take the subsequent elements of the series from different locations in the time series with equal distance between them.
+
+450
+01:11:44,560 --> 01:11:52,720
+And we can just use this as input and we can just predict these values but shifted to the left by one.
+
+451
+01:11:52,720 --> 01:11:59,519
+So including the next time step as well.
+
+452
+01:11:59,520 --> 01:12:11,199
+An important application of these networks that were trained for the next token or next element prediction is that once these networks are trained, they can actually be used to generate new time series.
+
+453
+01:12:11,199 --> 01:12:14,800
+If it was trained on text, then it can generate new text.
+
+454
+01:12:14,800 --> 01:12:16,319
+How can we do that?
+
+455
+01:12:16,319 --> 01:12:24,159
+So the network has to be first trained for, for example, the next character prediction, and then the train network, these weights can be used.
+
+456
+01:12:24,159 --> 01:12:26,399
+We don't have to unroll the network like this.
+
+457
+01:12:26,399 --> 01:12:30,479
+We can just use the network weights for the first time step.
+
+458
+01:12:30,480 --> 01:12:37,039
+So those should be loaded into the memory or the computational graph should be created only for the first time step.
+
+459
+01:12:37,279 --> 01:12:41,119
+We input maybe some start character, the start token.
+
+460
+01:12:41,119 --> 01:12:46,800
+So we indicate the network that we would like to see the first generated character on the output.
+
+461
+01:12:46,800 --> 01:12:59,279
+It will generate some character as some prediction, some probability vector, and we can use this probability vector as an input again to this model, just on the second time step.
+
+462
+01:12:59,279 --> 01:13:03,439
+For the prediction of h2, of course, we use also H1.
+
+463
+01:13:03,440 --> 01:13:07,359
+And from this H2, the second output is going to be estimated.
+
+464
+01:13:07,359 --> 01:13:13,600
+And this second output can be used again for the prediction, the generation of the third output, and so on.
+
+465
+01:13:13,680 --> 01:13:30,640
+So when does this end when the network generates the end token and that means that we can stop this iterative prediction of the network and just read out the characters that were previously generated at the output and that is going to be our generated text from the network.
+
+466
+01:13:30,640 --> 01:13:39,760
+Okay, it is important that we do this iterative feeding in the predicted characters into the inputs recursively
+
+467
+01:13:40,560 --> 01:13:47,599
+or repeatedly, this is only going to be done during prediction.
+
+468
+01:13:47,600 --> 01:13:53,519
+Because during training the problem is that we have a given training sequence, like for example, hello.
+
+469
+01:13:53,520 --> 01:13:58,560
+Let's say that the uh first the network is predicting some correct character age.
+
+470
+01:13:58,560 --> 01:13:59,680
+This is okay.
+
+471
+01:13:59,680 --> 01:14:01,359
+Uh we can feed in age.
+
+472
+01:14:01,359 --> 01:14:16,720
+But the problem is then uh the network tries to continue this sequence as with the letter I, so I is going to be the word, which is which might be a correct word, but we don't know that because our true training sequence is hello.
+
+473
+01:14:16,720 --> 01:14:20,960
+And we don't know about any alternatives whether they are correct or not.
+
+474
+01:14:20,960 --> 01:14:30,640
+So even though the network is predicting i and that might be correct, we cannot continue the sequence with the i because we cannot evaluate whether this is correct or not.
+
+475
+01:14:30,640 --> 01:14:36,239
+So what we do is that we are going to feed in SX3 the
+
+476
+01:14:37,440 --> 01:14:48,079
+continuation of our training sequence, and we will force our training sequence, we will force our network to continue our training sequence and not its own prediction.
+
+477
+01:14:48,079 --> 01:14:57,439
+Okay so during training this is called teacher forcing that we will not let the network deviate because we don't have continuations for that alternative.
+
+478
+01:14:57,440 --> 01:15:03,439
+So we must force the network to learn against our target sequence.
+
+479
+01:15:03,440 --> 01:15:10,559
+Okay, so this technique is called teacher forcing, and this is how we train these networks for time series prediction.
+
+480
+01:15:10,560 --> 01:15:16,000
+When we have trained this network, we can use this to generate new time series.
+
+481
+01:15:16,000 --> 01:15:30,559
+But the problem is that if we do it this way, that we just input a start token and then we wait for the first character, then we feed this first character into the network again, then we predict the second character and so on repeatedly.
+
+482
+01:15:30,560 --> 01:15:41,840
+The problem is that this network is deterministic because the weights are fixed, they have been trained, and now we are using fixed parameter matrices and bias vectors.
+
+483
+01:15:41,840 --> 01:16:05,199
+And as these are deterministic, these are constant, and we are inputting the and we input the same start token uh for the first input element, then everything in this network is going to be deterministic because this same vector is going to be multiplied with the same matrix so we get the same H1 and then it is going to be multiplied by these matrices.
+
+484
+01:16:05,199 --> 01:16:08,000
+So y1 will always be the same.
+
+485
+01:16:08,000 --> 01:16:16,319
+Also, H2 will always be the same because WH and BH parameter matrices and vectors are again deterministic.
+
+486
+01:16:16,319 --> 01:16:29,760
+So when we start generating a time series, a text in this case from this network by just starting with the start token, then we always get the same time series, we always get the same text.
+
+487
+01:16:29,760 --> 01:16:32,800
+How can we make this more practical for us?
+
+488
+01:16:32,800 --> 01:16:38,479
+Well, we can introduce some sort of non-determinism to the system.
+
+489
+01:16:38,480 --> 01:16:39,680
+How can we do that?
+
+490
+01:16:39,680 --> 01:16:49,600
+Well, first of all, one option is that we don't start with the start token, but we start with some starting sequence and let the network continue that.
+
+491
+01:16:49,600 --> 01:16:51,119
+How can we do that?
+
+492
+01:16:51,119 --> 01:16:56,399
+Well, we have to use teacher forcing to start with a sequence that is longer than one.
+
+493
+01:16:56,400 --> 01:17:16,319
+Because in that case, we have to drop the character age and instead input our own second character and then drop the predicted third character and use on the input our own third character and so on until our starting sequence ends.
+
+494
+01:17:16,319 --> 01:17:26,880
+And when our starting sequence sequence is over, then we can take the next prediction of the network and feed into the following input and so on.
+
+495
+01:17:26,880 --> 01:17:39,680
+And we can then repeatedly generate characters and we can read them out and this will of course the generated characters will depend ideally on our starting input sequence.
+
+496
+01:17:39,680 --> 01:17:47,679
+Another approach is to use some random noise to make this procedure indeterministic or non-deterministic, maybe the correct term.
+
+497
+01:17:47,680 --> 01:17:49,760
+What can we do, for example?
+
+498
+01:17:49,760 --> 01:18:13,920
+When our network generates a character, this is going to be a probability vector, then we can just add some random noise to this probability vector and input in uh here for the second input uh and that is going to uh the network is going to predict the second output again we can add some random noise may of course a different noise every time that is going to be used as the third input and so on.
+
+499
+01:18:13,920 --> 01:18:27,039
+And the effect of these additional introduced noises will be after a while large enough that the generated sequence is going to deviate from the original sequence.
+
+500
+01:18:27,039 --> 01:18:32,479
+Okay, and we can always change this random noise in each iteration.
+
+501
+01:18:32,480 --> 01:18:40,159
+Alright, so this way we can generate actually lots of different time series, lots of different text sequences.
+
+502
+01:18:40,159 --> 01:18:50,479
+Here we can see some results: these are some experimentations with the Vikuran neural network that was trained on character-based representation of text.
+
+503
+01:18:50,480 --> 01:18:55,840
+And it is actually not a simple vanilla recurrent neural network, but a so-called LSTM model.
+
+504
+01:18:55,840 --> 01:18:58,559
+We will get to these in a few minutes.
+
+505
+01:18:58,560 --> 01:19:01,680
+And the creators of this experiment they were from Stanford
+
+506
+01:19:03,520 --> 01:19:05,439
+computer sciences course.
+
+507
+01:19:05,440 --> 01:19:15,760
+They took such a recurrent neural network and trained it for next character prediction in the way I described it, and they trained this network on Shakespeare plays.
+
+508
+01:19:15,760 --> 01:19:21,519
+Okay, so a lot of text from Shakespeare, different Shakespeare dramas and comedies.
+
+509
+01:19:21,520 --> 01:19:30,239
+And here we can see the generated text from the neural network after certain number of training iterations were applied.
+
+510
+01:19:30,239 --> 01:19:35,199
+So we can see that it gradually improved, and this is the final result.
+
+511
+01:19:35,199 --> 01:19:51,439
+A generated example is of I do what that they replied Natasha, and wishing to himself the fact the princess, Princess Mary was easier, Fedin had often him, Pierre, aching his soul, came to the box and drove up his father-in-law women.
+
+512
+01:19:51,440 --> 01:20:03,199
+As we see, the model mostly learned English words, probably not all of the English words, but a set of English words, and it can use it correctly with some white spaces.
+
+513
+01:20:03,199 --> 01:20:07,439
+And even consecutive words are more or less consistent with each other.
+
+514
+01:20:07,440 --> 01:20:19,039
+But the consistency is lost about in about five words, and that is about 20 to 30 element because we are working in a character-based language representation.
+
+515
+01:20:19,279 --> 01:20:40,960
+So unfortunately, these are the limitations of recurrent neural networks, and these are not even vanilla recurrent neural networks, but what we see here is a more advanced version of the simple vanilla recurrent neural network, the vanilla RNN would produce maybe sequences that are consistent up to like 10 characters, even less than this.
+
+516
+01:20:40,960 --> 01:20:44,800
+Okay, but even with this more advanced model, we see that the consistency
+
+517
+01:20:45,600 --> 01:20:51,599
+ends after about 20 to 30 characters, 20 to 30 elements of the sequence.
+
+518
+01:20:51,600 --> 01:20:55,439
+Of course, we could use a more refined language representation.
+
+519
+01:20:55,440 --> 01:21:03,359
+We will mention a few different language representations later, perhaps in the next lecture.
+
+520
+01:21:03,359 --> 01:21:29,199
+We could, for example, think of the individual elements of sequences as words, so instead of representing characters by elements, we could represent different words by elements, and in this case this 20 to 30 element long consistency, it would mean that maybe two or three sentences consecutively could be consistent with each other.
+
+521
+01:21:29,199 --> 01:21:33,199
+So approximately this would be the limitation of
+
+522
+01:21:34,000 --> 01:21:36,000
+recurrent neural network, unfortunately.
+
+523
+01:21:36,000 --> 01:21:38,079
+This is the performance limit.
+
+524
+01:21:38,079 --> 01:21:48,960
+So this 20 to 30 consistently generated words, this was approximately the limitations of natural language processing in around 2015.
+
+525
+01:21:49,119 --> 01:21:57,760
+And that time and that at that time, for example, Google Translate was already using neural networks for its translation services.
+
+526
+01:21:57,760 --> 01:22:02,720
+But you can probably remember that in the early days Google Translate was not really accurate.
+
+527
+01:22:02,720 --> 01:22:07,840
+Okay, so one of the causes was that the limitations of biker and neural networks.
+
+528
+01:22:07,840 --> 01:22:14,560
+We can see similar examples here, but the network was trained on LaTeX source code.
+
+529
+01:22:14,640 --> 01:22:23,519
+The model only learned to generate source code, so what we see here the rendered LaTeX documents, these are rendered by LaTeX engine, not the network itself.
+
+530
+01:22:23,520 --> 01:22:39,680
+And the network is generating content resembling to mathematics and if we only look at a small context then we can see that it is more or less consistent but actually the whole thing doesn't make any sense.
+
+531
+01:22:39,680 --> 01:22:47,680
+Okay, so as the LaTeX document could be translated or compiled, I guess that it was more or less syntactically correct.
+
+532
+01:22:47,680 --> 01:22:53,599
+At least we see here another model's performance that was trained on the
+
+533
+01:22:54,960 --> 01:23:01,920
+C code from I think it was uh from the Linux kernel, from one some from some distribution.
+
+534
+01:23:01,920 --> 01:23:09,439
+And we can see that more or less the generated code is uh probably syntactically correct or near syntactically correct.
+
+535
+01:23:09,440 --> 01:23:15,279
+Of course, semantically it is not correct, these variable names are just arbitrary.
+
+536
+01:23:15,279 --> 01:23:24,479
+And it also generates white space and the correct indentation, which is not necessary for C, so C doesn't rely on white spaces.
+
+537
+01:23:24,480 --> 01:23:34,640
+But of course the network was learning on such source files that were formatted with these white spaces, and for the network, white spaces just another category.
+
+538
+01:23:34,640 --> 01:23:39,119
+So the characters don't really have a special meaning for the network.
+
+539
+01:23:39,119 --> 01:23:44,480
+Okay, so this is approximately the performance of a Vikor and Neural Network.
+
+540
+01:23:44,480 --> 01:23:49,760
+A more advanced version, the LSPM uh network, we will talk about that in a few minutes.
+
+541
+01:23:49,760 --> 01:23:53,279
+Uh then a character based language representation is used.
+
+542
+01:23:53,279 --> 01:23:57,519
+Okay, so it is quite bad.
+
+543
+01:23:57,520 --> 01:23:59,359
+Okay, let's continue.
+
+544
+01:23:59,600 --> 01:24:15,519
+There was one more variant of recurrent neural networks that we haven't yet discussed, and this is the M to N variant, where both on the input and the output we have variable length sequences, but they may differ in length.
+
+545
+01:24:15,520 --> 01:24:21,680
+So for this task, the simple end-to-end variant of the architecture will not be good.
+
+546
+01:24:21,680 --> 01:24:25,199
+We need an architecture that is special for this case.
+
+547
+01:24:25,199 --> 01:24:28,960
+And that's a good example for this task: is machine translation.
+
+548
+01:24:29,279 --> 01:24:41,119
+It is required from this model, at least that one that is suitable for machine translation, that we must first see the entire input in order to start generating the output.
+
+549
+01:24:41,119 --> 01:24:54,639
+Because we can think of these sequences as, for example, sentences of words or sentences encoded in character format, and between two languages the word order can be different.
+
+550
+01:24:54,640 --> 01:25:06,640
+So in order to be able to accurately generate the output sequence on the target language, we have to first observe the entire sequence, maybe the sentence in the source language.
+
+551
+01:25:06,640 --> 01:25:12,720
+So these are the requirements to our model for this m to n variant that is suitable for machine translation.
+
+552
+01:25:12,720 --> 01:25:14,159
+How would it look like?
+
+553
+01:25:14,159 --> 01:25:16,479
+For example, like this.
+
+554
+01:25:16,480 --> 01:25:21,760
+This is the so-called sequence-to-sequence architecture, in short, seek-to-seq.
+
+555
+01:25:21,760 --> 01:25:28,159
+And actually, Google Translate was based on this architecture between 2016 and 2020.
+
+556
+01:25:28,239 --> 01:25:38,559
+Of course, it was not using character-based language representation, but word embeddings instead, which is a more complicated form of language representation.
+
+557
+01:25:38,560 --> 01:25:38,880
+But
+
+558
+01:25:39,840 --> 01:25:53,279
+even with those, the capabilities of recurrent neural networks are quite limited, and these were significant limiting factors of the capabilities of the Google Translate service itself.
+
+559
+01:25:53,359 --> 01:25:56,800
+So this model can be divided up to an encoder model.
+
+560
+01:25:56,800 --> 01:26:03,600
+This simply looks like the input and the hidden representation part of a recurrent neural network.
+
+561
+01:26:03,600 --> 01:26:05,760
+So outputs are not generated.
+
+562
+01:26:05,760 --> 01:26:15,920
+And here, some sort of processed representation of the entire sequence in the source language has to be so has to be stored in this HM
+
+563
+01:26:16,800 --> 01:26:19,279
+hidden representation vector.
+
+564
+01:26:19,359 --> 01:26:27,199
+And then this vector is going to be used as a basis for the decoder part, which is a simple n to n architecture.
+
+565
+01:26:27,199 --> 01:26:37,279
+But for its first hidden representation, it will rely on the HM representation as if it was some sort of time step zero.
+
+566
+01:26:37,279 --> 01:26:45,199
+Okay, so this decoder part it looks like a simple end to n network and it will generate text in a similar way.
+
+567
+01:26:45,440 --> 01:26:54,960
+During training, of course, it is trained for next token prediction, and accordingly, it can have this input part and it can be trained with teacher forcing.
+
+568
+01:26:54,960 --> 01:27:24,079
+And when the model is trained, then during prediction, the source sentence or source sequence is going to be summarized in this agen vector, and this age and vector is going to be used by this h prime 1 hidden representation: We can start with start token, and the model is going to predict the first element of the sequence, and this first element can be used as input as uh as uh used as the second input
+
+569
+01:27:24,880 --> 01:27:26,559
+to the network.
+
+570
+01:27:26,560 --> 01:27:30,319
+And based on this, the network can generate the
+
+571
+01:27:31,119 --> 01:27:32,800
+second character output.
+
+572
+01:27:32,800 --> 01:27:35,359
+Okay, and this can be fed into the network again.
+
+573
+01:27:35,359 --> 01:27:41,840
+And during prediction, the same thing happens how we generate a sequence.
+
+574
+01:27:41,840 --> 01:27:47,840
+An alternative architecture for this, of course, is when we just omit these forced inputs.
+
+575
+01:27:47,840 --> 01:27:56,319
+So simply the decoder looks like some sort of one to n model, and this one is going to be uh this a gem vector.
+
+576
+01:27:56,319 --> 01:28:09,359
+So the decoder is just uh generating the uh decoder hidden representations and from then them the different outputs, and we generate the outputs until we see an end token.
+
+577
+01:28:09,359 --> 01:28:12,800
+Then we stop the generation procedure.
+
+578
+01:28:16,159 --> 01:28:22,559
+Okay, so this is our fourth variant for this recurrent neural network architecture, the M2M model.
+
+579
+01:28:22,720 --> 01:28:33,840
+And it can be used for such tasks where both on the input and the output we have variable length sequences, and these sequences might not match in length.
+
+580
+01:28:33,840 --> 01:28:38,720
+Okay, let's now check out an alternative representation for Recon and Neural Networks.
+
+581
+01:28:38,720 --> 01:28:41,119
+This is the RN and C representation.
+
+582
+01:28:41,199 --> 01:28:45,760
+If you are using software libraries like PyTorch, for example in PyTorch,
+
+583
+01:28:46,640 --> 01:29:10,079
+you can build up your networks from record and neural network layers which correspond to a full layer handling a full time series like this, but also you can have access to classes named RNN cell, which only corresponds to the update of this hidden representation and the corresponding prediction, output prediction in a given time step.
+
+584
+01:29:10,079 --> 01:29:13,359
+Okay, so not for the whole time series.
+
+585
+01:29:13,359 --> 01:29:16,239
+And we can have a similar type of visualization.
+
+586
+01:29:16,239 --> 01:29:28,399
+We can just simply extract from this diagram this, part where the updated where the hidden representation is being updated, and how it is being updated, and how is the
+
+587
+01:29:29,760 --> 01:29:31,840
+corresponding output is produced.
+
+588
+01:29:31,840 --> 01:29:40,880
+Okay, so here in the original diagram we can't really see that, but we can have a more detailed diagram of this update here.
+
+589
+01:29:40,880 --> 01:29:46,560
+We can actually compare this diagram to the equations of the recurrent neural network.
+
+590
+01:29:46,560 --> 01:29:54,800
+So here we see the first equation that is responsible for updating the hidden representation based on the previous hidden representation.
+
+591
+01:29:54,800 --> 01:29:56,000
+It's coming in here.
+
+592
+01:29:56,000 --> 01:29:59,119
+We multiply this with a matrix, a weight matrix.
+
+593
+01:29:59,119 --> 01:30:20,000
+Um, also we use the input from the current time step, and again, there is a parameter matrix that is being multiplied with this input vector, the two uh vector outputs are going to be vector representations are going to be added together and we add a shared bias vector.
+
+594
+01:30:20,000 --> 01:30:24,640
+Okay and we have some activation function now with the hyperbolic tangent.
+
+595
+01:30:24,640 --> 01:30:28,640
+And this produces the updated hidden representation.
+
+596
+01:30:28,640 --> 01:30:31,519
+Okay, so like the updated memory.
+
+597
+01:30:31,520 --> 01:30:36,000
+And from this, we can generate the output for the current time step.
+
+598
+01:30:36,000 --> 01:30:40,000
+It is simply a fully connected layer like this.
+
+599
+01:30:40,000 --> 01:30:45,599
+So, why do we go into details with these visualizations and with these equations?
+
+600
+01:30:45,600 --> 01:30:54,480
+Well, we do this in order to understand why the recurrent neural network limited by the sequence length in the processing of sequencing?
+
+601
+01:30:54,720 --> 01:30:57,199
+And it is quite seriously limited because
+
+602
+01:30:58,079 --> 01:31:08,399
+even the more advanced versions of this vanilla recurrent neural network have a practical upper limit around 20-30 elements element long sequences.
+
+603
+01:31:08,400 --> 01:31:12,880
+Okay, longer sequences they can't really process accurately.
+
+604
+01:31:12,880 --> 01:31:15,920
+So maybe we could get an answer to this question by going into
+
+605
+01:31:16,720 --> 01:31:20,079
+observing the details of the recurrent neural network.
+
+606
+01:31:20,079 --> 01:31:24,960
+We can ask the question: is it easy to train a vanilla recurrent neural network?
+
+607
+01:31:24,960 --> 01:31:30,399
+Well, for this, let's see the derivatives of this RNN cell.
+
+608
+01:31:30,400 --> 01:31:37,439
+So here we will investigate a similar thing as in the case of deep neural networks, but the long
+
+609
+01:31:38,319 --> 01:31:50,079
+sequences here happen especially not along the number of layers, number of hidden layers, but along the length of the time series.
+
+610
+01:31:50,319 --> 01:32:04,640
+So let's just investigate how the backpropagated gradient is affected when it is going to be backpropagated along these long temporal paths by each individual time step and the updates in this time step.
+
+611
+01:32:04,640 --> 01:32:12,640
+So moving backwards, one time step is for example moving from Ht to H T minus 1.
+
+612
+01:32:12,640 --> 01:32:31,199
+And when we take the derivative of Ht with respect to Ht minus 1, that is going to be the derivative of the temporal update step of the hidden representation, and that is going to be how the backpropagated gradient is affected when it is backpropagated through one temporal time step.
+
+613
+01:32:31,199 --> 01:32:50,479
+Okay, because in each time step uh when the gradient is backpropagated through the Siddha representation path in the network, so this path, then in each time step it is going to be multiplied with the derivative of this Ht with respect to the Ht minus 1.
+
+614
+01:32:50,480 --> 01:33:04,159
+So again, as in the previous case to avoid matrix derivatives, we are going to use scalar weights and scalar biases and scalar inputs, and we just calculate the derivative of this update equation in this scalar form
+
+615
+01:33:05,119 --> 01:33:09,439
+for Ht with respect to Ht minus 1.
+
+616
+01:33:09,440 --> 01:33:14,800
+So this is going to be very similar to what happened in the case of the simple deep neural networks.
+
+617
+01:33:14,800 --> 01:33:17,119
+We will have the activation function,
+
+618
+01:33:18,079 --> 01:33:23,119
+the derivative is taken, of course, and in the point of its input.
+
+619
+01:33:23,119 --> 01:33:26,880
+And then we are looking for the derivative with respect to ht minus 1.
+
+620
+01:33:26,880 --> 01:33:39,840
+So all the other parts here in the equation are going to be constants, they fall out, and the multiplier for ht minus 1 is wh, the uh the update weight parameter, okay.
+
+621
+01:33:39,840 --> 01:33:43,920
+The update weight, and generally this is going to be the transpose of the
+
+622
+01:33:45,039 --> 01:33:48,079
+WH weight matrix.
+
+623
+01:33:48,079 --> 01:33:58,159
+Okay, so again the, backpropagated gradient is going to be in each time step multiplied by the derivative of the activation function and the parameter.
+
+624
+01:33:58,159 --> 01:34:09,359
+So this is exactly the same as what we had in the case of the when we were investigating the properties of gradient backpropagation and deep neural networks.
+
+625
+01:34:09,359 --> 01:34:14,480
+But we are not moving along the number of layers but along the number of time steps.
+
+626
+01:34:14,480 --> 01:34:20,159
+Okay, but with respect to the computational graph, they are actually equal.
+
+627
+01:34:20,159 --> 01:34:37,439
+Okay, so as we had problems after we stacked more than 10 or 12 layers in a deep neural network with gradient backpropagation, we will have similar problems with the vanilla recorder neural network when we have more than 10 or 12 sequence length.
+
+628
+01:34:37,440 --> 01:34:53,359
+It is not going to be exactly the same, of course, because if we just use a network, for example, in this form, then we can see that we get backpropagation from other outputs, not just the last last outputs.
+
+629
+01:34:53,359 --> 01:35:01,279
+So there will be a lot of much shorter backpropagation paths, and those are going to be successfully training the neural network.
+
+630
+01:35:01,279 --> 01:35:17,679
+But the problem is that the long paths will not work, and it means that the network simply cannot make relationships, cannot discover relationships between elements of a sequence that are further away than 10 or 12 units of distance.
+
+631
+01:35:23,279 --> 01:35:41,279
+But in the case of the sequence to sequence network connecting the um the last element generated by the decoder of the network and the first element processed by the encoder network, as you can see, there is a huge distance and the paths are very long.
+
+632
+01:35:41,279 --> 01:35:54,399
+So if these are further away than 10 or 12 time steps, then simply the network cannot really use information from the first element in order to generate the last element here.
+
+633
+01:35:54,400 --> 01:36:01,119
+Okay, so this will work, this limitation will work in this way.
+
+634
+01:36:01,119 --> 01:36:10,159
+Visually we can see the backpropagation path here and it is blocked by the activation function and then the multiplication with the parameter matrix.
+
+635
+01:36:10,159 --> 01:36:12,560
+And we have to do this in every time step.
+
+636
+01:36:12,560 --> 01:36:22,239
+Okay, so it is very similar to how regular feedforward neural networks had problems with backpropagation.
+
+637
+01:36:22,239 --> 01:36:27,439
+So we have uh eventually we, have the unstable gradient problem.
+
+638
+01:36:27,440 --> 01:36:42,239
+And it is actually even more serious in this case because, in the case of feed forward neural networks, these W's across the many layers of the network, these were at least different, although these were not controllable either in this case.
+
+639
+01:36:42,239 --> 01:36:46,159
+So these were arbitrary numbers, but these were at least different for each layer.
+
+640
+01:36:46,159 --> 01:36:52,399
+But in the case of the recurrent neural networks the parameters are shared across time.
+
+641
+01:36:52,400 --> 01:36:53,920
+So when we are just going
+
+642
+01:36:55,840 --> 01:37:02,800
+backwards in time, we will just meet with the same parameter matrix all over again in each time step.
+
+643
+01:37:02,800 --> 01:37:07,039
+So we multiply the gradient with the same number all over again.
+
+644
+01:37:07,039 --> 01:37:13,840
+Okay, so we are just putting this on the exponent.
+
+645
+01:37:13,840 --> 01:37:30,720
+So here again the unstable gradient problem is the main limiting factor, and consequently this classic Vanilla Ricoranau artwork will usually be unable to learn to detect relationships in the data that span a timescale of more than 10 to 15 steps.
+
+646
+01:37:30,720 --> 01:37:34,000
+Okay, so how could we reduce the impact of this problem
+
+647
+01:37:34,960 --> 01:37:37,920
+in recurrent neural networks?
+
+648
+01:37:37,920 --> 01:37:46,479
+Well, we have learned about two techniques in case of standard fit-forward neural networks, batch normalization, and residual networks.
+
+649
+01:37:46,480 --> 01:37:57,119
+And while there are experiments with or there were experiments because these networks are not so popular anymore, there were experiments with batch normalizing recurrent neural networks.
+
+650
+01:37:57,840 --> 01:38:04,079
+A more popular solution for this is actually resembling the residual networks.
+
+651
+01:38:04,079 --> 01:38:14,880
+And that is to somehow create these skip connections in the computational graph that go around the weight matrices and the activation functions.
+
+652
+01:38:14,880 --> 01:38:20,960
+So besides this regular path that we have to take when backpropagating through the individual time steps
+
+653
+01:38:22,640 --> 01:38:25,039
+to the hidden representation update
+
+654
+01:38:26,640 --> 01:38:39,199
+procedure, we should maybe try to make a skip connection, some sort of backpropagation path that circumvents the activation function of the parameter matrix.
+
+655
+01:38:39,199 --> 01:38:46,800
+The solution to the problem is the long short-term memory network, which is a variant of the recurrent neural networks.
+
+656
+01:38:46,800 --> 01:38:59,519
+And actually, while it uses the residual networks concept, it is from a much earlier time because residual networks are from 2014 or 2015, while the LSTM network is from 1997.
+
+657
+01:38:59,760 --> 01:39:07,680
+So this idea of creating skip connections in the computational graph is actually much older.
+
+658
+01:39:07,680 --> 01:39:16,640
+And here we can see a similar diagram of the LSTM cell, this is an alternative to the RNN cell.
+
+659
+01:39:16,640 --> 01:39:35,920
+So actually, we can use this more complicated cell in our previous architectures, even in the sequence to sequence architecture or the n to n architecture or the one to n or the n to one architecture, the only thing that is going to be replaced is the RNN cell.
+
+660
+01:39:35,920 --> 01:39:37,279
+So the update of this
+
+661
+01:39:38,400 --> 01:39:44,000
+the hidden representation and the production of the output.
+
+662
+01:39:44,000 --> 01:39:53,279
+But the architecture, how the different time steps are connected, the input and the outputs are connected, these can be similar to Vanilla Aranans.
+
+663
+01:39:53,279 --> 01:40:00,159
+So only this update is going to be replaced by this more complicated update.
+
+664
+01:40:00,159 --> 01:40:05,680
+The architecture of this LSTM network is quite complicated, so it is not part of the exam.
+
+665
+01:40:05,680 --> 01:40:08,319
+You don't have to learn this.
+
+666
+01:40:08,319 --> 01:40:20,720
+The only thing you have to remember is that the LSTM network is giving a residual network-like solution to the problem of the von Iller RNN network.
+
+667
+01:40:20,720 --> 01:40:26,319
+I will briefly explain the details, but these will not be asked in the exams.
+
+668
+01:40:26,319 --> 01:40:31,520
+So the LSPM has the hidden state as well, but it introduces another hidden state.
+
+669
+01:40:31,520 --> 01:40:37,840
+This is a second hidden state but it is denoted by this C and it is named cell state.
+
+670
+01:40:37,840 --> 01:40:41,520
+Okay but it is it's just another hidden representation vector.
+
+671
+01:40:41,520 --> 01:40:46,159
+So the LSTM is producing two hidden representation vectors in each time step.
+
+672
+01:40:46,159 --> 01:40:54,399
+The difference between them is the cell state is calculated differently, but it is updated similarly to the hidden representation in each time step.
+
+673
+01:40:54,400 --> 01:41:05,760
+The output is generated from the HT hidden representation vector, and the generation of the output is actually exactly the same as in the one in Learn.
+
+674
+01:41:06,079 --> 01:41:09,840
+We can see the LSTM equations here quite complicated
+
+675
+01:41:10,640 --> 01:41:21,039
+but the parameter matrices and these Ws U's and the B's are the parameter vectors, the bias vectors.
+
+676
+01:41:21,039 --> 01:41:29,119
+There are more of them, but these are shared in time similarly to how it is done in the case of the vanilla network.
+
+677
+01:41:29,119 --> 01:41:33,039
+So here are the updates of the hidden representations.
+
+678
+01:41:33,039 --> 01:41:35,279
+These are decomposed into three steps.
+
+679
+01:41:35,760 --> 01:41:39,679
+I will just briefly explain what is happening.
+
+680
+01:41:39,680 --> 01:41:42,319
+We have this age hidden representation.
+
+681
+01:41:42,319 --> 01:41:44,560
+This is kind of a short-term memory.
+
+682
+01:41:44,560 --> 01:41:47,039
+Um, as you see, there are a lot of operations
+
+683
+01:41:47,840 --> 01:41:51,039
+on in the update of the Ht vector.
+
+684
+01:41:51,039 --> 01:41:57,840
+So gradient backpropagation, gradient flow is going to be interrupted by a lot of different operations.
+
+685
+01:41:57,840 --> 01:42:07,039
+So again, this age t representation will have the same problem as with the Vanilla Aranandi HT representation there.
+
+686
+01:42:07,039 --> 01:42:12,079
+But we will have this another CT representation, and this will be the long-term memory.
+
+687
+01:42:12,079 --> 01:42:15,519
+So that's that is in the name long short-term memory.
+
+688
+01:42:15,520 --> 01:42:26,640
+And first the network, the LSTM cell produces a foreget vector from the previous CIDAR representation and the current input.
+
+689
+01:42:26,640 --> 01:42:27,920
+So what does it mean?
+
+690
+01:42:27,920 --> 01:42:32,079
+We have a vector that is of similar length as the cell state.
+
+691
+01:42:32,079 --> 01:42:36,319
+The cell state is going to be a vector, let's say 100 long vector.
+
+692
+01:42:36,319 --> 01:42:43,359
+And this forget gate, so-called forget gate mechanism is producing a similar 100-long vector.
+
+693
+01:42:43,360 --> 01:42:48,000
+And it applies an element-wise sigmoid over this vector.
+
+694
+01:42:48,000 --> 01:42:50,639
+So that means that each element of this vector
+
+695
+01:42:51,680 --> 01:42:54,640
+is going to be between 0 and 1.
+
+696
+01:42:54,640 --> 01:43:02,640
+And this vector is going to be the forget vector, and this forget vector is going to be applied to the cell state with element-wise multiplication.
+
+697
+01:43:02,640 --> 01:43:18,319
+That means that when we take the cell state vector, which is uh let's say 100 long vector, and the forget vector, which is uh Ft here, another 100-long vector, we just take the elements at the matching positions and multiply them with each other.
+
+698
+01:43:18,319 --> 01:43:28,319
+Okay, but we are not summing, so we are not calculating those product, but we are writing the individual products into another updated cell state vector.
+
+699
+01:43:28,319 --> 01:43:43,520
+So that what this forget gate mechanism does is that it predicts a vector full of values between zeros and ones, a lot of values will be near zero, a lot of values will be near one, and we just do an element-wise multiplication on the cell state.
+
+700
+01:43:43,520 --> 01:43:55,199
+So it means that for those values in the forget vector which were near zero, those are going to be clear out the contents for some elements of the cell state vector.
+
+701
+01:43:55,199 --> 01:44:02,800
+So actually, the network estimates that what values should we forget from this cell state, this memory.
+
+702
+01:44:02,800 --> 01:44:05,680
+And those values are going to be deleted.
+
+703
+01:44:05,680 --> 01:44:27,439
+For those values which are close to one in the the uh matching positions in the forget vector, those are going to be kept because we have a multiplication with this value of near one over the uh the size state vector for those specific elements that should not be forgot or forgotten.
+
+704
+01:44:27,440 --> 01:44:33,359
+So actually in the first step of this update the network estimates what to delete from the memory.
+
+705
+01:44:33,360 --> 01:44:37,039
+What do we not need anymore.
+
+706
+01:44:37,039 --> 01:44:46,239
+In the next step, the network generates this IT vector, this is going to be vector full of values and this is going to be added to the cell state.
+
+707
+01:44:46,239 --> 01:44:53,199
+So this can be considered or this can be understood as some sort of update of the values.
+
+708
+01:44:53,199 --> 01:44:59,199
+And these concepts can or this mechanism can be interpreted as some sort of memory management.
+
+709
+01:44:59,199 --> 01:45:07,680
+So we have this memory, cell state memory, and first we estimate what don't we need anymore.
+
+710
+01:45:07,680 --> 01:45:14,880
+And then we update the values from partly coming from the current input.
+
+711
+01:45:14,880 --> 01:45:30,000
+And when we are done with this overwriting of the cell state, we actually generate the current output, so y hat t from the HT hidden representation because this HT is updated as well.
+
+712
+01:45:30,000 --> 01:45:31,199
+Okay.
+
+713
+01:45:31,199 --> 01:45:37,199
+So why is this second hidden representation, this cell state, beneficial?
+
+714
+01:45:37,199 --> 01:45:43,760
+It is not the second hidden representation that is beneficial, but how we handle this second representation.
+
+715
+01:45:43,760 --> 01:45:48,000
+Let's look at just the update equation for the cell state.
+
+716
+01:45:48,000 --> 01:45:49,119
+So, what is happening?
+
+717
+01:45:49,119 --> 01:45:56,880
+We have the previous cell state and we have the forget vector which is full of zeros and ones and some intermediate values.
+
+718
+01:45:56,880 --> 01:46:09,199
+And then we add some values, we add the vector full of values to this cell state, and this previous cell state that is partly forgotten and that is going to produce the updated cell state.
+
+719
+01:46:09,199 --> 01:46:15,599
+So let's take the derivative of Ct with respect to C T minus 1 because that is how the
+
+720
+01:46:16,400 --> 01:46:24,159
+backpropagated gradients through this Ct path are going to be affected by these updates.
+
+721
+01:46:24,159 --> 01:46:29,920
+So what we need again is the derivative of Ct with respect to Ct minus 1.
+
+722
+01:46:30,159 --> 01:46:42,239
+It is not included in here, but but um it is not included because it is actually uh quite complicated to compute and I think it is going to be interactable
+
+723
+01:46:43,360 --> 01:46:44,639
+simply because
+
+724
+01:46:46,880 --> 01:46:50,399
+these values are not independent of Ct minus 1.
+
+725
+01:46:50,400 --> 01:47:09,039
+Okay, so if you look at the graph then Ct minus 1 is updated, so this is C T but, C T is used in the generation of Ht and Ht minus 1 that means HT-1 is dependent upon C T minus 1, and from H T minus 1 we produce
+
+726
+01:47:10,400 --> 01:47:13,840
+the IT vector was I think here.
+
+727
+01:47:13,840 --> 01:47:20,800
+This is it, and also this C tilde t.
+
+728
+01:47:20,800 --> 01:47:24,960
+Yeah, this is C T that is going to be added to the vector.
+
+729
+01:47:24,960 --> 01:47:28,800
+So this IT is dependent upon C time Ct minus 1.
+
+730
+01:47:28,800 --> 01:47:32,559
+So this is not constant with respect to Ct minus 1.
+
+731
+01:47:33,199 --> 01:47:41,840
+And then we try to differentiate it, it's going to be intractable because we can recursively go back, I think at least.
+
+732
+01:47:41,840 --> 01:47:45,199
+But it is actually not important now because
+
+733
+01:47:46,159 --> 01:48:05,359
+if we assume that this is small and the foregate gate is all vans, then it means that the gradient is going to be in backpropagated uninterrupted towards Ct minus 1 because then it is going to be near zero, and the elements of the previous cell state are going to be multiplied with once.
+
+734
+01:48:05,360 --> 01:48:37,760
+Okay, so wherever the C T minus one elements are multiplied with near ones, it means that those elements in the memory or the cell state representation are going to be backpropagated in an uninterrupted way where the forget gate clears out the cell state for those variables where the matching forget value is like near zero, of course, the backpropagated gradient is going to be multiplied with this forget value as well, this near zero value.
+
+735
+01:48:37,760 --> 01:48:49,519
+But for those values where the foregate gate won't doesn't want to clear them, for those values the gradient is going to be backpropagated uninterruptedly.
+
+736
+01:48:49,520 --> 01:48:55,680
+Okay, so this is similar to the residual connections of the residual networks.
+
+737
+01:48:55,680 --> 01:49:01,520
+Okay, so again, this is similar to residual networks, but it's actually almost 20 years older.
+
+738
+01:49:01,520 --> 01:49:04,159
+So this was the first discovery.
+
+739
+01:49:04,159 --> 01:49:05,840
+So this should be memorized.
+
+740
+01:49:05,840 --> 01:49:08,880
+Maybe not the details, but this part should be memorized.
+
+741
+01:49:08,880 --> 01:49:12,640
+The long short-term memory network is a variant of the Vanille
+
+742
+01:49:14,000 --> 01:49:26,960
+network, and it has the advantage that this cell state provides an uninterrupted flow of the gradient during backpropagation for a longer time than the vanilla network.
+
+743
+01:49:26,960 --> 01:49:30,639
+And this means that instead of this 10, 12, 15
+
+744
+01:49:31,760 --> 01:49:39,920
+elements of the vanilla RNN that for which it can remain consistent to the LSTM maybe can
+
+745
+01:49:41,039 --> 01:49:47,279
+find relationships between elements that are 20, 25, or 30 elements away in the sequence.
+
+746
+01:49:47,279 --> 01:50:00,399
+Okay, so it increases the length of consistance, the length of context window in record and neural networks, but it doesn't solve the unstable gradient problem completely.
+
+747
+01:50:00,400 --> 01:50:03,520
+Here we can see an alternative to this LSTM network.
+
+748
+01:50:03,520 --> 01:50:06,480
+This is the gate 3 current unit GRU.
+
+749
+01:50:06,480 --> 01:50:20,239
+It can also be used with the different architectures like the n to n, n to one, one to n, and the sequence to sequence architecture, the equations are simpler, but it has a similar effect here.
+
+750
+01:50:20,239 --> 01:50:24,479
+So it only has one hidden state, this Ht.
+
+751
+01:50:24,480 --> 01:50:31,359
+It is updated from Ht minus one, and this Z vector is somewhat similar to the foreg gate.
+
+752
+01:50:31,360 --> 01:50:54,159
+Then the Z vector z vector is uh for a C for a specific element in the vector we have a zero it means that this will be one so ht will be uh ht minus one plus zero times something and it means that for those variables where Zt is zero, the gradient flow is going to be uninterrupted backwards.
+
+753
+01:50:54,159 --> 01:51:00,639
+Okay, so this is a bit similar to the forget mechanism, but it is a much simpler network.
+
+754
+01:51:01,760 --> 01:51:06,960
+We are almost at the end of the lecture, but here we can see some visualizations.
+
+755
+01:51:07,760 --> 01:51:17,600
+The authors Andrei Karpaty and his colleagues trained a character-based LSTM network on the war and peace novel.
+
+756
+01:51:17,600 --> 01:51:23,439
+And after training this network, so it was trained for the next token prediction, next character prediction.
+
+757
+01:51:24,480 --> 01:51:26,640
+After this network was trained, it was applied
+
+758
+01:51:27,520 --> 01:51:35,519
+to existing parts of the War and Peace novel, and they tried to predict the next token.
+
+759
+01:51:35,520 --> 01:51:54,079
+So this is not the generated text, but it is actual quote from the Warren Peace novel, but here they investigated how the different variables in the hidden representation or in the cell state change based on the text that we are actually at.
+
+760
+01:51:54,079 --> 01:52:01,279
+And the authors found that there were several variables for which the network learned some interesting functionality.
+
+761
+01:52:01,279 --> 01:52:07,840
+So, for example, one of the variables in the cell state was sensitive to the
+
+762
+01:52:08,800 --> 01:52:10,960
+distance from the previous line break.
+
+763
+01:52:10,960 --> 01:52:37,920
+So it memorized when was the last line break, and at each consecutive time step its subsequent time step it added some value to this cell state and then the distance from the previous line break was coming to a value that was the typical line length of the novel, then this uh this variable started to activate and show uh demonstrate a high value.
+
+764
+01:52:37,920 --> 01:52:42,880
+And then when an actual line break happened, then it was reset to a low value again.
+
+765
+01:52:42,880 --> 01:53:03,920
+Another cell state, so another variable in the cell state was observed to activate on an opening quote, and the activation was maintained throughout the quote, and when a closing quote happened, then the uh state uh this variable of the cell state returned to the low values.
+
+766
+01:53:03,920 --> 01:53:14,720
+They investigated the same things for the record and neural network trained for uh or LSTM trained for the Linux kernel files, so C source codes.
+
+767
+01:53:14,720 --> 01:53:27,359
+And again, they could identify one neuron or we can say that one variable in the cell state representation that activated inside comments and inside inside string literals.
+
+768
+01:53:27,360 --> 01:53:31,119
+And another one was keeping track of the indentation depth.
+
+769
+01:53:31,119 --> 01:53:40,800
+So the activation of this cell state variable was increasing as the depth of the indentation in the for the specific line increased.
+
+770
+01:53:40,800 --> 01:53:44,079
+Okay, so this is how the network could keep track of the
+
+771
+01:53:45,199 --> 01:53:54,079
+leading white spaces, the leading indentations before each line, and that's why it was consistent.
+
+772
+01:53:54,319 --> 01:54:11,519
+Unfortunately, the authors could only identify a few of these interpretable cell state variables but for most of the neurons most of the cell state variables they they couldn't really interpret what they are doing or what they were doing.
+
+773
+01:54:11,520 --> 01:54:14,559
+Okay this is the end of this lecture.
+
+774
+01:54:14,560 --> 01:54:21,519
+So we have learned about a simple way to process sequences, the recurrent neural networks.
+
+775
+01:54:21,520 --> 01:54:35,279
+These networks are not used very widely today, maybe as one or two recurrent layers as part of maybe large language models, but they are not the main components of large language models.
+
+776
+01:54:35,279 --> 01:54:41,519
+So while this was considered high-tech around 2014, 2015.
+
+777
+01:54:41,520 --> 01:54:55,119
+Then more advanced methods for sequence processing were invented, and nowadays those are much more popular as they have a significantly higher performance and accuracy than these networks.
