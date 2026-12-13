@@ -1,0 +1,3 @@
+- [2026-12-13 16:48 CET] GitHub Pages tester deployment
+  - *Details*: Published tester.html as index.html on the dedicated gh-pages branch.
+  - *Tech Notes*: Static deployment with .nojekyll. Future tester updates must also be copied to gh-pages.

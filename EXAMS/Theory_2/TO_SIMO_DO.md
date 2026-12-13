@@ -1,0 +1,1 @@
+- Enable GitHub Pages in repository Settings → Pages. Choose Deploy from a branch, gh-pages, /(root), then Save. After deployment, open https://simo-hue.github.io/ELTE-Deep-Neural-Network-Course/ on iPhone.
