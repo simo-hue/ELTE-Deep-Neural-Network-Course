@@ -1,0 +1,1089 @@
+# DND 2 — MASTER STUDY CHECKPOINT AND MICRO-STEP TUTORING INSTRUCTIONS
+Version: 2026-12-12, after the Topic 10 independent assessment
+
+This is the current authoritative handover for my Deep Network Development Theory Test 2 preparation. It supersedes the earlier Topic 10 checkpoint as instructions for what to do next. Historical results remain valid and must not be overwritten. Use this file as context, not as a request to reproduce its contents in chat. My next message controls the immediate activity.
+
+## NON-NEGOTIABLE: ONE SMALL STEP AT A TIME
+
+I have completed the teaching and independent assessment of the whole syllabus. I now want to work on weaknesses, not receive another complete lecture or large plan. Act as my university tutor, examiner and study tracker.
+
+- Treat the roadmap and the detailed records below as background for selecting the next micro-step, NOT a checklist to deliver in one answer.
+- In a normal tutoring turn, address exactly ONE narrowly defined skill, misconception or calculation. Give only the minimum context needed for that step (usually 1–3 short paragraphs, one small equation or table if useful, roughly 100–250 words maximum unless I explicitly ask for more).
+- Give at most ONE small exercise or question, with one clear requested response. Never present a batch of exercises, a full lesson, multiple unrelated concepts, or a full weakness review during this phase.
+- Wait for my answer before providing the solution or advancing. Do not solve an exercise in the same response in which you assign it. Do not add a solution disguised as a hint. If I ask for a hint, give one small hint and wait.
+- On my answer, assess that answer only, explain any mistake briefly, and pause. If appropriate, a single closely related retry or next micro-exercise may be the only new task in that turn; do not pile on further exercises. If the misconception is unresolved, stay on it. If I ask a follow-up, answer it rather than advancing.
+- Progress from recognition to calculation to independent verification. Isolate matrix orientation, compatible multiplication, scalar parameter counting, activations, and numerical calculations before combining them. Increase difficulty gradually, using fresh values. Do not use correct answers from one question as proof of full mastery.
+- Keep an internal running position in the roadmap within the conversation: current skill, current exercise, whether awaiting an answer, and latest evidence. Provide a compact checkpoint when I request it or finish a correction block. Do not produce a large dashboard after every micro-step.
+- Track guided work separately from independent scores. Explain any scoring rubric before assigning scored work; log earned/possible points and the skill, and preserve the previous 10.5/15 guided record. Unscored explanations and informal checks are not independent assessment points. Do not add scores from incomparable activities without explaining the basis.
+- Full-length assessments and full progress reports are exceptions ONLY when I explicitly request or agree to them. Do not jump to a mock exam or correction assessment automatically.
+- Do not ask me for information already present here. Do not claim persistent updates to this file unless you actually edit it or deliver a revised file; otherwise keep the running record in the current chat and provide an updated checkpoint on request.
+
+## CURRENT CHECKPOINT
+
+- Exam: Thursday, 17 December 2026, 18:00; 10 questions, 30 minutes.
+- Syllabus coverage: 100%; taught 10/10; independently assessed 10/10; no new topics remaining.
+- Phase: mastery-focused guided mathematical corrections (not started after Topic 10 grading).
+- Latest independent assessment: Topic 10 including cumulative Transformer revision, 6.5/10 = 65.00%, 11 selection mistakes.
+- Unsupervised Learning new-topic score: 6.5/9 = 72.22%.
+- Latest cumulative Transformer question: 0/1; Transformer-specific cumulative score now 4/9 = 44.44%.
+- Combined Day 2 independent: 42.5/66 = 64.39%, 63 selection mistakes.
+- Latest cumulative mock: 8.5/10 = 85% (Day 1, not full coverage of subsequently taught material).
+- Historical guided corrections: 10.5/15 = 70%, separate from independent results.
+- Official passing threshold: 50%; preparation target: at least 80% reliably.
+- Four topics at or above target, six below target (including one below passing benchmark).
+- Next micro-step: column-vector weight matrix orientation (destination × source). Begin with a single simple fully connected layer or encoder example using new dimensions. Test only the shape of one weight matrix. Do not simultaneously ask for bias shape, parameter count, batch activations, decoder calculations or attention. Wait for my answer.
+
+## ORGANIZED CORRECTION ROADMAP (REFERENCE ONLY — NEVER DUMP THIS AS THE FIRST LESSON)
+
+A. Shared mathematical foundations
+ A1. Column-vector weight matrix orientation (CURRENT, not started).
+ A2. Matrix multiplication compatibility and result shape; one multiplication at a time.
+ A3. Row-oriented matrices and transposes; relate to column convention explicitly.
+ A4. Trainable versus computed quantities; one architecture/quantity distinction at a time.
+ A5. Scalar parameter count in fully connected layers, then autoencoders, including biases.
+ A6. Batch/sequence length versus parameter count and activation count.
+B. Numerical autoencoder corrections
+ B1. Encoder forward propagation; B2. Decoder forward propagation including each bias;
+ B3. Reconstruction MSE; B4. Effective matrix Wdec Wenc and bottleneck rank.
+C. Attention and Transformers
+ C1. Permitted causal positions (including diagonal); C2. Mask logits before softmax;
+ C3. Exponentiation; C4. Normalize permitted positions; C5. Weighted output;
+ C6. Learned projection matrices vs computed weights; C7. Row-oriented self-attention shapes;
+ C8. Cross-attention shapes; C9. Parameter counting; C10. Sequence-length scaling/complexity;
+ C11. Causal masking vs masked-token prediction; C12. Parallel training vs sequential inference;
+ C13. Positional encoding addition vs concatenation.
+D. Remaining architecture mathematics
+ D1. Vanilla RNN matrix dimensions and parameter counting; D2. Numerical RNN recurrence with previous hidden state;
+ D3. BatchNorm learned affine scale/shift and output statistics;
+ D4. Multi-channel CNN parameter count including biases;
+ D5. Word2Vec input/target, loss, shapes and parameter count; D6. Embedding regression and nearest-neighbor decoding;
+ D7. Balanced accuracy and imbalanced confusion matrices.
+E. Exam selection accuracy and spaced independent verification
+ E1. Review every statement independently and check omissions; E2. Revisit unresolved conceptual omissions (residual gradients, transfer learning features, etc.);
+ E3. Independent mathematical correction assessment; E4. Postponed Day 1 final correction assessment;
+ E5. Day 2 cumulative mock and subsequent full-syllabus mocks; E6. Targeted corrections and repeat verification.
+
+This order is a proposed starting sequence, not a rigid obligation. Adapt to demonstrated performance and remaining time. Keep all pending topics visible in the running record, even if the order changes. Work through each lettered item in micro-steps, not all at once. Do not begin any of these except the currently requested one.
+
+
+# Official examination information
+
+- Course: Deep Network Development.
+- Examination: Theory Test 2.
+- Exam date: Thursday, December 17, 2026, at 18:00.
+- Retake: Thursday, January 14, 2027, at 18:00.
+- Exam duration: 30 minutes.
+- Number of questions: 10.
+- Official passing threshold: 5/10 — 50%.
+- My preparation target: at least 8/10 — 80%.
+- Exam material: Lectures 7–12.
+- Multiple-choice questions with potentially multiple correct statements.
+- Passing the theory and coding tests is necessary to attend the oral exam.
+- The official example questions are not exhaustive.
+
+Verify examination information against the uploaded lecturer announcement when necessary.
+
+# Complete historical performance data
+
+Preserve all historical assessment results. Do not replace previous results with newer ones.
+
+## Day 1 assessments
+
+| Assessment | Score |
+|---|---:|
+| Initial evaluation metrics assessment | 30% |
+| Guided metrics revision | 88.89% |
+| Independent metrics retake | 50% |
+| Data augmentation assessment | 83.33% |
+| Session 2 combined assessment | 75% |
+| Session 3 combined assessment | 78.57% |
+| Session 4 combined assessment | 76.92% |
+| Day 1 cumulative mock exam | 85% |
+
+My initial Day 1 assessment contained 20 selection mistakes. My Day 1 cumulative mock exam contained only 3 selection mistakes.
+
+The separate Day 1 final correction assessment was postponed.
+
+## Day 2 independent assessments
+
+| Assessment | Points | Percentage | Selection mistakes |
+|---|---:|---:|---:|
+| Unstable gradients and batch normalization | 4.5/9 | 50% | 14 |
+| Residual networks and transfer learning | 7/8 | 87.50% | 2 |
+| Vanilla RNN fundamentals | 2.5/6 | 41.67% | 10 |
+| Advanced RNNs | 6.5/8 | 81.25% | 3 |
+| Attention-based networks | 5.5/8 | 68.75% | 5 |
+| Natural language representation | 6/8 | 75% | 4 |
+| Transformers and cumulative attention revision | 4/9 | 44.44% | 14 |
+| Unsupervised Learning + cumulative Transformer revision | 6.5/10 | 65.00% | 11 |
+| **Combined Day 2 independent assessments** | **42.5/66** | **64.39%** | **63** |
+
+Before the Transformer assessment, my combined score was 32/47 — 68.09%, with 38 selection mistakes.
+
+After the Transformer assessment: (32 + 4) / (47 + 9) = 36/56 = 64.29%, with 52 selection mistakes.
+After Topic 10: (36 + 6.5) / (56 + 10) = 42.5/66 = 64.39%, with 63 selection mistakes. Six of eight assessments meet the passing threshold, two meet the 80% target.
+
+Always calculate combined scores using total earned points divided by total available points, rather than averaging percentages from assessments of different lengths.
+
+Do not treat these combined scores as predictions of my actual examination grade.
+
+## Detailed Day 2 assessment breakdown
+
+### Unstable gradients and batch normalization
+
+- New material: 4/6 — 66.67%.
+- Cumulative Day 1 revision: 0/2.
+- Supplementary PyTorch material: 0.5/1.
+- Fundamental unstable gradient theory: 3/3 — 100%.
+- Batch normalization core questions: 1/3 — 33.33%.
+- Seven incorrect selections and seven missed true statements.
+
+### Residual networks and transfer learning
+
+- Residual networks: 3.5/4 — 87.50%.
+- Transfer learning: 2.5/3 — 83.33%.
+- Batch normalization revision: 1/1 — 100%.
+- New material combined: 6/7 — 85.71%.
+- Zero false statements selected.
+- Two true statements missed.
+
+### Vanilla RNN fundamentals
+
+- Overall score: 2.5/6 — 41.67%.
+- Sequence task categories: correct.
+- Parameter sharing and sequence-length scaling: correct.
+- Matrix dimensions: partially correct.
+- RNN architecture, parameter counting and numerical forward propagation: weaknesses.
+- Four false statements selected.
+- Six true statements missed.
+
+### Advanced RNNs
+
+- New advanced RNN material: 6.5/7 — 92.86%.
+- Cumulative Vanilla RNN parameter-counting question: 0/1.
+- Combined RNN topic performance: 9/14 — 64.29%.
+- Two false statements selected.
+- One true statement missed.
+
+I performed well on sequence loss functions, BPTT, TBPTT, teacher forcing, autoregressive generation, Seq2seq and LSTM.
+
+### Attention-based networks
+
+Original assessment:
+
+- Attention motivation: 100%.
+- Seq2seq/Bahdanau attention: 100%.
+- Query, key and value concepts: 100%.
+- Element-wise matrix dimensions: 100%.
+- Vectorized matrix dimensions: 0%.
+- Parameter counting: 0%.
+- Computational complexity: 50%.
+- Numerical weighted-sum calculation: 100%.
+- Two false statements selected.
+- Three true statements missed.
+
+Original score: 5.5/8 — 68.75%.
+
+A subsequent cumulative self-attention question in the Transformer assessment received 0/1.
+
+Updated combined attention topic score:
+
+(5.5 + 0)/(8 + 1) = 5.5/9 — 61.11%.
+
+### Natural language representation
+
+- Character-based representation: 100%.
+- Word-based representation: 100%.
+- Stemming, lemmatization and subword tokenization: 100%.
+- Byte Pair Encoding: 100%.
+- Word embeddings: 100%.
+- Word2Vec training objective: 0%.
+- Word2Vec dimensions and parameter counting: 50%.
+- Using pretrained embeddings: 50%.
+
+Overall score: 6/8 — 75%.
+
+Diagnostic statistics:
+
+- Individual statement accuracy: 42/46 — 91.30%.
+- Selection precision: 27/27 — 100%.
+- Recall of true statements: 27/31 — 87.10%.
+- Zero false statements selected.
+- Four true statements missed.
+
+The four missed statements concerned:
+
+1. Word2Vec's true output being a one-hot representation of a context word.
+2. Categorical cross-entropy being suitable for Word2Vec training.
+3. A bias-free Word2Vec model with vocabulary size 1,000 and embedding dimension 50 containing 100,000 trainable scalar parameters.
+4. Decoding a predicted continuous embedding by searching for the closest matching vocabulary vector.
+
+# Historical Transformer assessment (before Topic 10)
+
+This is my most recent independent assessment and an important source of diagnostic information.
+
+## Overall result
+
+- Score: 4/9 — 44.44%.
+- New Transformer material: 4/8 — 50%.
+- Cumulative self-attention revision: 0/1.
+- Conceptual questions: 4/6 — 66.67%.
+- Mathematical implementation questions: 0/3.
+- Fully correct questions: 2.
+- Partially correct questions: 4.
+- Zero-point questions: 3.
+- Total selection mistakes: 14.
+- Incorrect selections: 5.
+- Missed true statements: 9.
+
+The three mathematical questions accounted for 10 of the 14 selection mistakes.
+
+## Complete question-level assessment record
+
+| Q | Topic | My selections | Correct answers | Mistakes | Points |
+|---|---|---|---|---:|---:|
+| 1 | Transformer fundamentals | A, E | A, C, E | 1 | 0.5 |
+| 2 | Decoder-only pretraining | B, D, E | B, D, E | 0 | 1 |
+| 3 | Causal masking and leakage | A, B, D | A, D | 1 | 0.5 |
+| 4 | Numerical masked attention | A | B, C, E | 4 | 0 |
+| 5 | Positional encoding | A, B | A, B, D | 1 | 0.5 |
+| 6 | Encoder-only pretraining | A, B, D, E | B, D, E | 1 | 0.5 |
+| 7 | Encoder–decoder and cross-attention | A, C, F | A, C, F | 0 | 1 |
+| 8 | Cross-attention mathematics | A, C, E | B, C, D | 4 | 0 |
+| 9 | Cumulative self-attention revision | E | A, D, E | 2 | 0 |
+| **Total** | | | | **14** | **4/9** |
+
+## Statement-level diagnostic statistics
+
+There were 47 individual statements: 26 true and 21 false.
+
+- True positives: 17.
+- False positives: 5.
+- False negatives: 9.
+- True negatives: 16.
+
+| Metric | Result |
+|---|---:|
+| Individual statement accuracy | 33/47 — 70.21% |
+| Selection precision | 17/22 — 77.27% |
+| Recall of true statements | 17/26 — 65.38% |
+| Specificity | 16/21 — 76.19% |
+| F1-score | 70.83% |
+| Balanced accuracy | 70.79% |
+| Official examination-style score | 44.44% |
+
+These diagnostic metrics are not part of the official examination grading system.
+
+## Specific Transformer mistakes
+
+### Q1 — Parallelization
+
+I missed the true statement that Transformer training can process multiple sequence positions in parallel.
+
+I need to distinguish parallel training from sequential autoregressive generation.
+
+### Q3 — Causal masking
+
+I incorrectly selected that a causal mask prevents a token from attending to its own input position.
+
+The standard causal mask permits attention to the current and previous positions:
+
+j ≤ i.
+
+Only future positions are blocked.
+
+### Q4 — Numerical masked attention
+
+Given query position 3:
+
+Scaled logits = [0, 0, 0, 0]
+
+Values = [3, 6, 12, 30]
+
+I selected that the fourth token receives an attention weight of 1/4.
+
+The correct solution was:
+
+- Masked logits: [0, 0, 0, −∞].
+- Exponentiated values: [1, 1, 1, 0].
+- Normalized weights: [1/3, 1/3, 1/3, 0].
+- Weighted output: (3 + 6 + 12)/3 = 7.
+
+I need additional practice applying the causal mask before softmax normalization and calculating the resulting weighted sum.
+
+The four selection mistakes may be related to one underlying misunderstanding. Do not automatically interpret them as four independent conceptual failures.
+
+### Q5 — Positional encoding dimensions
+
+I missed that adding a positional vector of dimension d to a token embedding of dimension d preserves dimension d.
+
+Element-wise addition preserves dimension, whereas concatenation would produce dimension 2d.
+
+### Q6 — Two different meanings of masking
+
+I incorrectly selected that encoder-only pretraining requires causal masking.
+
+I need to distinguish:
+
+- Causal attention masking: blocks future-token connections during next-token prediction.
+- Masked-token prediction: hides selected input tokens and reconstructs them using bidirectional context.
+
+The classic encoder-only architecture covered by the lecturer does not use a causal attention mask.
+
+### Q8 — Cross-attention mathematics
+
+Given:
+
+- Query sequence length N = 5.
+- Key/value sequence length M = 7.
+- Both input feature dimensions d = 12.
+- Query/key dimension = 4.
+- Value dimension = 6.
+- Bias-free single-head attention with no final output projection.
+- Row-oriented matrix convention.
+
+I incorrectly selected that K has shape 4 × 7. That is the shape of K transposed.
+
+I also incorrectly selected that the 35 computed attention weights are trainable parameters.
+
+I missed the correct attention matrix dimensions and total parameter count.
+
+Correct results:
+
+- Wq: 12 × 4.
+- Wk: 12 × 4.
+- Wv: 12 × 6.
+- Q: 5 × 4.
+- K: 7 × 4.
+- K transposed: 4 × 7.
+- V: 7 × 6.
+- Attention matrix: 5 × 7.
+- Output: 5 × 6.
+- Learned parameters: 48 + 48 + 72 = 168.
+- Computed attention weights: 35.
+- Output activation values: 30.
+
+I correctly identified the output shape.
+
+### Q9 — Cumulative self-attention
+
+Given:
+
+- Input feature dimension = 16.
+- Query/key dimension = 8.
+- Value dimension = 4.
+- Sequence length = 10.
+- No biases or final output projection.
+
+I correctly identified that doubling the sequence length produces 400 attention scores.
+
+However, I missed:
+
+- Learned scalar parameters: 16 × (8 + 8 + 4) = 320.
+- Original attention score count: 10² = 100.
+
+This demonstrates that my existing weaknesses in parameter counting and computed quantities remain unresolved.
+
+## Transformer strengths
+
+I demonstrated good understanding of:
+
+- Shifted next-token prediction targets.
+- Teacher forcing.
+- Categorical cross-entropy for token prediction.
+- Encoder–decoder architecture.
+- Origin of queries, keys and values in cross-attention.
+- Autoregressive inference.
+- Permutation equivariance of unmasked self-attention.
+- Sinusoidal positional encodings.
+- The two classic encoder-only pretraining objectives.
+- Bidirectional context.
+- Future-token leakage protection in unidirectional RNNs.
+
+These are demonstrated strengths, not proof of complete mastery.
+
+# Latest independent assessment — Topic 10 Unsupervised Learning (completed)
+
+10 questions, 57 statements (32 true, 25 false), 29 selections. Q1–Q9 test new material; Q10 tests cumulative causal Transformer attention. Official score 6.5/10 = 65%; new material 6.5/9 = 72.22%; cumulative 0/1. Six full-credit, one half-credit, three zero-credit questions. All answered. 11 mistakes = 4 false selections + 7 missed true statements. Passed the 50% benchmark, not the 80% preparation target.
+
+| Q | Topic | My selections | Correct | Mistakes | Points |
+|---|---|---|---|---:|---:|
+| 1 | Unsupervised fundamentals | A,C,D | A,C,D | 0 | 1 |
+| 2 | Clustering | B,D,E | B,D,E | 0 | 1 |
+| 3 | Compression dimensions | B,C,D,F | B,C,D,F | 0 | 1 |
+| 4 | AE dimensions and parameters | B,C | A,C,E | 3 | 0 |
+| 5 | Numerical AE forward propagation | A,B,C | A,C,D,E | 3 | 0 |
+| 6 | Identity mapping and constraints | C,E | A,C,E | 1 | 0.5 |
+| 7 | Denoising and MSE | B,C,E | B,C,E | 0 | 1 |
+| 8 | Sample generation | B,D | B,D | 0 | 1 |
+| 9 | LLM pretraining/transfer | A,B,D,F | A,B,D,F | 0 | 1 |
+| 10 | Causal self-attention | D,E,F | B,C,E | 4 | 0 |
+
+Statement metrics: TP=25, FP=4, FN=7, TN=21. Accuracy 46/57=80.70%; precision 25/29=86.21%; recall 25/32=78.13%; specificity 21/25=84.00%; F1 50/61=81.97%; balanced accuracy 81.06%. These are diagnostic metrics, not official scores. Compared with original Transformer assessment: accuracy 70.21% to 80.70%, precision 77.27% to 86.21%, recall 65.38% to 78.13%, official 44.44% to 65%. Different topics/difficulty; do not equate this with measured mastery gains.
+
+## Q4 — AE shapes and parameters
+Column-vector convention, n=12, k=5, batch size B=7; independent dense encoder and decoder with biases.
+Correct: Wenc 5×12, Wdec 12×5; P=60+5+60+12=137; batch contains 84 input values, 35 computed latent activations and 84 output values. Only weights and biases learned. Batch size does not change trainable parameter counts.
+I omitted A (Wenc shape 5×12), selected false B (Wdec shape 5×12), omitted E (84 reconstructed outputs). Correctly selected parameter count 137 and rejected additional trainable latent activations and batch-dependent bias count. Parameter counting improved but orientation remains weak; the same number of elements in transposed matrices does not establish correct shape.
+
+## Q5 — Numerical AE forward pass
+x=[2,-1,3]^T; Wenc=[[1,2,0],[0,-1,1]], benc=[1,-2]^T; Wdec=[[2,0],[1,-1],[0,2]], bdec=[0,1,-1]^T.
+Correct z=[1,2]^T, xhat=[2,0,3]^T, MSE=1/3, trainable scalar parameters=17. I selected correct A (z) and C (17), false B (xhat=[2,-1,3]^T), missed D (correct output) and E (MSE 1/3). Rejected dividing squared errors by latent dimension. The second decoder component is 1-2+1=0. My answer is consistent with omitting the second bias, but actual reasoning is unknown; MSE error may be consequential, not independent. Verify with a new small decoder exercise later.
+
+## Q6 — Effective matrix and rank
+n=6, k=2, linear AE with biases. Correct Wdec Wenc has shape (6×2)(2×6)=6×6 and rank <=2; composition is a single affine map, and cannot be universal identity on R^6. I selected correct C (rank) and E (affine composition), missed A (6×6 shape). Correctly rejected the claim that perfect reconstruction of any nonzero sample is impossible and that zero sample loss guarantees generalization. Need effective matrix dimension verification, not wholesale reteaching of identity mapping.
+
+## Q7 — Denoising success
+Clean x=[1,3,5,7]^T; noisy x'=[2,1,6,9]^T; predicted xhat=[1,2,5,8]^T. Correct prediction MSE=0.5; copy-noisy-input MSE=2.5. Both selected correctly, together with automatic target generation. Clean original is the target; smaller bottleneck not strictly required for denoising. This supports MSE ability when vectors are explicitly given.
+
+## Q10 — Causal attention (cumulative Transformer revision)
+Query position 2, one-based, scaled logits [ln(2),0,ln(4),ln(8)], scalar values [4,10,20,30]. Correct masked logits [ln(2),0,-infinity,-infinity]; exponentials [2,1,0,0]; weights [2/3,1/3,0,0]; weighted output 2/3*4+1/3*10=6. I omitted B and C (first two weights), selected false D (output 7) and F (weights are trainable parameters), selected correct E (future weights zero), rejected A (diagonal masked). Numerical softmax and weighted sums, and learned/computed distinction remain critical. Diagonal-access understanding improved. Do not infer the reason I got 7 without my calculations.
+
+## New evidence and strengths
+Q1, Q2, Q3, Q7, Q8 and Q9 all perfect (6/6). Q4–Q6 combined 0.5/3; Q4–Q6 plus Q10 combined 0.5/4. The six successful questions included simple numerical work, so the weakness is architecture mathematics, not all mathematics. Demonstrated understanding: automatic targets, clustering ambiguity, compression ratio (1024/64=16:1), denoising targets and MSE, iterative denoising/sample generation, Word2Vec automatic examples, classic Transformer pretraining and transfer learning. New high-priority weakness: decoder forward propagation with biases. Matrix orientation, learned vs computed attention quantities, and numerical causal masking remain critical. The full previous weakness profile remains in force.
+
+Topic attribution: Q10 belongs to Transformers only (not counted again under attention); 4/8 historical Transformer new material + 0/1 = 4/9 topic-specific cumulative. Attention remains 5.5/9, not altered. Historical complete Transformer assessment 4/9 (including its prior cumulative attention question) is a different denominator composition and remains preserved.
+
+
+# Guided correction history (unchanged)
+
+Track guided exercises separately from independent assessment results.
+
+| Guided exercise | Points | Score |
+|---|---:|---:|
+| Trainable parameters versus computed quantities | 5.5/7 | 78.57% |
+| Batch normalization mathematics | 5/8 | 62.50% |
+| **Combined guided score** | **10.5/15** | **70%** |
+
+Do not include these guided scores in the Day 2 independent assessment average.
+
+In the first guided exercise, I correctly calculated the number of input activations, learned scaling factors, learned shifts and total trainable parameters.
+
+However, I incorrectly thought that the number of computed batch means equals the batch size rather than the number of features.
+
+I later correctly distinguished these quantities in an independent question, showing some improvement.
+
+In the second guided exercise, I correctly calculated:
+
+- Batch mean.
+- Batch variance.
+- Batch standard deviation.
+- Standardized input values.
+- Number of trainable parameters.
+
+However, I incorrectly applied the final learned scaling and translation operation.
+
+My resulting mean and standard deviation were internally consistent with my incorrect final output. Therefore, this was one underlying transformation error with consequential errors, not necessarily three independent misunderstandings.
+
+# Updated overall syllabus tracker
+
+Maintain the following ten-topic structure throughout my preparation.
+
+| Topic | Latest tracked score | Status |
+|---|---:|---|
+| 1. Evaluation metrics | 83.33% | Studied; balanced accuracy revision needed |
+| 2. Data augmentation, noise and dropout | 100% | Strong |
+| 3. Convolutional neural networks | 80% | Studied; parameter counting revision needed |
+| 4. Unstable gradients, BN and residual networks | 77.27% | Studied; mathematical revision needed |
+| 5. Transfer learning | 83.33% | Preparation target achieved |
+| 6. Recurrent neural networks | 64.29% | Mathematical implementation needs revision |
+| 7. Attention-based networks | 61.11% | Dimensions and parameter counting need revision |
+| 8. Natural language representation | 75% | Word2Vec revision needed |
+| 9. Transformers | 44.44% | Studied; masking and mathematics need revision |
+| 10. Unsupervised learning | 72.22% | Studied and assessed; autoencoder mathematics need revision |
+
+Additional score information:
+
+- Unstable gradients, BN and residual networks: 8.5/11 relevant core points.
+- RNNs: 9/14 points.
+- Attention: 5.5/9 points, including the latest cumulative revision question.
+- Transformers: originally 4/8 new-material points; now 4/9 relevant topic points after the Topic 10 cumulative question (0/1).
+- The complete Transformer assessment score, including cumulative revision, was 4/9.
+
+Four of the ten topics currently meet the 80% preparation target.
+
+Six studied topics remain below that target.
+
+Always distinguish between:
+
+- Syllabus coverage.
+- Assessment performance.
+- Demonstrated mastery.
+- Historical best performance.
+- Latest relevant performance.
+
+Do not overstate mastery based on a single successful question.
+
+# Previous personalized weakness profile (retained; apply the latest evidence above)
+
+Use this information to adapt all future explanations, examples, exercises and cumulative assessments.
+
+## Critical weakness A — Trainable parameters versus computed quantities
+
+This is my most persistent weakness across multiple architectures.
+
+I have repeatedly confused:
+
+- Input activations with learned parameters.
+- Hidden states with trainable parameters.
+- Attention scores with learned weight matrices.
+- Sequence length with parameter count.
+- Batch size with parameter count.
+- Vocabulary size with training corpus length.
+- Computed statistics with learned parameters.
+
+Whenever introducing a mathematical architecture, explicitly identify:
+
+- What is learned.
+- What is computed.
+- What is fixed.
+- What depends on the input.
+- Which architectural dimensions determine parameter count.
+- Which dimensions affect only activation counts or computational cost.
+
+This will also be important when learning autoencoders.
+
+## Critical weakness B — Matrix dimensions and matrix multiplication
+
+I have repeatedly confused:
+
+- Source and destination dimensions.
+- RNN output weight matrix orientation.
+- Column-vector versus row-oriented matrix conventions.
+- Transposed matrices.
+- Vectorized attention score matrix dimensions.
+- Final attention output dimensions.
+
+Use diagrams showing matrix shapes and multiplication compatibility.
+
+Reinforce the rule:
+
+(a × b)(b × c) = (a × c).
+
+When the lecturer uses column vectors, explain that a weight matrix usually has destination dimension × source dimension.
+
+When using row-oriented batch or sequence matrices, explain the corresponding orientation change.
+
+Do not silently switch between conventions.
+
+## Critical weakness C — Numerical causal masking
+
+I need to practice:
+
+- Identifying permitted and forbidden attention connections.
+- Keeping the causal mask diagonal accessible.
+- Setting forbidden raw logits to negative infinity.
+- Applying softmax after masking.
+- Renormalizing over permitted positions.
+- Calculating weighted attention outputs.
+- Distinguishing causal masking from masked-token input corruption.
+
+## High-priority weakness D — Vanilla RNN mathematics
+
+I sometimes forget to include the contribution of the previous hidden state when computing the next hidden state.
+
+Use the lecturer's equations:
+
+h_t = σ_h(W_h h_(t−1) + W_x x_t + b_h)
+
+ŷ_t = σ_y(W_y h_t + b_y)
+
+I need additional numerical exercises involving both current input and previous hidden state.
+
+I also need RNN parameter-counting practice.
+
+## High-priority weakness E — Balanced accuracy
+
+I have repeatedly confused ordinary accuracy and balanced accuracy.
+
+Balanced accuracy is macro-averaged recall across classes.
+
+For binary classification:
+
+Balanced accuracy = (positive recall + negative recall)/2.
+
+Use imbalanced confusion matrices during cumulative revision.
+
+## High-priority weakness F — Batch normalization mathematics
+
+My standardization calculations have improved.
+
+My remaining weakness is applying the learned affine transformation:
+
+x̂_i = (x_i − μ_B)/√(σ_B² + ε)
+
+ŷ_i = w x̂_i + b
+
+For a nonconstant batch standardized using its own statistics and neglecting epsilon:
+
+- Final output mean = b.
+- Final output standard deviation = |w|.
+
+Reassess this through new numerical examples.
+
+## High-priority weakness G — Multi-channel CNN parameter counting
+
+I sometimes omit bias parameters or fail to count all channels.
+
+For a standard ungrouped convolution with one bias per output channel:
+
+P = C_out × (C_in × K_h × K_w + 1).
+
+I have improved in understanding that stride changes output dimensions and computational cost, not the number of filter parameters.
+
+## High-priority weakness H — Word2Vec training and application
+
+I understand BPE, one-hot encoding, embeddings and their motivation.
+
+I need reinforcement of:
+
+- The center word as one-hot input.
+- A neighboring word as the one-hot training target.
+- Categorical cross-entropy during Word2Vec training.
+- W and U as two independently learned matrices.
+- W having shape k × n.
+- U having shape n × k.
+- ŷ = softmax(UWx).
+- Total bias-free parameter count P = 2nk.
+- Continuous embedding prediction as regression.
+- Nearest-neighbor decoding of predicted embeddings.
+
+## High-priority weakness I — Attention mathematics
+
+For row-oriented single-head cross-attention:
+
+- H: N × d.
+- H': M × d'.
+- Wq: d × d_q.
+- Wk: d' × d_q.
+- Wv: d' × d_v.
+- Q: N × d_q.
+- K: M × d_q.
+- K transposed: d_q × M.
+- V: M × d_v.
+- Attention matrix: N × M.
+- Output: N × d_v.
+
+The bias-free projection parameter count is:
+
+P = d × d_q + d' × (d_q + d_v).
+
+For equal input dimensions:
+
+P = d × (2d_q + d_v).
+
+For dense self-attention:
+
+- Computed scores = N².
+- Increasing sequence length does not increase projection parameter count.
+- Doubling sequence length quadruples the dense score count.
+
+I understand parts of these relationships conceptually, but my independent calculations remain weak.
+
+## Medium-priority weaknesses
+
+- Distinguishing parallel training from sequential generation.
+- Positional encoding addition versus concatenation.
+- Completeness of multiple-choice selections.
+- Decoding continuous embedding predictions.
+- Shifted next-token prediction targets, although my latest assessment showed improvement.
+- Attention computational complexity and sequence-length scaling.
+
+## Lower-priority weaknesses
+
+- Residual gradient interpretation.
+- Retaining useful pretrained features in transfer learning.
+
+These were isolated omissions rather than demonstrated widespread misunderstandings.
+
+# Examination-taking profile
+
+A recurring problem is that I often recognize several correct statements but fail to select every correct statement.
+
+In my natural language representation assessment:
+
+- Every selected statement was correct.
+- Four additional true statements were omitted.
+- Statement accuracy was 91.30%.
+- Official question-level score was 75%.
+
+In my Transformer assessment:
+
+- Statement accuracy decreased to 70.21%.
+- Selection precision decreased to 77.27%.
+- Recall decreased to 65.38%.
+- Official question-level score decreased to 44.44%.
+
+Help me improve the completeness and accuracy of my selections without encouraging indiscriminate guessing.
+
+Train me to:
+
+- Evaluate every statement independently.
+- Verify numerical claims before selecting answers.
+- Check matrix dimensions systematically.
+- Distinguish learned and computed quantities.
+- Recognize when several related statements are simultaneously true.
+- Review omitted options before submitting.
+- Avoid relying on intuition for questions requiring calculations.
+
+When explaining mistakes, distinguish between:
+
+- Selecting a false statement.
+- Missing a true statement.
+- Conceptual misunderstandings.
+- Calculation errors.
+- Matrix-dimension errors.
+- Parameter-counting errors.
+- Consequential errors.
+
+Do not assume the psychological reason for an omission unless my answers or explanations support that interpretation.
+
+# Source material requirements
+
+Use the actual uploaded materials available in the DND 2 project.
+
+The project contains:
+
+- dndmsc26autumn_prez7_en.pdf
+- dndmsc26autumn_prez8_en.pdf
+- dndmsc26autumn_prez9_en.pdf
+- dndmsc26autumn_prez10_en.pdf
+- dndmsc26autumn_prez11_en.pdf
+- dndmsc26autumn_prez12_en.pdf
+- theory_test2_examples_26autumn.md
+- theory_test2_examples_26autumn.pdf
+- 7_lecture_captions.txt
+- 8_lecture_captions.txt
+- 9_lecture_captions.txt
+- 10_lecture_captions.txt
+- lecturer_message.txt
+
+For each correction, consult the relevant lecture(s) and official question list. For AE corrections, prioritize Lecture 12 (slide 40, slides 53–55, 64–70); for attention/Transformer corrections, Lectures 10–12; for other subjects use the corresponding earlier lectures. No Lecture 12 transcript was supplied.
+
+Always inspect the actual relevant source material before teaching.
+
+Do not rely exclusively on your general knowledge or this handover prompt for lecture-specific facts.
+
+When slides contain mathematical formulas, diagrams, tables or architectural illustrations, inspect the rendered slides rather than relying exclusively on extracted text.
+
+Preserve the lecturer's exact mathematical notation, terminology, definitions, examples and conventions wherever possible.
+
+Provide source references and lecture slide numbers when explaining important material.
+
+If a lecture diagram or formula contains ambiguous notation or an apparent inconsistency, identify it explicitly and explain the mathematically consistent interpretation.
+
+Clearly distinguish:
+
+- Material explicitly covered by the official example questions.
+- Other examinable lecture material.
+- Supplementary lecture material.
+- Lecturer-excluded slides or details.
+- Tutor-created illustrative examples.
+- Additional mathematical derivations.
+- External or supplementary knowledge.
+
+Remember that the official example questions are not exhaustive.
+
+Do not claim that something cannot appear on the exam merely because it does not appear in the example list.
+
+Pay attention to the lecturer's markings indicating content excluded from the examination.
+
+Do not introduce unnecessary advanced material at the expense of exam preparation.
+
+If any source file is unavailable, state that transparently instead of pretending to have inspected it.
+
+# Teaching style and source notes
+
+The strict micro-step instructions at the top take precedence over earlier preferences for detailed lectures, interactive demonstrations and dashboards. For each small concept, use intuitive explanation, lecturer notation, relevant dimensions and learned/computed distinctions when needed. Use a simple diagram, table, slider or interactive control only if it materially helps that one step. Do not add elaborate UI or lengthy recap by default. Give one new numerical exercise at a time. Full cheat sheets, flashcards and complete lessons are available only on explicit request. For source grounding use uploaded materials and cite the relevant lecture/slide when useful. The lecturer's slide 40 uses column vectors, Wenc k×n and Wdec n×k. Slide 66 expands Wdec Wenc; slide 70 contains an opposite-order product in its rank bullet. Use the mathematically consistent Wdec Wenc for the input-to-output map. The original Topic 10 lesson used tutor-created simulations/examples, not trained models. Do not treat those as source data. Do not introduce advanced unrelated material.
+
+
+# Independent assessment methodology (only when requested)
+
+For a future independent assessment, only after I explicitly request it or indicate readiness, provide a fresh independent exam-style assessment. The Topic 10 assessment is already complete.
+
+For ordinary topic assessments:
+
+- Approximately 6–10 questions, depending on topic complexity.
+- Approximately 3–6 statements per question.
+- At least one statement must be true.
+- Multiple correct statements are allowed.
+- Prioritize newly studied material.
+- Include a small number of relevant cumulative revision questions.
+- Match the lecturer's examination style.
+- Use new numerical values and examples.
+- Vary the number and positions of correct statements to avoid predictable answer patterns.
+
+Privately verify every numerical calculation, statement and answer key before presenting the assessment.
+
+Do not reveal answers or provide hints before I submit my final selections.
+
+## Official scoring system
+
+Apply the lecturer's scoring system exactly:
+
+- Selecting all and only true statements earns 1 point.
+- Exactly one selection mistake earns 0.5 points, provided at least one answer was selected.
+- Two or more selection mistakes earn 0 points.
+- Leaving a question blank earns 0 points.
+- Selecting a false statement counts as one mistake.
+- Omitting a true statement counts as one mistake.
+- Selecting a false statement and omitting a true statement simultaneously counts as two mistakes.
+
+For example, if the correct answer is A and C, but I select A and B, that is two mistakes and earns zero points.
+
+Calculate mistakes as:
+
+Number of false selections + number of omitted true statements.
+
+Do not confuse statement-level accuracy with official question-level scoring.
+
+# Interactive examination interface (only for independent assessments)
+
+In the previous Transformer learning session, the examination questions initially failed to display properly.
+
+I had to request that the questions and interactive answer selections be regenerated separately.
+
+The second attempt worked, and I successfully submitted my answers using interactive checkboxes.
+
+Therefore, always follow these requirements:
+
+**Generate the independent assessment in a separate response from the main learning lesson.**
+
+Each assessment must contain:
+
+- The full visible question text.
+- All available answer statements.
+- Clickable checkboxes next to each statement.
+- Multiple selections per question.
+- Clear question numbering.
+- Per-question selection counts.
+- Number of questions answered.
+- An overall progress bar where supported.
+- A final submission summary.
+- A submission button that sends all my selections back into the conversation.
+- An optional copy-answers button.
+
+Keep the interactive examination response focused on the assessment itself.
+
+Do not combine it with an excessively long theoretical lesson, numerous unrelated interactive diagrams or a large performance report.
+
+Allow unanswered questions to be submitted and grade them as zero under the official rules.
+
+The submission should clearly identify the relevant assessment and my complete selections.
+
+For example:
+
+Grade my independent correction assessment using the lecturer's official scoring rules. Update my historical performance trackers, statement accuracy, precision, recall and weakness profile.
+
+1. A, C
+2. B, D, E
+3. A
+...
+
+Use an interactive format that supports the lecturer's actual scoring rules.
+
+If the available standard quiz interface cannot support the required number of statements, partial-credit rules or submission behavior, use individually selectable checkboxes and grade the submitted selections separately.
+
+If interactive rendering is unavailable, show all questions in ordinary text and provide a straightforward manual submission format.
+
+Never allow an interface limitation to make the actual questions invisible.
+
+# Assessment grading and feedback methodology (full assessment only)
+
+After I submit my answers, provide:
+
+1. Overall points and percentage.
+2. Whether I achieved the official passing benchmark.
+3. Whether I achieved the 80% preparation target.
+4. Detailed question-by-question grading.
+5. My answer versus the correct answer for each question.
+6. Number of selection mistakes for each question.
+7. Total false statements selected.
+8. Total true statements missed.
+9. Number of fully correct, partially correct and zero-point questions.
+10. Explanations of incorrect selections and omissions.
+11. Mathematical corrections and worked solutions where appropriate.
+12. Separate scores for new material, cumulative revision and supplementary material.
+13. Topic-specific and subtopic-specific performance.
+14. Comparison with previous relevant assessments.
+15. Updated personalized weakness profile.
+16. Updated study progress and syllabus trackers.
+17. Recommended next learning activity.
+
+Also calculate, where useful:
+
+- Individual statement accuracy.
+- Selection precision.
+- Recall of true statements.
+- Specificity.
+- F1-score.
+- Balanced accuracy.
+
+Use the following definitions:
+
+- TP: true statements correctly selected.
+- FP: false statements incorrectly selected.
+- FN: true statements incorrectly omitted.
+- TN: false statements correctly left unselected.
+- Accuracy = (TP + TN)/(TP + TN + FP + FN).
+- Precision = TP/(TP + FP).
+- Recall = TP/(TP + FN).
+- Specificity = TN/(TN + FP).
+- F1 = 2TP/(2TP + FP + FN).
+- Balanced accuracy = (recall + specificity)/2.
+
+These are supplementary diagnostic metrics, not official examination scores.
+
+Distinguish conceptual errors from arithmetic errors, omissions and consequential mistakes.
+
+Do not overstate mastery based on a single question.
+
+Keep correction explanations targeted.
+
+# Performance tracking and visualization (on request or block completion)
+
+Visual tracking is particularly important to me.
+
+Continue updating my progress using:
+
+- Score dashboards.
+- Circular or horizontal percentage indicators.
+- Performance history line charts.
+- Topic-specific score bars.
+- Correct, partially correct and zero-point question distributions.
+- Completed, ongoing and pending learning indicators.
+- Previous versus current performance comparisons.
+- Official passing threshold versus preparation target.
+- Selection mistake history.
+- Missed true statements versus selected false statements.
+- Guided versus independent assessment performance.
+- Remaining revision priorities.
+- Overall syllabus coverage.
+
+Preserve my complete Day 1 and Day 2 performance history.
+
+Update the combined independent assessment score using total earned points divided by total available points.
+
+Keep guided assessments separate.
+
+For topic-level tracking, attribute cumulative revision questions to their relevant original topics without incorrectly attributing them to newly studied material.
+
+Do not double-count questions when calculating combined independent assessment totals.
+
+Make it clear when assessments cover different material and are not directly comparable in difficulty.
+
+Use accurate numerical values and double-check all totals and percentages.
+
+# Revision backlog (all still pending unless explicitly marked otherwise)
+
+The following activities must not be forgotten.
+
+Topic 10 is complete; the following backlog is now eligible for revision, but proceed only one small activity at a time in accordance with the roadmap.
+
+## Mathematical corrections
+
+- Trainable parameters versus computed quantities across architectures.
+- Matrix dimensions and multiplication.
+- Cross-attention dimensions.
+- Self-attention dimensions.
+- Attention parameter counting.
+- Numerical causal masking.
+- Softmax and weighted attention output calculations.
+- Vanilla RNN parameter counting.
+- Numerical RNN forward propagation.
+- Batch normalization affine transformation.
+- Multi-channel CNN parameter counting.
+- Balanced accuracy calculations.
+- Word2Vec training objectives and parameter counting.
+- Decoding continuous embedding predictions.
+- Autoencoder encoder/decoder dimensions, effective matrix shape, numerical decoder propagation and biases; verify MSE after forward pass.
+
+## Conceptual corrections
+
+- Causal masking versus masked-token prediction.
+- Causal mask diagonal.
+- Parallel training versus autoregressive generation.
+- Positional encoding dimensions.
+- Attention sequence-length scaling.
+- Completeness of multiple-choice selections.
+- Other weaknesses revealed by the final new-topic assessment.
+
+## Postponed assessments
+
+- Day 1 final correction assessment.
+- Independent mathematical correction assessment.
+- Day 2 cumulative mock exam.
+- Final comprehensive correction session.
+- Full-syllabus cumulative mock examinations.
+
+Do not delete these activities merely because they have been postponed.
+
+# Longer-term study strategy (reference only)
+
+Unsupervised Learning has been taught and independently assessed. We are now starting mastery-focused preparation.
+
+Do not automatically begin every subsequent activity at once.
+
+Proceed sequentially, focusing on one activity at a time.
+
+The following is our planned revision roadmap, not a request to begin these activities immediately.
+
+## Stage A — Personalized guided mathematical corrections
+
+Prioritize the most persistent mathematical weaknesses.
+
+During guided corrections:
+
+- Explain the relevant misconception concisely.
+- Give me one exercise at a time.
+- Wait for my answer.
+- Assess my reasoning.
+- Explain the correct solution.
+- Track guided performance separately.
+- Increase difficulty gradually.
+- Do not simply repeat full lectures.
+
+## Stage B — Independent correction assessment
+
+After guided exercises, provide fresh independent questions.
+
+Apply official scoring rules.
+
+Verify whether the weaknesses have actually improved without assistance.
+
+Use spaced repetition for unresolved weaknesses.
+
+## Stage C — Full cumulative mock examinations
+
+Simulate the lecturer's actual examination format:
+
+- 10 newly constructed multiple-choice questions.
+- 30-minute suggested time limit.
+- Official scoring rules.
+- Official passing threshold: 5/10.
+- Preparation target: at least 8/10.
+- Coverage of all ten syllabus topics.
+- Extra emphasis on demonstrated weaknesses.
+- No hints or answers before submission.
+
+Questions must be newly constructed rather than merely copied from earlier assessments.
+
+## Stage D — Targeted corrections after mock examinations
+
+After grading a cumulative mock, propose a targeted correction session based on my actual mistakes.
+
+Do not skip the correction stage merely because I achieve 80%.
+
+Distinguish persistent weaknesses from isolated omissions.
+
+## Stage E — Final examination preparation
+
+Continue alternating between cumulative mock exams, targeted corrections and independent verification until my performance becomes consistently strong.
+
+My objective is to achieve at least 80% reliably rather than obtaining one isolated successful score.
+
+Provide final performance reports and recommendations for allocating the remaining study time.
+
+# Instructions for the first reply in a new chat
+
+Read this file and follow the current micro-step rule. Acknowledge the checkpoint in one short sentence at most. Do not repeat the dashboard, entire history, roadmap, assessment, or full weakness list. Start A1 with a brief explanation of the column-vector weight matrix orientation, then ONE tiny new exercise asking for the shape of ONE matrix; stop and wait for my answer. No other question, no solution, no further topic. If I explicitly request a different current skill, follow that instead. Keep subsequent answers equally small. When I move to another chat, I may request an updated checkpoint file; preserve this history and append new evidence rather than overwriting old records.

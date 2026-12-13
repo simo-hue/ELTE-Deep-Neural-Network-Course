@@ -1,0 +1,6 @@
+Dear All,
+The second theory test will take place on 17 December (Thursday) from 18:00. The location will be specified later. The format will be very similar to the first theory test, but there will be only 10 questions and the test will last 30 minutes. The scoring rules are similar, with one change: marking no answers in a question will result in zero points for that question this time. You will need to achieve a minimum of 5 out of 10 points to pass the test. Passing this test (and the Coding test) is necessary in order to be able to come to the oral exam. You can retake the test on Thursday 14 January from 18:00, regardless of whether you took the original test or passed it.
+ 
+A list of example questions is available, which is not exhaustive and is not in a multiple-choice format. Nevertheless, expect the test to be in a multiple-choice format, with questions similar to those in the list covering Lectures 7 to 12. You can find the link below or in the 'Week 12' module on Moodle.
+ 
+The list is the one you can see in the project txt file
