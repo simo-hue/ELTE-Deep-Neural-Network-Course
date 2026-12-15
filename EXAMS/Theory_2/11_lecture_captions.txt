@@ -1,0 +1,3147 @@
+1
+00:00:01,439 --> 00:00:06,160
+Welcome to lecture number 11 of the Deep Network Development course.
+
+2
+00:00:06,160 --> 00:00:10,560
+Let's start with a quick recap as usual.
+
+3
+00:00:10,560 --> 00:00:14,720
+Two lectures ago we have introduced recurrent neural networks.
+
+4
+00:00:14,960 --> 00:00:22,240
+This was our first approach in the course for the handling of problems where variable length sequences were involved.
+
+5
+00:00:22,240 --> 00:00:29,119
+Such sequences could be on the input or the output, or sometimes they were on both.
+
+6
+00:00:29,120 --> 00:00:43,679
+Later, at the beginning of the previous lecture, however, we have seen that although recurrent neural networks are designed for the processing or production of sequential data, but they are not really ideal for this role.
+
+7
+00:00:43,679 --> 00:00:49,600
+They suffer from several problems that make them much less useful in practice.
+
+8
+00:00:49,600 --> 00:00:54,480
+First of all, we mentioned issues about their efficient implementation.
+
+9
+00:00:54,480 --> 00:01:04,719
+As they process time series in a sequential manner, one element at a time, a lot of sequential operations needs to be undertaken in a strict order.
+
+10
+00:01:04,719 --> 00:01:08,319
+And these operations usually involve small matrices.
+
+11
+00:01:08,320 --> 00:01:16,799
+This is more difficult to parallelize, especially when we are doing inference on a single sequence and we cannot even use batches.
+
+12
+00:01:17,120 --> 00:01:27,439
+Another problem with the sequential approach to time series processing is that there is no way to look back on previous elements once we already passed them.
+
+13
+00:01:27,439 --> 00:01:36,959
+At the processing of each element, we need to know exactly what part of the data in this element is important and what part is useless, what can be dropped.
+
+14
+00:01:36,960 --> 00:01:48,879
+We must decide what part of it we will keep and what we will drop at the time of the processing with no chance of going back later to this element to extract more information.
+
+15
+00:01:48,879 --> 00:01:56,399
+So we have to store all the important information about a variable length input sequence in a vector with a fixed size.
+
+16
+00:01:56,400 --> 00:02:01,359
+When producing the output, we need to work only from this fixed size vector.
+
+17
+00:02:01,359 --> 00:02:06,159
+We can say that this is a serious bottleneck of all types of recurrent neural networks.
+
+18
+00:02:06,159 --> 00:02:14,560
+Here we see the sequence-to-sequence architecture, of course, but this is a problem of other recurrent neural network architectures as well.
+
+19
+00:02:14,560 --> 00:02:18,320
+And finally, the third issue is about gradient scaling.
+
+20
+00:02:18,319 --> 00:02:26,960
+When we train neural networks with gradient descent, we always have to think about the scaling and the stability of gradients, then they are being backpropagated.
+
+21
+00:02:26,960 --> 00:02:35,039
+In the case of simple feed-forward neural networks, very deep networks with many layers, can suffer from such gradient scaling problems.
+
+22
+00:02:35,039 --> 00:02:40,960
+When we are working with recurrent neural networks, the main issue is usually the length of the sequence.
+
+23
+00:02:40,960 --> 00:02:49,359
+In them, each added time step behaves similarly to an extra layer from the aspect of gradient scaling.
+
+24
+00:02:49,840 --> 00:03:04,640
+So as deep networks can have gradient scaling or gradient instability problems when we are using many layers, similarly, recurrent neural networks can have the same problems when we are using very long sequence lengths.
+
+25
+00:03:04,640 --> 00:03:08,639
+Long backpropagation paths are a problem in both.
+
+26
+00:03:08,640 --> 00:03:20,080
+Last week we have briefly looked at one such variant of record and neural networks, the LSTM network, where the architecture had improved gradient scaling properties.
+
+27
+00:03:20,080 --> 00:03:32,079
+The problem was that even such LSTM type networks start to degrade in performance usually, when the length of the time series becomes more than 20, 30, or 40 elements.
+
+28
+00:03:32,080 --> 00:03:36,560
+So eventually we needed another approach.
+
+29
+00:03:36,560 --> 00:03:44,560
+The downsides of recurrent neural networks were addressed by attention-based models, which were introduced in 2014.
+
+30
+00:03:44,560 --> 00:03:50,880
+The first popular variant was relying on a modified sequence to sequence recurrent neural network.
+
+31
+00:03:50,879 --> 00:03:59,759
+The authors took apart the encoder and the decoder part, and in between they inserted the so-called attention mechanism.
+
+32
+00:03:59,759 --> 00:04:08,159
+The decoder in the classic sequence-to-sequence recurrent network could only work from HM, the last encoder representation.
+
+33
+00:04:08,159 --> 00:04:11,039
+The attention mechanism removed this limitation.
+
+34
+00:04:11,039 --> 00:04:21,360
+The decoder in each step of producing the output sequence could look back at any encoder representation, not just the last one.
+
+35
+00:04:21,360 --> 00:04:33,360
+However, the important thing about the attention mechanism is that this access to all encoder representation was not uniform, but first there was this F function.
+
+36
+00:04:33,360 --> 00:04:41,199
+This f function compared the previous decoder representation here, for example, h prime 1.
+
+37
+00:04:41,199 --> 00:04:51,920
+Generally, we can say h prime t minus 1 with all encoder representations age 1 to age m and estimated a score of importance.
+
+38
+00:04:51,920 --> 00:04:54,640
+This was the attention score.
+
+39
+00:04:54,639 --> 00:05:00,160
+The f function could be a network layer, multiple layers, for example.
+
+40
+00:05:00,160 --> 00:05:10,319
+Using these attention scores after a softmax normalization, the encoder representations were weighted and then added up.
+
+41
+00:05:10,319 --> 00:05:26,879
+So the resulting vector formed a weighted mixture of the encoder representation vectors, and in this mixing of course those encoder representations were present with a higher weight, which were found to be important in producing the current decoder representation.
+
+42
+00:05:26,879 --> 00:05:31,600
+We have seen examples for learned attention scores in a machine translation task.
+
+43
+00:05:31,600 --> 00:05:35,840
+English sentences were translated to French, word by word.
+
+44
+00:05:35,840 --> 00:05:50,879
+In this case, the train model estimated high attention scores for such anchor representations in each step which corresponded to the actual English translation of the French word which were needed to be generated on the output next.
+
+45
+00:05:50,879 --> 00:05:59,680
+For all other French English word pairs, the attention mechanism estimated low scores.
+
+46
+00:05:59,680 --> 00:06:15,439
+Of course, the F layer or layers which produced the attention scores, learned their parameters together with other parameters of the network during the end-to-end training of the network for, for example, machine translation.
+
+47
+00:06:16,160 --> 00:06:20,320
+So this attention mechanism is learned automatically implicitly.
+
+48
+00:06:20,319 --> 00:06:30,319
+There is no explicit control or human control over what is being learned here over what is considered important by the train network.
+
+49
+00:06:30,319 --> 00:06:35,520
+This mechanism is constructed and organized completely automatically.
+
+50
+00:06:35,519 --> 00:06:39,600
+It is not difficult to imagine how can this be learned automatically.
+
+51
+00:06:39,600 --> 00:06:45,840
+The mechanism controls and restricts information flow between the input and the output.
+
+52
+00:06:45,840 --> 00:06:54,399
+If low attention scores are mistakenly erroneously estimated for an input-output pair with some strong connection.
+
+53
+00:06:54,400 --> 00:07:15,280
+Simply, information that is required for the production of that output cannot flow through in this case, so the predicted output will be incorrect, loss will be high, and the minimization step for this loss would potentially push the attention mechanism in that direction to estimate a higher score next time for this pair of elements.
+
+54
+00:07:15,280 --> 00:07:27,280
+And due to this, next time it will allow a bit more information to flow between this input-output pair which are which have some relationship and it could perhaps improve the predictions.
+
+55
+00:07:27,280 --> 00:07:31,839
+This is how the attention mechanism can learn inside the network.
+
+56
+00:07:31,840 --> 00:07:38,560
+Another example for this sequence-to-sequence attention was solving an image captioning application.
+
+57
+00:07:38,560 --> 00:07:45,600
+This works very similarly, but the encoder in this case is a convolutional network producing heat maps.
+
+58
+00:07:45,519 --> 00:07:59,360
+The pixels of this low resolution heat map at the end of the convolutional part is interpreted as a long sequence simply by reordering the rows of this heat map matrix into a sequence.
+
+59
+00:07:59,360 --> 00:08:12,079
+The attention mechanism then can learn to focus on specific relevant parts of the image, the heat map, during the product production of each word in the output image caption.
+
+60
+00:08:12,720 --> 00:08:37,120
+The sequence to sequence attention allowed the processing of much longer sequences, and it could reveal relationships between words at a much larger distance than before This was due to the fact that long distances could be easily bridged in a single step now by the attention mechanism instead of just the sequential connections along the time series which were very long.
+
+61
+00:08:37,600 --> 00:08:44,720
+However, it soon became clear that a single attention based sequence to sequence network was very limited.
+
+62
+00:08:44,720 --> 00:08:50,399
+Because this mechanism could only connect two neural network parts, and that's it.
+
+63
+00:08:50,399 --> 00:08:59,600
+It was not possible to scale up this mechanism to perform various intermediate multiple processing steps.
+
+64
+00:08:59,600 --> 00:09:05,600
+An idea for an improvement of this model came three years later in twenty seventeen.
+
+65
+00:09:05,600 --> 00:09:15,680
+The attention mechanism could be revved into a neural network layer which could simply be used as part of any neural networks, and this new layer could be stagged.
+
+66
+00:09:16,000 --> 00:09:22,720
+Multiple such layers could be placed after each other to form a more complicated neural network.
+
+67
+00:09:22,720 --> 00:09:26,800
+This new layer was the self-attention layer.
+
+68
+00:09:26,800 --> 00:09:33,360
+In the original self-attention layer, the attention mechanism is a simple dot product.
+
+69
+00:09:33,360 --> 00:09:40,320
+This can compare two vectors for similarity, as we know more similar vectors tend to have a higher dot product.
+
+70
+00:09:40,320 --> 00:09:49,519
+Instead of comparing encoder and decoder representations, the attention mechanism is working on the elements of the same input sequence.
+
+71
+00:09:49,519 --> 00:09:56,399
+In the self-attention layer, first, three vectors are produced from each input element vector.
+
+72
+00:09:56,399 --> 00:10:00,000
+These three vectors are named query, key, and value.
+
+73
+00:10:00,000 --> 00:10:07,039
+They are produced by multiplying each of the input elements with three distinct parameter matrices.
+
+74
+00:10:07,279 --> 00:10:23,759
+Of course, the same three parameter matrices are used across the sequence, but as the input vectors have a different content, the result of the multiplication, the query key and value vectors will be different for each input element.
+
+75
+00:10:23,759 --> 00:10:27,920
+The attention mechanism then compares each query vector
+
+76
+00:10:29,360 --> 00:10:36,080
+with each key vector to produce an attention score for each possible pair.
+
+77
+00:10:36,080 --> 00:10:45,680
+Using these scores following a normalization, the value vectors are weighted and mixed to form the output vectors.
+
+78
+00:10:46,240 --> 00:10:51,519
+Another visualization of the same layer can be seen here now with vectorized operations.
+
+79
+00:10:51,519 --> 00:11:01,439
+It is important to remember that only learned parameters here are the three matrices which produce the query key and value vectors.
+
+80
+00:11:01,440 --> 00:11:04,800
+Okay, these grey boxes only.
+
+81
+00:11:04,800 --> 00:11:11,120
+Everything else here is a result of some other operations and is not learned directly.
+
+82
+00:11:11,279 --> 00:11:23,519
+As we have seen, the self-attention layer can be interpreted almost exactly as applying two fully connected layers on the inputs to produce the outputs.
+
+83
+00:11:23,519 --> 00:11:31,040
+First, the WV matrix is applied and then the normalized attention matrix is applied.
+
+84
+00:11:31,039 --> 00:11:33,759
+This is how we get the output.
+
+85
+00:11:33,759 --> 00:11:41,840
+However, the novelty in this approach, is that only the first mapping, the WV, is learned directly.
+
+86
+00:11:41,840 --> 00:11:48,879
+The other mapping, the attention matrix, is estimated from the content of the input.
+
+87
+00:11:48,879 --> 00:12:07,920
+So while in other types of layers the processing of data is performed directly with parameter matrices which are constant during inference, here one of the processing steps involves a mapping that is specifically created based on the content of the input vectors.
+
+88
+00:12:07,919 --> 00:12:16,079
+So we could say that one of the processing steps in a self-attention layer can dynamically adapt to the data.
+
+89
+00:12:16,560 --> 00:12:21,759
+Self-attention layers are the most important components of transformer networks.
+
+90
+00:12:21,759 --> 00:12:29,440
+Transformer networks are the family of neural networks that are used today as large language models.
+
+91
+00:12:29,440 --> 00:12:30,720
+Alright.
+
+92
+00:12:30,720 --> 00:12:35,040
+After this recap, we will continue with the topic of today's lecture.
+
+93
+00:12:35,039 --> 00:12:41,600
+We will first see a very basic and brief introduction into representing and handling natural languages.
+
+94
+00:12:41,759 --> 00:12:55,920
+And then we will also see the very basics of LLMs, large language models, other components of transformer networks besides the self-attention layer that we have learned last time.
+
+95
+00:12:55,920 --> 00:13:01,039
+During the previous lecture, we have seen two of the most basic ways to represent text.
+
+96
+00:13:01,039 --> 00:13:05,680
+One of them was the simple character based representation.
+
+97
+00:13:05,680 --> 00:13:13,920
+When this is used, text is represented as a sequence of characters and each character is encoded as a categorical vector.
+
+98
+00:13:13,920 --> 00:13:21,279
+If we are talking about input or target data, true data, then of course these, are one hot vectors.
+
+99
+00:13:21,279 --> 00:13:29,759
+When text is predicted this way, the model, for example, a neural network would predict a series of probability vectors.
+
+100
+00:13:29,759 --> 00:13:35,360
+So it is essentially solving a sequence of classification problems in this case.
+
+101
+00:13:35,360 --> 00:13:43,600
+We have already discussed why is a categorical representation better than encoding characters as single integers.
+
+102
+00:13:43,600 --> 00:13:47,279
+For example, we could use their S key codes.
+
+103
+00:13:47,279 --> 00:13:57,360
+If we use SCI codes to represent characters, we introduce an assumption for a natural ordering and non-uniform differences between the various characters.
+
+104
+00:13:57,360 --> 00:14:08,879
+So when input text to a neural network is encoded like this, then the network could assume that, for example, the character A is much closer to the character B in meaning than the character
+
+105
+00:14:09,680 --> 00:14:11,199
+character Z.
+
+106
+00:14:11,519 --> 00:14:28,160
+Also, when text is generated on the output in such ways, a regression-based approach would consider predicting a character B instead of true character A, a much smaller error because B is much closer to A than if it predicted Z instead of A.
+
+107
+00:14:28,159 --> 00:14:36,160
+Which would be a false assumption as character B is not closer to character A in meaning than character Z.
+
+108
+00:14:36,159 --> 00:14:50,399
+So representing characters, for example, with their SC codes for learning, this is the typical problem of representing completely independent concepts as values on a continuous number scale.
+
+109
+00:14:50,560 --> 00:14:57,600
+And this is why we prefer instead to use categorical representations for characters too.
+
+110
+00:14:58,000 --> 00:15:01,840
+It was already mentioned last time that this approach is not the best.
+
+111
+00:15:01,840 --> 00:15:05,040
+What kind of disadvantages does it have?
+
+112
+00:15:06,720 --> 00:15:18,480
+Well mainly that this representation is too low level, it takes many elements even to include single words, and of course much, more to include sentences and longer text.
+
+113
+00:15:18,480 --> 00:15:22,080
+The sequences will therefore become too long.
+
+114
+00:15:22,080 --> 00:15:27,200
+This is especially not ideal when we want to process this text with recurrent networks.
+
+115
+00:15:27,200 --> 00:15:40,159
+In this character-based representation, the characters have no inherent meaning, so even the rules about how to form the many words of the dictionary are not present in this kind of representation.
+
+116
+00:15:40,159 --> 00:15:54,799
+And if you want to train a neural network to process text in this kind of character-based representation, the network has to learn all the rules about which character sequences form which words, for all the tens of thousands of words in the dictionary.
+
+117
+00:15:54,879 --> 00:16:11,760
+So the network's learning capacity is burdened, it is used up with learning to form words, and there will be much less capacity remaining to learn actual meaning, grammatical syntax, and relationships between the words in the network.
+
+118
+00:16:11,759 --> 00:16:15,920
+Another approach is word-based text representation.
+
+119
+00:16:15,920 --> 00:16:24,480
+The most naive form is similar to the previous character-based approach, but now each word in the dictionary will define an independent category.
+
+120
+00:16:24,480 --> 00:16:37,200
+Therefore, we will still have categorical vectors, one hoths and probabilities, but these vectors will be much longer with their lengths in the tens of thousands matching the size of the dictionary.
+
+121
+00:16:37,200 --> 00:16:39,680
+This approach is not perfect either.
+
+122
+00:16:39,680 --> 00:16:42,960
+What kind of issues does this have?
+
+123
+00:16:43,360 --> 00:16:46,000
+Here we see an example for two sentences.
+
+124
+00:16:46,000 --> 00:16:54,240
+One is I had to reduce my speed as the traffic light changed, and the other one is I hit a red, so I bragged.
+
+125
+00:16:54,240 --> 00:17:01,360
+Their meaning is very similar, but this same meaning is expressed with completely different words.
+
+126
+00:17:01,360 --> 00:17:14,480
+So as each word is an independent category, the machine learning model, for example, a neural network, which is learning from this data, doesn't have any idea how these words are related to each other in meaning?
+
+127
+00:17:14,480 --> 00:17:19,360
+This information is not available in this kind of naive categorical representation.
+
+128
+00:17:19,360 --> 00:17:28,400
+All the different words have one of the categories associated with them, and any two of these categories have a uniform difference between them.
+
+129
+00:17:28,400 --> 00:17:38,000
+As the true vectors are one hot vectors, actually these will be orthogonal unit vectors in high dimensional space, for example, 50,000 dimensional
+
+130
+00:17:39,120 --> 00:17:43,519
+space if the dictionary contains 50,000 words.
+
+131
+00:17:44,000 --> 00:17:46,080
+How is this a problem?
+
+132
+00:17:46,319 --> 00:17:58,720
+Well, again, the neural network needs to learn all the semantic relationships between words, the relationship in meaning, during the network training, taking the capacity of the network.
+
+133
+00:17:58,720 --> 00:18:10,319
+It would be much better if such relationships were somehow already included in the text representation that we use, and the network could exploit this information from the beginning of the training.
+
+134
+00:18:10,319 --> 00:18:33,920
+A concrete problem that arises from this is that when we train the neural network on some task, for example, for text sentiment analysis, we must show all possible words to the network in different valid contexts inside realistic sentences, have each word appear in the training data many times, as many times as needed for the network to learn their meaning properly.
+
+135
+00:18:33,920 --> 00:18:50,720
+If a certain word from the dictionary is missing from the training data, then simply the network will not be able to recognize, understand and handle this word when we try to use the trained neural network to predict the sentiment of new unseen pieces of text.
+
+136
+00:18:50,720 --> 00:18:56,160
+Showing all words of the dictionary during training, each word many times is not easy.
+
+137
+00:18:56,160 --> 00:19:05,840
+If this is a supervised task that we are trying to learn here, for example, sentiment analysis, then a lot of labeled data would be needed to train the network properly.
+
+138
+00:19:05,839 --> 00:19:12,160
+Getting large amounts of labeled, usually human labeled data, is often very difficult.
+
+139
+00:19:12,160 --> 00:19:20,079
+Manual labeling takes time and it is expensive when we are talking about large quantities.
+
+140
+00:19:20,079 --> 00:19:24,720
+Another issue is that the vectors are very large.
+
+141
+00:19:24,720 --> 00:19:32,240
+If we have 50,000 words, the vectors need to contain 50,000 elements.
+
+142
+00:19:32,240 --> 00:19:42,640
+Imagine learning to process just a single word, a single vector in this encoding with a multi-layer perceptron with simple fully connected layers.
+
+143
+00:19:42,640 --> 00:19:55,600
+Even if the first layer contains only 20 neurons, for example, this first layer would already include 1 million parameters, as in this case its weight matrix would be 20 by 50,000.
+
+144
+00:19:55,600 --> 00:19:59,120
+And of course, 20 neurons may not be enough.
+
+145
+00:19:59,279 --> 00:20:12,799
+And as we have already learned, when a model has too many parameters, it will likely overfit to the training data, except when really large amounts of data, in this case supervised labeled data, is used.
+
+146
+00:20:12,799 --> 00:20:16,559
+So this is again not ideal.
+
+147
+00:20:16,559 --> 00:20:22,720
+So instead of these two naive approaches to represent text, let's come up with something smarter.
+
+148
+00:20:22,720 --> 00:20:28,799
+We will now discuss so-called word embeddings.
+
+149
+00:20:28,799 --> 00:20:32,480
+What properties should this smarter approach have?
+
+150
+00:20:32,480 --> 00:20:34,559
+What do we need from it?
+
+151
+00:20:34,559 --> 00:20:39,840
+Well, first of all, we should be able to represent each word with a bunch of numeric values.
+
+152
+00:20:39,839 --> 00:20:46,720
+We want to work on computers, we want to use neural networks to process text encoded in this new type of representation.
+
+153
+00:20:46,720 --> 00:20:54,160
+So the best is to use vectors still to represent the individual elements of text.
+
+154
+00:20:54,160 --> 00:20:58,480
+Next, these vectors should be smaller in size.
+
+155
+00:20:58,480 --> 00:21:00,960
+They should have fewer dimensions.
+
+156
+00:21:00,960 --> 00:21:15,519
+Using fewer numbers to represent a word is better from the point of view of the neural network that is processing the text, as a smaller number of parameters can be enough when input vectors are smaller, especially in the first layer.
+
+157
+00:21:17,200 --> 00:21:27,440
+In case of the naive one hot base representation, it was not ideal that absolutely no connections or no similarities between the words were encoded.
+
+158
+00:21:27,440 --> 00:21:44,000
+It would be therefore much better if we could construct construct such vectors for the words in this new type of representation where the values of the vectors reflected the meaning of the corresponding words somehow.
+
+159
+00:21:44,000 --> 00:22:06,559
+For example, if words with similar meaning had similar vectors, that could make the task of the neural network much easier, as even a network in the very early stages of learning could see when two words are more or less synonyms, and for example, could easily infer that the two sentences, what we have seen previously about stopping the car at the red light.
+
+160
+00:22:06,559 --> 00:22:19,200
+In case this, in this case, the network could easily infer that these two sentences have a more or less similar meaning if the meaning was encoded in the values of the vectors.
+
+161
+00:22:19,200 --> 00:22:27,359
+For many language-based applications, understanding the meaning of words is much more important than the actual form of the word.
+
+162
+00:22:27,360 --> 00:22:34,159
+Which of the multiple synonyms we are using to express the same meaning, it might be less important.
+
+163
+00:22:34,160 --> 00:22:54,799
+There are some exceptions to this when, for example, we want to write a poem or lyrics to a song, we need to use such words which rhyme to each other, for example, and in that special case the form which word uh we are actually using the pronunciation of the word is more important than their meaning.
+
+164
+00:22:54,799 --> 00:23:05,920
+But this is something special, this is a special uh case, a special family of tasks, and for most of the tasks, the meaning of the word is much more important than
+
+165
+00:23:06,960 --> 00:23:12,559
+the actual form of word that we are choosing.
+
+166
+00:23:12,559 --> 00:23:22,480
+So So, we would like to reflect similarity in meaning between words in the similarity of values in their corresponding vector representations.
+
+167
+00:23:22,480 --> 00:23:28,639
+However, by default, we have no information about the relationship of meaning of multiple words.
+
+168
+00:23:28,640 --> 00:23:31,200
+This is originally not available.
+
+169
+00:23:31,200 --> 00:23:39,759
+We could, of course, use a synonym dictionary written by humans to extract some information, but we want something more general.
+
+170
+00:23:39,759 --> 00:24:02,079
+We assume that the relationship between words can have many different qualities which are not described by these human written dictionaries, and we want to instead, use machine learning methods, and we believe that it is possible to create such a learning task where relationships between words can be automatically discovered and mapped.
+
+171
+00:24:02,079 --> 00:24:12,160
+To be able to automatically map these relationships between words, we will need to see each word in the dictionary in many various contexts, of course.
+
+172
+00:24:12,160 --> 00:24:22,240
+So we possibly cannot evade this, we will need large amounts of text data to train such a smart language representation, the word embedding.
+
+173
+00:24:22,720 --> 00:24:35,200
+But as we have said, getting large amounts of human labeled data is difficult, so we would prefer if it was possible to learn from simple text without any human labeling or feedback.
+
+174
+00:24:36,240 --> 00:24:50,000
+But fortunately we have vast amounts of unlabeled text available as part of the human literature from books and from the pages and public communication forums of the internet.
+
+175
+00:24:50,000 --> 00:25:04,319
+Okay, we have listed the requirements for such a smart language representation, but how to actually achieve the automatic construction of these vectors, where the changes in the values would reflect changes in the meaning.
+
+176
+00:25:04,319 --> 00:25:10,640
+When we look at text that we don't yet understand, we have very limited information about its meaning.
+
+177
+00:25:10,640 --> 00:25:15,039
+However, we can identify which word is located where in the text.
+
+178
+00:25:15,039 --> 00:25:18,079
+This information is available.
+
+179
+00:25:18,079 --> 00:25:23,840
+Also, we can see which words appear near other words.
+
+180
+00:25:23,839 --> 00:25:37,440
+So based on this we can actually reveal for each word what is their typical context, what kind of other words are typically near these words.
+
+181
+00:25:37,440 --> 00:25:45,839
+Based on this, we can actually assume the similarity of two words from the similarities of their typical contexts.
+
+182
+00:25:45,840 --> 00:25:50,400
+For example, we see two words here used in the same contexts.
+
+183
+00:25:50,400 --> 00:25:51,839
+The words are red
+
+184
+00:25:53,120 --> 00:25:54,640
+and blue.
+
+185
+00:25:54,640 --> 00:25:57,600
+I have a red car and I have a blue car.
+
+186
+00:25:57,600 --> 00:25:59,840
+Both are sensible sentences.
+
+187
+00:25:59,840 --> 00:26:07,519
+This means that in the training data both the expression red car and blue car may appear relatively frequently.
+
+188
+00:26:07,519 --> 00:26:10,720
+Both are valid expressions.
+
+189
+00:26:10,720 --> 00:26:16,400
+Based on only this, we could say that the words red and blue are interchangeable.
+
+190
+00:26:16,400 --> 00:26:29,279
+We will assume during the learning of this language model that if two words are frequently interchangeable in their contexts, then they have a more similar meaning than if they are rarely interchangeable.
+
+191
+00:26:29,279 --> 00:26:33,680
+If we look at the other example, the traffic line turned red
+
+192
+00:26:34,720 --> 00:26:47,840
+versus the traffic light turned blue, we see that while the first one is a probable sentence in our training data, the second one is not so much as the traffic light is not usually blue.
+
+193
+00:26:47,840 --> 00:26:51,920
+Maybe if we are driving trains, but not when we are driving cars.
+
+194
+00:26:52,079 --> 00:26:56,400
+So we see that based on our assumption, there are such contexts.
+
+195
+00:26:56,400 --> 00:27:08,799
+The traffic light turned is the context in this case, where only one of the two words, red and blue, is acceptable and usual, but not the other one.
+
+196
+00:27:08,799 --> 00:27:13,039
+So we assume here a difference in their meaning.
+
+197
+00:27:13,039 --> 00:27:24,799
+So the actual learning task through which we learn these new word representation vectors is going to be the mapping of the words to those words which are frequently in their context.
+
+198
+00:27:24,799 --> 00:27:29,360
+To those words which are frequently located nearby in text.
+
+199
+00:27:29,360 --> 00:27:46,000
+The input of the model during learning will be thus a word selected from our text data and the target, the label, which we want to predict is going to be the word or words that are adjacent to the input word in a certain piece of text.
+
+200
+00:27:46,000 --> 00:27:52,160
+We will learn this mapping in the so-called word to Vac model, which is a word embedding model.
+
+201
+00:27:52,160 --> 00:28:02,160
+It embeds, it maps the different words to vectors, which can be interpreted as points also in some vector space.
+
+202
+00:28:02,160 --> 00:28:11,840
+These kinds of models were very frequently used for language-based tasks in the 2010s before the existence of large language models.
+
+203
+00:28:11,840 --> 00:28:26,240
+First, we will see how this language model is constructed, learned, then we will check out how to use it in conjunction with, for example, a neural network to solve certain language-based tasks, possibly supervised tasks.
+
+204
+00:28:26,240 --> 00:28:31,440
+During the training of the word to Vacmoda, we will learn two different vectors for each word.
+
+205
+00:28:31,440 --> 00:28:34,960
+One will be a representation of the word itself.
+
+206
+00:28:35,039 --> 00:28:40,879
+Similar vectors will eventually correspond to words of similar meaning.
+
+207
+00:28:40,880 --> 00:28:44,960
+Secondly, we will learn a context vector 2 for each word.
+
+208
+00:28:44,960 --> 00:28:52,160
+This will describe what can be frequently found in the typical contexts of the word, the typical neighborhood of each word.
+
+209
+00:28:52,160 --> 00:29:03,680
+After training, two words with similar context vectors will likely mean that the two words can be usually found in the vicinity of a similar set of words.
+
+210
+00:29:03,680 --> 00:29:06,640
+What is going to be the learning approach here?
+
+211
+00:29:06,640 --> 00:29:30,640
+For example, if we see the words traffic inside traffic light, for example, and red, so traffic and red, somewhere in our training text data, we will push the representation vector, so the first vector of the word red closer to the context representation vector, so the second vector of traffic to have a more similar to have more similar values in the two vectors.
+
+212
+00:29:30,640 --> 00:29:39,359
+And also the other way around, we will push the context representation vector of the word red closer to the vector representation
+
+213
+00:29:40,240 --> 00:29:43,119
+of the traffic word itself.
+
+214
+00:29:43,360 --> 00:29:58,640
+We will essentially go through our training data sequentially, word by word, and for each pair of words that are in the same context, the same neighborhood, we perform a little modification of their appropriate corresponding vectors this way.
+
+215
+00:29:58,640 --> 00:30:14,160
+We perform millions, possibly billions of training steps and gradually construct the vector representations of the words through learning, of course, simultaneously with their context representation vectors as well.
+
+216
+00:30:14,160 --> 00:30:20,080
+So we want to push vectors closer to each other to be more similar in certain cases.
+
+217
+00:30:20,079 --> 00:30:23,519
+How can we describe the similarity of vectors?
+
+218
+00:30:23,519 --> 00:30:27,680
+One such way is by using cosine similarity.
+
+219
+00:30:27,680 --> 00:30:30,879
+Here we take the cosine of the angle between the two vectors
+
+220
+00:30:32,799 --> 00:30:35,519
+to describe their similarity.
+
+221
+00:30:35,519 --> 00:30:41,039
+When this value is 1, it means that the two vectors point exactly to the same direction.
+
+222
+00:30:41,039 --> 00:30:47,360
+As the vectors point to more and more different directions, the value gets lower and lower.
+
+223
+00:30:47,360 --> 00:30:59,839
+Perpendicular vectors will have a cosine similarity of zero, and then vectors which are pointing to the exact opposite direction, they will have a similarity of minus one.
+
+224
+00:30:59,840 --> 00:31:03,360
+Cosine similarity can be defined another way.
+
+225
+00:31:03,360 --> 00:31:14,240
+It is actually equivalent to the normalized dot products of these two vectors, normalized with the product of the lengths of the two vectors.
+
+226
+00:31:14,240 --> 00:31:19,440
+The dot product gets the highest when two fixed length vectors point to the same direction.
+
+227
+00:31:19,440 --> 00:31:24,240
+This is actually one of the nice properties of the dot product, which is useful in machine learning.
+
+228
+00:31:24,240 --> 00:31:34,080
+For example, last week we have seen that the dot product is used in the self-attention layer to predict an attention score from a query and a key vector.
+
+229
+00:31:34,079 --> 00:31:46,880
+Well, simply the dot product of the query and the key vectors will be higher when the two vectors are more similar, so in the self attention layer the attention score is defined as simply as that.
+
+230
+00:31:46,880 --> 00:31:52,720
+Of course, when we are taking the dot product of longer vectors, then we expect a larger dot product.
+
+231
+00:31:52,960 --> 00:32:05,279
+But when we assume some given length for the vectors, then vectors that are pointing closer to each other to the same direction, they will have a higher dot product.
+
+232
+00:32:05,279 --> 00:32:15,200
+Representation vectors for the verse themselves will be colored purple in these slides, while the context vectors will be colored blue.
+
+233
+00:32:15,200 --> 00:32:31,119
+Here we can see two examples: the context vector for the word traffic is expected to be close to the own representation vector of light, the word light, as they are closer, we will get a higher dot product of the two vectors.
+
+234
+00:32:31,120 --> 00:32:39,039
+And this higher score, this uh higher similarity is expected because the two words often appear together in text.
+
+235
+00:32:39,039 --> 00:32:43,519
+The word light is often in the context of the word traffic.
+
+236
+00:32:43,840 --> 00:32:57,120
+On the contrary, here the context vector of traffic will be less similar to the own vector of the word blue, as they are much less frequently in the same neighborhood of words.
+
+237
+00:32:57,120 --> 00:33:02,960
+Consequently, the dot product of the two vectors will also be much smaller.
+
+238
+00:33:02,960 --> 00:33:12,480
+In the word to Vecmoda we will not use directly the cosine similarity, but we will use the dot product from this formula.
+
+239
+00:33:12,480 --> 00:33:23,680
+And instead of normalization by the lengths of the vectors, we will apply a different normalization, a simple softmax function, as we will see it later.
+
+240
+00:33:23,680 --> 00:33:35,279
+In the upcoming figures slides, we will use these two colors, purple and blue, to distinguish between the word's' own representation vectors and the context vectors.
+
+241
+00:33:35,279 --> 00:33:39,040
+To simplify operations, we define them in a vectorized manner.
+
+242
+00:33:39,039 --> 00:33:43,840
+All vectors from the dictionary will be arranged into these two matrices.
+
+243
+00:33:43,920 --> 00:33:48,559
+Those who don't see a difference between the two colors can distinguish them based on their shape.
+
+244
+00:33:48,559 --> 00:33:53,360
+For example, their shape is the transpose of the other.
+
+245
+00:33:53,360 --> 00:34:05,360
+And also we will denote the matrix of the representation vectors for the words with W and the matrix of the context context vectors by U.
+
+246
+00:34:05,360 --> 00:34:21,759
+Their size will be K by N and N by K respectively, where n is the number of words in the dictionary, for example, 20,000 or 50,000, and k will be the dimensionality of the vectors, the number of elements in them.
+
+247
+00:34:21,760 --> 00:34:31,199
+This can vary, but typical sizes for full size word embedding models are between maybe 50 and a few hundred.
+
+248
+00:34:31,199 --> 00:34:42,000
+The smaller k is, the more limited will be the representation as the possibility of encoding many different types of relationships grow with the number of dimensions.
+
+249
+00:34:42,000 --> 00:34:50,879
+However, if k is chosen to be too large, we have the original problems, a neural network processing these vectors will need more parameters.
+
+250
+00:34:50,880 --> 00:35:05,279
+And also we have the so-called curves of dimensionality problem in machine learning, which means that in large dimensions, distances, similarities tend to perform worse and worse as we increase the dimensionality.
+
+251
+00:35:06,800 --> 00:35:22,160
+And generally, methods which rely on just simple distances and similarities in these large dimensions will perform poorer and poorer as the dimensionality grows.
+
+252
+00:35:22,159 --> 00:35:23,119
+Okay.
+
+253
+00:35:23,119 --> 00:35:27,119
+So let's see now how we train such a word embedding.
+
+254
+00:35:27,519 --> 00:35:31,360
+First we will initialize the model parameters.
+
+255
+00:35:31,360 --> 00:35:33,760
+What are the model parameters?
+
+256
+00:35:33,760 --> 00:35:40,639
+These will be the two sets of representation vectors, ultimately the W and U matrices.
+
+257
+00:35:40,639 --> 00:35:46,639
+These are the only parameter matrices here, and we will learn the values in them through gradient descent.
+
+258
+00:35:46,639 --> 00:35:55,039
+So in the first step, we initialize these W and U matrices, for example, randomly, as we usually do with neural networks.
+
+259
+00:35:55,039 --> 00:36:04,000
+We will actually see that the Word2Vec model is uh it can be interpreted as a small two-layer neural network, almost like an auto-encoder.
+
+260
+00:36:04,000 --> 00:36:05,039
+We will learn about
+
+261
+00:36:05,840 --> 00:36:08,400
+autoencoders later.
+
+262
+00:36:08,720 --> 00:36:11,519
+The training data will be simple text.
+
+263
+00:36:11,519 --> 00:36:17,519
+Lots of it is needed, but no human supervision, no human labels are required for the training.
+
+264
+00:36:17,519 --> 00:36:20,799
+This means that this will be an unsupervised method.
+
+265
+00:36:20,800 --> 00:36:28,719
+As we will see, there is an input and an expected output to this model during training, so it looks like classic supervised learning.
+
+266
+00:36:28,720 --> 00:36:36,480
+However, the label is also coming from the same text sequence as the input, so it is not a human-crafted label.
+
+267
+00:36:36,480 --> 00:36:43,519
+We also call this type of learning learning scheme sometimes self-supervised learning.
+
+268
+00:36:43,519 --> 00:36:47,839
+During the training of the moda, we will repeatedly perform training steps.
+
+269
+00:36:47,840 --> 00:36:51,599
+In total, millions or even billions of training steps.
+
+270
+00:36:51,599 --> 00:37:09,920
+During the training steps, we go through the text word by word, and in each step, we will select one word as input, and also in this step we will select another word, a nearby word, as target, as the label to predict by the model.
+
+271
+00:37:10,400 --> 00:37:24,400
+For example, if we are currently at this sentence, in the next training step we can take the word light as input and the adjacent word traffic as the label which we want to predict.
+
+272
+00:37:24,400 --> 00:37:29,199
+So, from a word we want to predict which word can be in its context.
+
+273
+00:37:29,200 --> 00:37:51,280
+During the training step we will modify the parameters, which are actually the word and context representation vectors, we will modify them in a way that we push the vector of the word light closer to the context vector of traffic because they appear in the same context in the training text, and we will perform this
+
+274
+00:37:52,240 --> 00:37:58,960
+modification, these adjustments of these vectors automatically through gradient descent.
+
+275
+00:37:58,960 --> 00:38:04,400
+Let's see now the details of the architecture.
+
+276
+00:38:04,400 --> 00:38:11,440
+As we have discussed, the input and the output of the model will be two words.
+
+277
+00:38:11,440 --> 00:38:17,120
+The input and the expected output will be in the van hot format.
+
+278
+00:38:17,119 --> 00:38:23,199
+As originally we don't know anything about these words, but still we need to represent them in some way.
+
+279
+00:38:23,200 --> 00:38:26,800
+So we will use their original naive categorical representations.
+
+280
+00:38:26,800 --> 00:38:41,039
+We have the word light as input, and we will compare it with the word traffic, which is in its context in the training text, and both are going to be originally represented in this van hot
+
+281
+00:38:42,000 --> 00:38:43,600
+format.
+
+282
+00:38:44,320 --> 00:38:50,480
+First, we will multiply the W parameter matrix with the input vector X.
+
+283
+00:38:50,480 --> 00:38:57,279
+The parameter matrix is made up of all the word representation vectors as columns.
+
+284
+00:38:57,280 --> 00:39:10,639
+When we multiply this matrix with a one-hot vector, this will simply select the column vector from the matrix that corresponds to the input word, the word light at this time.
+
+285
+00:39:10,639 --> 00:39:18,960
+So W times X will simply return the representation vector for the word light that is actively being learned here.
+
+286
+00:39:19,039 --> 00:39:31,839
+Originally these values are random, but as we train the model more and more, such vectors are going to automatically form, which have the needed properties and which reflect the meaning of the words in their values.
+
+287
+00:39:32,559 --> 00:39:38,719
+Next we multiply the u matrix with the selected column from W.
+
+288
+00:39:38,720 --> 00:39:43,520
+So the result is going to be U times W times X.
+
+289
+00:39:43,519 --> 00:39:45,200
+What happens here?
+
+290
+00:39:45,200 --> 00:39:56,879
+The representation vector for the word light gets compared to all context vectors in the dictionary, simply by computing their dot products.
+
+291
+00:39:56,880 --> 00:40:03,840
+A mat matririxx a multiplication U times this selected vector.
+
+292
+00:40:03,840 --> 00:40:07,679
+This is just a bunch of dot products together.
+
+293
+00:40:07,679 --> 00:40:11,679
+We can say that it's a vectorized dot product operation.
+
+294
+00:40:11,679 --> 00:40:17,920
+So the result of this operation here will be a vector with the size of the dictionary.
+
+295
+00:40:17,920 --> 00:40:27,359
+And each value in it will tell us that how frequently that specific word from the dictionary occurs in the context of the word light.
+
+296
+00:40:27,360 --> 00:40:53,519
+Where we have high dot product values, the model estimates that there is a frequent co-occurrence between the two words and where the dot products are low, the model estimates that the co-occurrence of these two words, the light and the corresponding uh word corresponding to this position, they will have a rare co-occurrence.
+
+297
+00:40:53,519 --> 00:40:59,519
+Finally, we normalize the dot products, the logits using a softmax function.
+
+298
+00:40:59,519 --> 00:41:07,519
+So what we get is a huge probability vector here, with a sum of one, a probability distribution over the words of the dictionary.
+
+299
+00:41:07,519 --> 00:41:12,960
+Which word is how probable in the vicinity of the word light?
+
+300
+00:41:12,960 --> 00:41:16,079
+SR model now outputs a probability vector.
+
+301
+00:41:16,079 --> 00:41:22,719
+This is the estimated label, the estimated word in the neighborhood of the light.
+
+302
+00:41:22,720 --> 00:41:29,839
+And we can compare this to the true word in the neighborhood, which is in this step the word traffic.
+
+303
+00:41:29,840 --> 00:41:38,240
+So we simply compare the probability vector to the appropriate van hot vector using the usual cross-centropyl loss.
+
+304
+00:41:38,240 --> 00:41:44,800
+So actually we solve a classification problem during the training of the word 2V model.
+
+305
+00:41:45,119 --> 00:41:54,239
+This might seem a bit weird because in reality, many words, possibly thousands of words, can be present in the neighborhood of, for example, the word light.
+
+306
+00:41:54,240 --> 00:42:06,239
+This is true, so it is likely that often the predicted probability vector will contain a lot of very low but non-zero probabilities, and besides that, it will also contain
+
+307
+00:42:07,360 --> 00:42:11,920
+probably even more near zero probabilities.
+
+308
+00:42:11,920 --> 00:42:19,280
+The loss will be very high in most cases as a vector filled with very low probabilities will be very different from a one-hot vector.
+
+309
+00:42:19,599 --> 00:42:24,159
+However, here we have all the time in the world for the training of this model.
+
+310
+00:42:24,159 --> 00:42:32,079
+We have a huge amount of unlabeled text, we don't need human supervision, and we can perform billions of training steps.
+
+311
+00:42:32,079 --> 00:43:00,080
+If we choose the learning rate to be very small, then on the very long run, the small differences in probabilities will have an effect, and the model slowly gets trained, and those words that truly appear in the context of the word light often will have slightly higher probabilities associated with them compared to those words which are not really not frequently present in the vicinity of the light word.
+
+312
+00:43:00,079 --> 00:43:06,639
+So to summarize we simply minimize the cross-entropy loss by training the parameter matrices W and U.
+
+313
+00:43:06,639 --> 00:43:16,480
+These are containing the word representation vectors and the context representation vectors, we train these matrices using gradient descent.
+
+314
+00:43:16,480 --> 00:43:18,400
+This was a single training step.
+
+315
+00:43:18,400 --> 00:43:31,360
+Next, we select a different pair of words from the text for the role of input and label, for example, the input remains the word light, by the label will be the word turn in the next training step.
+
+316
+00:43:31,360 --> 00:43:38,160
+And we repeat this process procedure on different pairs of words potentially billions of times.
+
+317
+00:43:38,159 --> 00:43:43,759
+We will only need to keep one set of the representation vectors, for example, the W matrix.
+
+318
+00:43:43,760 --> 00:43:49,440
+The other matrix was only used for the training, and afterwards it is not needed anymore.
+
+319
+00:43:49,920 --> 00:43:56,720
+On this website we can actually check out a visualization of the learned word to vectors.
+
+320
+00:44:03,840 --> 00:44:09,919
+Here we can see that for these embedding vectors a dictionary of ten thousand words were used.
+
+321
+00:44:09,920 --> 00:44:12,160
+And here we can see
+
+322
+00:44:13,119 --> 00:44:18,880
+that the dimensionityal of the resulting abending vectors is 200.
+
+323
+00:44:18,880 --> 00:44:26,960
+We can easily visualize vectors as points in space, so we can find similar vectors simply by looking at the visualization.
+
+324
+00:44:26,960 --> 00:44:37,680
+However, the problem is that it is very difficult to visualize 200-dimensional vectors as geometric objects, since it would require the visualization to be 200-dimensional.
+
+325
+00:44:37,679 --> 00:44:47,040
+So, what happens here is that 200-dimensional word embedding vectors are embedded again into two or three dimensions.
+
+326
+00:44:47,039 --> 00:44:51,839
+The second embedding here is computed using principal component analysis.
+
+327
+00:44:51,840 --> 00:44:59,759
+You can learn about that in other subjects like methods and tools for AI or one of the subjects of the data science department.
+
+328
+00:44:59,760 --> 00:45:16,880
+We will not cover that in this subject, but we will learn about autoencoders in another lecture and the simple linear autoencoder network trained for compression from 200 to two or three variables is going to approximate the results of principal component analysis.
+
+329
+00:45:16,880 --> 00:45:21,199
+So you can imagine that that is happening here.
+
+330
+00:45:21,200 --> 00:45:25,119
+So when you learn about autoencoders, you can think back to this.
+
+331
+00:45:25,119 --> 00:45:33,839
+The coordinates of these points are a compression of the 200 dimensional word to vec embedding vectors to two or three variables.
+
+332
+00:45:33,840 --> 00:45:39,440
+More specifically, this compression is going to be the best linear compression that exists.
+
+333
+00:45:39,440 --> 00:45:47,839
+Mathematically, this is such a projection to two or three dimensions where the error lost during the projection is the lowest possible.
+
+334
+00:45:47,840 --> 00:45:50,239
+So the visualization is not going to be perfect.
+
+335
+00:45:50,240 --> 00:46:04,719
+We will lose a lot of information during this projection, but still we will be able to see some of these 3D points and, it is it may be even better to look at this in two dimensions.
+
+336
+00:46:04,960 --> 00:46:16,399
+As we are looking at this on a flat display, we don't really see the depth of the 3D visualization, so we will only use two-dimensional points.
+
+337
+00:46:16,400 --> 00:46:31,040
+So while a lot of information is lost in this projection, still some of it is retained and we can see that nearby points often include words with similar meanings or words that are related somehow.
+
+338
+00:46:31,039 --> 00:46:34,399
+Let's look at some examples quickly.
+
+339
+00:46:34,400 --> 00:46:36,639
+So each point is a word,
+
+340
+00:46:37,519 --> 00:46:44,879
+they are originally 200 dimensional points and they are projected into two dimensional space so we can better visualize them.
+
+341
+00:46:44,880 --> 00:46:57,279
+If we look at nearby words here, methane, electronics, propulsion, amplifier, silicon, protons,
+
+342
+00:46:58,559 --> 00:47:02,320
+I think orbital, yeah, orbital and propulsion are definitely related.
+
+343
+00:47:02,720 --> 00:47:08,559
+Elect uh electronic and silicon amplifier, these are also related.
+
+344
+00:47:08,559 --> 00:47:12,000
+Proton, so we have scientific words, physics
+
+345
+00:47:12,960 --> 00:47:13,920
+mostly here
+
+346
+00:47:14,800 --> 00:47:19,040
+or I don't know we can have a look here
+
+347
+00:47:22,079 --> 00:47:23,760
+feature topic
+
+348
+00:47:30,639 --> 00:47:35,680
+Proof, sophisticated, simple key,
+
+349
+00:47:37,679 --> 00:47:38,720
+follows
+
+350
+00:47:48,159 --> 00:47:51,520
+Follows direction, they are very close to each other.
+
+351
+00:47:52,800 --> 00:47:54,159
+Yeah, okay.
+
+352
+00:47:54,400 --> 00:47:57,440
+Uh you can browse this if you want further.
+
+353
+00:47:57,440 --> 00:48:16,880
+So in two dimensions, the spatial organization of the points is quite limited, but in that original 200-dimensional form, the points the embedding vectors can be organized along many different directions and this way the representation can include a lot of different types of relationships in meaning
+
+354
+00:48:17,920 --> 00:48:22,239
+as various as different directions in space.
+
+355
+00:48:22,240 --> 00:48:25,280
+So, due to the projection, a lot of information was lost.
+
+356
+00:48:25,280 --> 00:48:34,400
+Actually, we can see here that if we interpret information in a linear sense using simple statistical variance, then
+
+357
+00:48:35,280 --> 00:48:40,719
+90 almost 94% of variance was lost during the projection.
+
+358
+00:48:40,720 --> 00:48:58,559
+But even the remaining 6% can clearly show that those points that are related, those words that are related to each other, they are going to be close to each other more or less in this embedded space, especially in this projection of the embedding space.
+
+359
+00:48:58,960 --> 00:49:01,679
+Here are some examples from another source.
+
+360
+00:49:01,679 --> 00:49:05,840
+The word embedding vectors are projected to 2D here as well.
+
+361
+00:49:05,840 --> 00:49:24,319
+We can see that, for example, the country to capital mapping, this relationship between words, for example, between China and Beijing, from Russia to Moscow, the vector pointing from the country to its capital, so actually, the difference between
+
+362
+00:49:25,119 --> 00:49:33,519
+the two vectors is going to define similar directions in the embedding space as well.
+
+363
+00:49:33,519 --> 00:49:37,199
+We can actually perform a little arithmetics like this with these.
+
+364
+00:49:37,360 --> 00:49:47,279
+vectors For example, if we take a capital and subtract its country, but then add another country, we can approximately get to the capital of this another country.
+
+365
+00:49:47,679 --> 00:49:57,440
+Like Beijing minus its own country China plus another country Turkey will get us to the capital of this another country, Ankara.
+
+366
+00:49:57,440 --> 00:50:06,960
+We can play with this a little, we can perform similar arithmetics on other sets of words and discover these deep philosophical connections that are seen here.
+
+367
+00:50:06,960 --> 00:50:12,480
+Not all of them are very appropriate in my opinion, but maybe this one is interesting.
+
+368
+00:50:12,480 --> 00:50:24,159
+A programmer to a software is a similar relationship according to this word to Vec model, that the relationship between the architect and the building.
+
+369
+00:50:24,159 --> 00:50:38,159
+From these examples, it is clear that even this very simple word embedding model learned by essentially two fully connected layers only, because how the word two vec model is trained, it can be interpreted as a two layer neural network.
+
+370
+00:50:38,159 --> 00:50:46,480
+So this very simple model can already discover a lot of semantics, a lot of meaning, and this is encoded in these word-to-vec representations.
+
+371
+00:50:46,480 --> 00:51:00,480
+When we want to train some other machine learning model, for example, a recurrent neural network, to learn some language-based tasks simply by using the word embedded vectors to represent words instead of the naive one-hot vectors.
+
+372
+00:51:00,480 --> 00:51:15,759
+This new representation, the word to vac vectors, is going to give an enormous advantage to our neural network as the network can start to build its own knowledge over all the useful knowledge already discovered by the word embedding model.
+
+373
+00:51:15,760 --> 00:51:23,759
+One more interesting fact about these word embeddings, then different word to vec models are trained on different languages.
+
+374
+00:51:23,760 --> 00:51:32,559
+The relationships between the word representation vectors will have a lot of similarities across models that are learned over different languages.
+
+375
+00:51:32,559 --> 00:51:45,679
+This simply shows that language is like a skin to human understanding and knowledge, and the core structure of human knowledge is very similar when we peel off the apparently very different languages.
+
+376
+00:51:45,760 --> 00:51:54,400
+These simple word embeddings from around 2013 seem like a very primitive thing compared to today's large language models.
+
+377
+00:51:54,400 --> 00:52:07,280
+For example, they only model the meaning of independent words in an isolated sense, but they cannot handle the joint meaning that is included by a sequence of words, a sentence, for example.
+
+378
+00:52:07,280 --> 00:52:20,400
+But still, in these results, we can already see the potential of modeling human knowledge in machine learning models, which of course became a reality ten years later.
+
+379
+00:52:21,360 --> 00:52:22,960
+Okay.
+
+380
+00:52:23,440 --> 00:52:30,160
+So after we have seen how to build word embeddings, now let's see how to use them in practical tasks.
+
+381
+00:52:30,159 --> 00:52:44,000
+First of all, in most of our language-based tasks that we want to solve, we have raw text, sentences with punctuation, white space, and also words may be in various forms.
+
+382
+00:52:44,000 --> 00:52:54,320
+For example, in this example, the traffic light turned red, the verb turn is in the past tense like turned.
+
+383
+00:52:54,320 --> 00:53:04,000
+We also have an article here, the word the this word doesn't really have a meaning in itself, it transforms the meaning of the sentence slightly.
+
+384
+00:53:04,000 --> 00:53:11,599
+Classically, for a word embedding, we need to convert this sentence into a sequence of tokens, in this case, a sequence of words.
+
+385
+00:53:11,599 --> 00:53:16,000
+There are various possible pre-processing operations which can be performed here.
+
+386
+00:53:16,159 --> 00:53:23,760
+We will not go into details about classic text pre-processing pipelines, but I will mention a few examples.
+
+387
+00:53:23,760 --> 00:53:32,720
+First of all, the text needs to be tokenized, that is, to split it up to the units of the language representation.
+
+388
+00:53:32,720 --> 00:53:38,960
+If we would like to use a character based representation, we need to split the text into a sequence of characters.
+
+389
+00:53:38,960 --> 00:53:45,679
+Now for the word embeddings, we want to use a word-bedas representation, so we will split the text into a list of words.
+
+390
+00:53:45,680 --> 00:53:58,639
+During this transformation step already, some information will be lost if we have punctuation, parentheses, commas, columns, semicolons, hyphens, or emojis.
+
+391
+00:53:58,639 --> 00:54:01,440
+These will be dropped during this step.
+
+392
+00:54:02,000 --> 00:54:07,920
+Next, we may want to remove common words without a meaning, for example, this the article.
+
+393
+00:54:07,920 --> 00:54:12,319
+Whether we should drop these, this really depends on the complexity of the task.
+
+394
+00:54:12,320 --> 00:54:29,920
+For simpler tasks where the vague approximate understanding of the text is enough, there it might be better to drop such words as the article because they are not really needed in the underst in the approximate understanding of the topic of the text.
+
+395
+00:54:29,920 --> 00:54:38,319
+If we are using machine learning models which are limited in capabilities, such filler words are just taking up extra capacity.
+
+396
+00:54:38,320 --> 00:54:47,359
+They make text sentences, text sequences longer, but they don't really affect the big picture, the approximate meaning of the text.
+
+397
+00:54:47,360 --> 00:54:57,359
+So the dropping of such overly common words and such words which may not have any relevant meaning to us, for example, this the article.
+
+398
+00:54:57,360 --> 00:55:02,399
+Dropping these is also often referred to as stop word filtering.
+
+399
+00:55:02,400 --> 00:55:05,840
+The name comes from classic text preprocessing techniques.
+
+400
+00:55:05,840 --> 00:55:12,000
+A stop list contained a list of words which needed to be stopped or blocked from inclusion in the
+
+401
+00:55:12,800 --> 00:55:15,279
+processing.
+
+402
+00:55:15,599 --> 00:55:24,319
+But on the other hand, there are also such tasks where the exact precise meaning must be understood, for example, in machine translation.
+
+403
+00:55:24,480 --> 00:55:30,960
+Dropping any of the words from sentences is not acceptable in machine translation.
+
+404
+00:55:30,960 --> 00:55:37,679
+As for the proper understanding of the exact meaning of the sentence, the the article is of course needed.
+
+405
+00:55:37,680 --> 00:55:49,200
+So whether we want to use a stop list, whether we want to drop these very common words, it really depends on the actual application that we are performing.
+
+406
+00:55:49,599 --> 00:55:54,159
+Next, we need to decide how to handle the different forms of the same word.
+
+407
+00:55:54,159 --> 00:55:58,799
+For example, here we have the word turned, the past tense of turn.
+
+408
+00:55:58,800 --> 00:56:07,199
+Should we represent the two forms turned and turn with the same vector or should they be handled as two different words?
+
+409
+00:56:07,200 --> 00:56:18,159
+In most cases, when we rely on word-based representations like the word2 vec model, we usually choose to represent these two forms turned and turn with the same vector.
+
+410
+00:56:18,159 --> 00:56:25,840
+So as part of the preprocessing, we can apply a so-called stemming step, for example, or a lamotization step.
+
+411
+00:56:26,079 --> 00:56:30,080
+Stemming will drop the prefixes of
+
+412
+00:56:31,039 --> 00:56:43,519
+words, prefixes and suffixes of the word, those prefixes and suffixes which do not modify the meaning of the word itself, but they only modify how the word fits into its context.
+
+413
+00:56:43,519 --> 00:56:47,280
+So for example, the past tense is uh such.
+
+414
+00:56:47,280 --> 00:56:50,400
+Stemming will return the stem of the word.
+
+415
+00:56:50,400 --> 00:56:57,360
+Lamatization is very similar, but the difference is that it will try to replace the word with some sort of standard form.
+
+416
+00:56:57,360 --> 00:57:01,920
+In this case, both stemming and lemmatization would replace the word turned
+
+417
+00:57:02,880 --> 00:57:05,679
+with the turn word.
+
+418
+00:57:05,680 --> 00:57:17,599
+Of course, eventually, we just want to map text to a sequence of word to vec vectors and we want to select which actual word is translated to which word embedding vector.
+
+419
+00:57:17,680 --> 00:57:20,800
+This is the ultimate goal here.
+
+420
+00:57:21,280 --> 00:57:26,079
+It is also possible that a given word has multiple completely different meanings.
+
+421
+00:57:26,079 --> 00:57:39,519
+In this case, using the same vector to represent these multiple very different meanings would not be ideal, as the model would mix the various meanings together into a single vector, into a single location in this unbanding space.
+
+422
+00:57:39,519 --> 00:57:47,359
+And this location would not really be correct as it would as it would be some sort of mixture of multiple different meanings.
+
+423
+00:57:47,360 --> 00:58:03,840
+So to handle such cases correctly, we can try to separate the different meanings, for example, by applying part of speech tagging or categorization of the words into their grammatical types, whether they are nouns, verbs, adjectives, or something else.
+
+424
+00:58:03,840 --> 00:58:16,720
+In classic pre-processing pipelines, the part of speech tagging was performed either by rules or some learned model which could infer the roles of the words based on their context.
+
+425
+00:58:16,720 --> 00:58:22,400
+We will not go into more details about the classic style natural language preprocessing pipelines.
+
+426
+00:58:22,400 --> 00:58:27,920
+You can learn more about this for, example in, the natural language processing course.
+
+427
+00:58:27,920 --> 00:58:43,920
+So let's assume we perform these pre-processing steps on our text, and now instead of the raw text, we have a sequence of tokens, in this case, word-based tokens, which refer to words in some kind of standard form.
+
+428
+00:58:44,480 --> 00:58:48,639
+Next, we will need to obtain a trained word embedding model.
+
+429
+00:58:48,639 --> 00:58:53,519
+These models are trained on huge quantities of text without any supervised labels.
+
+430
+00:58:53,519 --> 00:59:02,000
+Most likely we will not perform the training ourselves, but download a trained word to work model for a certain language and we will use that.
+
+431
+00:59:02,000 --> 00:59:12,799
+As it was already mentioned, only one set of the word representation vectors were kept after training, for example the W matrix, and we will use this one.
+
+432
+00:59:12,800 --> 00:59:16,480
+The other matrix was only used for training.
+
+433
+00:59:16,639 --> 00:59:27,039
+To train another machine learning model, for example, a neural network for some language-based task, now we can rely on the word embedding vectors.
+
+434
+00:59:27,039 --> 00:59:30,400
+If we have some text input to our model.
+
+435
+00:59:30,559 --> 00:59:43,199
+For each word, we will select the corresponding word to vector from the W matrix, and that will be the vector representation that is used to represent that word in the neural network input.
+
+436
+00:59:43,200 --> 00:59:54,559
+When we train the network to produce text output, then similarly we can use the vert to vectors or sequence of vectors as true labels.
+
+437
+00:59:54,559 --> 01:00:00,879
+When the labels are ver2 vectors, the network will of course learn to produce such vectors.
+
+438
+01:00:00,880 --> 01:00:10,960
+However, as neural networks only approximate the labels, the network prediction will be very unlikely to match any exact virtue vector from the matrix.
+
+439
+01:00:10,960 --> 01:00:28,240
+So in order to decode the prediction, we can for example search for the real embedding vectors from the W matrix which are closest to the predicted vectors, and decode it decode the predicted vectors into words this way.
+
+440
+01:00:28,639 --> 01:00:32,639
+So this is how we use a trained word to vec model.
+
+441
+01:00:32,639 --> 01:00:40,559
+It is in some sense similar to transfer learning, where the training of the word embedding model itself is the pre-training phase.
+
+442
+01:00:40,559 --> 01:00:46,799
+It is performed on lots of easily accessible and general data, in this case, unlabeled text.
+
+443
+01:00:47,039 --> 01:01:06,799
+And then when the word to vac model is trained and we train a network relying on word embedded vectors as inputs or outputs, this part can be regarded as the fine-tuning part, which is only performed here on some new added layers and not on the pre-trained part.
+
+444
+01:01:06,800 --> 01:01:18,399
+So getting back to language representations, what are the advantages of using such word embeddings instead of naive language representations like the one hot encoding.
+
+445
+01:01:18,400 --> 01:01:22,559
+First of all, vectors with smaller dimensionality can be used.
+
+446
+01:01:22,559 --> 01:01:25,599
+Typical vector size for word embeddings are between
+
+447
+01:01:26,480 --> 01:01:28,960
+50 and maybe 500.
+
+448
+01:01:28,960 --> 01:01:41,440
+Due to this, a smaller number of parameters can be used in the models which learn to process these vectors, which learn from the vectors, compared to the case when we learn from one hot representations.
+
+449
+01:01:41,440 --> 01:01:51,360
+So accordingly, a smaller amount of data may be enough to train these smaller models when we rely on already trained word embeddings.
+
+450
+01:01:52,320 --> 01:01:58,639
+Secondly, now the meaning of the words is reflected in the values of the word embedding vectors.
+
+451
+01:01:58,639 --> 01:02:17,119
+When we train a network for some target task using these embedding vectors, even if the network has never seen before a certain word, the network may be able to infer the meaning of this word from similar words from vectors with similar values which have already been seen.
+
+452
+01:02:17,599 --> 01:02:33,920
+And finally, the word embedded vectors already include a lot of structural knowledge about the nature of the language, and this can be exploited by this network, the model that is trained on this MWRD representation for some target task.
+
+453
+01:02:33,920 --> 01:02:42,559
+So this second model, this network, is likely to learn much faster due to uh the knowledge that is already encoded in this
+
+454
+01:02:43,360 --> 01:02:46,960
+better representation.
+
+455
+01:02:46,960 --> 01:02:58,000
+Before large language models appeared, the most frequent approach to text preprocessing was word-based tokenization and the corresponding preprocessing steps.
+
+456
+01:02:58,000 --> 01:03:10,960
+As it was mentioned previously, it was common to drop a lot of information from the text by filtering very common words and stemming or lamotizing the remaining ones.
+
+457
+01:03:10,960 --> 01:03:23,280
+More classic machine learning models, including recurrent networks, simply didn't have the capacity to solve tasks which requires precise understanding very well, like machine translation, for example.
+
+458
+01:03:23,280 --> 01:03:42,719
+So for those kinds of tasks where an approximate vague understanding is enough, for example, text sentiment analysis, for such simpler tasks, it was mostly sufficient to use such text preprocessing methods, dropping of common words and stemming and lammatization.
+
+459
+01:03:43,680 --> 01:03:58,400
+It was actually ideal because these limited machine learning models like the Ricordan network could focus on the most important things concerning the big picture, the approximate meaning of the text.
+
+460
+01:03:58,400 --> 01:04:25,599
+However, as later the capabilities of neural networks improved and it became possible to solve such tasks that required a precise understanding of the text, like machine translation or question answering, the classic pre-processing pipeline of dropping common words and stemming the words, this was not good enough anymore as it dropped too much information.
+
+461
+01:04:25,680 --> 01:04:34,639
+Even in English, dropping information that defines the tense of the sentence, that it is in past tense, it is just too much.
+
+462
+01:04:34,639 --> 01:04:44,239
+But beyond English, there are many languages which express a lot of information in single words instead of using multiple words.
+
+463
+01:04:44,240 --> 01:04:58,640
+Many Asian languages are like this: Uralic languages, like Finnish, Estonian, Hungarian, but also Turkic languages, Korean, Mongolian, Japanese, and many others like Swahili.
+
+464
+01:04:58,639 --> 01:05:08,960
+When we apply classic word-based preprocessing approaches, we may choose to remove these modifications to the word called agglutinations.
+
+465
+01:05:08,960 --> 01:05:18,080
+We could drop these various prefixes, suffixes, and we could get the stem of the word and continue working with that.
+
+466
+01:05:18,079 --> 01:05:22,240
+But even in English, we would lose a lot of information like that.
+
+467
+01:05:22,320 --> 01:05:37,199
+In heavily agglutinative languages, for example, in Hungarian and all the other languages given as an example before, in these languages, even more information would be lost during this procedure.
+
+468
+01:05:37,200 --> 01:05:46,639
+It could also be an approach that the different forms of the same word get assigned to different word representation vectors.
+
+469
+01:05:46,639 --> 01:05:53,759
+Unfortunately, this is not practical as we would obtain excessively large dictionaries with millions or even billions of words.
+
+470
+01:05:53,760 --> 01:06:00,640
+Computing a word embedding over such dictionaries would be impossible in practice.
+
+471
+01:06:00,639 --> 01:06:03,119
+So we will turn to a different approach.
+
+472
+01:06:03,119 --> 01:06:15,599
+Instead of word-based tokenization, we will utilize the so-called subword tokenization and here a subword will be the unit of the language, not necessarily just whole words.
+
+473
+01:06:15,599 --> 01:06:17,359
+What is a subword?
+
+474
+01:06:17,360 --> 01:06:24,480
+A subword will be a sequence of characters, but it is possible that a word will be formed from several subwords.
+
+475
+01:06:24,480 --> 01:06:32,800
+So a subword based representation is kind of an intermediate step between the character and the word based representations.
+
+476
+01:06:33,680 --> 01:06:37,760
+We will have a look at one algorithm that creates such subwords.
+
+477
+01:06:37,760 --> 01:06:39,920
+This is bytepareencoding.
+
+478
+01:06:39,920 --> 01:06:45,679
+Bytepareencoding is actually a more general algorithm, but it has been applied to create subword tokenizers.
+
+479
+01:06:45,680 --> 01:06:48,400
+We will talk about this version of the algorithm.
+
+480
+01:06:48,400 --> 01:06:54,079
+As an example, we will use a Hungarian sentence, as Hungarian is a heavily agglutinative language.
+
+481
+01:06:54,079 --> 01:06:59,920
+The advantages of this representation is even more clear in this case.
+
+482
+01:07:00,000 --> 01:07:01,440
+The example sentence is
+
+483
+01:07:02,960 --> 01:07:06,000
+fini fog a fogom a fogyitol igen
+
+484
+01:07:06,800 --> 01:07:09,519
+and said MOG at the end.
+
+485
+01:07:09,519 --> 01:07:12,239
+The meaning of this can be seen here in the corner.
+
+486
+01:07:12,240 --> 01:07:15,440
+Will my tooth hurt from the ice cream?
+
+487
+01:07:15,440 --> 01:07:16,799
+Yes.
+
+488
+01:07:16,800 --> 01:07:24,879
+If we use the word-based tokenization and the classic pre-processing pipeline here, we would clearly need to drop a lot of information.
+
+489
+01:07:24,880 --> 01:08:04,879
+What remains is the verb to hurt, twice the word fog, which is used in two meanings in the sentence, first as an auxiliary verb to indicate that the sentence is in a future tense and it is connected to the verb to hurt, so it places the uh hurting verb into the future tense, like fine fog, and in the second case, uh the fog means tooth originally my tooth but we also need to drop the suffix which represents that we are talking about my tooth.
+
+490
+01:08:04,880 --> 01:08:10,240
+We have the word for ice cream and then the word yes.
+
+491
+01:08:10,240 --> 01:08:16,319
+Note that both the question mark and the said MOG are dropped.
+
+492
+01:08:16,319 --> 01:08:23,039
+So this is how a classic word-based tokenization and pre-processing would look like, and this would be the result.
+
+493
+01:08:23,039 --> 01:08:34,800
+However, now we will approach tokenization differently, and in contrast to word-based tokenization, we will not drop any information during the byte parencoding based tokenization.
+
+494
+01:08:34,800 --> 01:08:40,399
+We will keep all the characters even punctuation and white spaces.
+
+495
+01:08:40,399 --> 01:08:50,720
+In order to create a subword tokenizer with the byte par encoding algorithm or BPE algorithm in short, we will need a large amount of text in this specific language.
+
+496
+01:08:50,720 --> 01:08:56,720
+We are developing the tokenizer for each language, a different tokenizer should be created.
+
+497
+01:08:56,720 --> 01:09:12,960
+We take the text dataset, the so called corpus, which can easily be gigabytes or terabytes of text, and initially we tokenize this corpus in a character-based approach, we collect the unique set of tokens.
+
+498
+01:09:12,960 --> 01:09:16,880
+In this case, this will be simply the set of unique characters.
+
+499
+01:09:16,880 --> 01:09:19,840
+This will form our initial dictionary.
+
+500
+01:09:19,840 --> 01:09:25,199
+For this example, the text corpus is very small, just this single sentence.
+
+501
+01:09:25,199 --> 01:09:30,960
+Consequently, the dictionary doesn't even contain all the letters.
+
+502
+01:09:30,960 --> 01:09:42,000
+In the next step, let's check out each consecutive pair of tokens in the tokenized corpus and find which two consecutive tokens are the most frequent.
+
+503
+01:09:42,000 --> 01:09:47,599
+This time it is the white space F pair as it occurs three times in the corpus
+
+504
+01:09:48,720 --> 01:10:00,800
+here, here and here, while other consecutive parts like F O or O G or White Space A are less frequent.
+
+505
+01:10:01,279 --> 01:10:06,720
+Next, we take this most frequent pair and by merging them we create a new type of token.
+
+506
+01:10:06,720 --> 01:10:11,600
+We add this, the white space F token, to the dictionary.
+
+507
+01:10:11,600 --> 01:10:15,439
+So here is the updated dictionary after this one step.
+
+508
+01:10:15,440 --> 01:10:17,920
+We can repeat this procedure iteratively.
+
+509
+01:10:17,920 --> 01:10:30,960
+We look for the most frequent pair of consecutive tokens, create a new token by merging them, we add this new token to the dictionary, and then we can update the tokenization of the text.
+
+510
+01:10:30,960 --> 01:10:34,399
+In most of the steps, the dictionary size will grow by one.
+
+511
+01:10:34,399 --> 01:10:38,960
+We can stop the procedure when we reach a certain dictionary size.
+
+512
+01:10:38,960 --> 01:10:45,039
+It may happen rarely that an existing token is not used anymore, so it gets dropped from the dictionary.
+
+513
+01:10:45,039 --> 01:10:55,760
+For example, here the white space FO sequence only exists in our text corpus as part of the white space FOG sequence.
+
+514
+01:10:55,760 --> 01:11:07,519
+And since we already have a token for this letter sequence, this whitespace FOG, the white space FO token is unused and it can be dropped from the dictionary.
+
+515
+01:11:07,520 --> 01:11:14,880
+But in most steps, we will grow the dictionary size by adding one new token.
+
+516
+01:11:14,880 --> 01:11:22,559
+Here we can see a few real examples for Hungarian bytepair encoding based tokenizer dictionaries.
+
+517
+01:11:22,560 --> 01:11:30,960
+Stem words are automatically formed by the algorithm as these will be frequently occurring subsequences in the text.
+
+518
+01:11:31,760 --> 01:11:37,279
+Also, typical suffixes will usually get their own tokens too.
+
+519
+01:11:37,279 --> 01:11:43,439
+For example, here this NI token is has the same meaning and same role as the ing
+
+520
+01:11:44,319 --> 01:11:44,639
+uh
+
+521
+01:11:45,600 --> 01:11:49,519
+suffix in the English language.
+
+522
+01:11:49,520 --> 01:12:04,239
+The result may not always be perfect here the word fogy ice cream and its suffix toll, meaning because of it, as in because of the ice cream, these two components are not separated correctly.
+
+523
+01:12:04,239 --> 01:12:09,599
+So the model learning over this representation may need to learn some error correction.
+
+524
+01:12:10,399 --> 01:12:15,439
+But still, even with these few mistakes, the advantages of this approach are clear.
+
+525
+01:12:15,440 --> 01:12:21,599
+We are not dropping any characters, so all the original information is kept in some sort of form.
+
+526
+01:12:21,600 --> 01:12:34,559
+It is better than character-based tokenization as the typical components of words get their own tokens, so text can be represented by a much shorter sequence compared to the pure character-based sequences.
+
+527
+01:12:34,560 --> 01:12:38,239
+Another weakness of the word-based tokenization is soft here.
+
+528
+01:12:38,239 --> 01:12:46,159
+Unique words like rare names, place names, brands, personal names, code names, they will not get dropped.
+
+529
+01:12:46,159 --> 01:12:54,960
+In classic word-based approaches, those words that were not present in the dictionary, these rare words, couldn't be expressed expressed well.
+
+530
+01:12:54,960 --> 01:13:08,000
+It was a usual technique to just drop such rare words and replace them with some sort of unknown tokens, some special token to indicate that there was some specific word in the text at that location.
+
+531
+01:13:08,000 --> 01:13:19,279
+But of course all rare words were represented by the same unknown tokens, so ultimately, their identity was lost in the classic words based word-based representation.
+
+532
+01:13:19,279 --> 01:13:31,039
+So, in contrast to this, in case of this subword tokenization, if we have some very unique word, the worst case scenario is to represent them as a sequence of individual characters.
+
+533
+01:13:31,039 --> 01:13:38,559
+But if some of the longer tokens can be used, then the sequence representing this rare word will be shorter.
+
+534
+01:13:38,560 --> 01:13:44,079
+The important part is that we do not drop any information even in such cases.
+
+535
+01:13:44,079 --> 01:13:53,199
+Subword tokenization methods are frequently used with more capable neural networks like transformer models in case of large language models too.
+
+536
+01:13:53,199 --> 01:14:05,519
+For such tasks where the precise understanding of the meaning is important, we will need to use these instead of the classic word-based tokenization approaches.
+
+537
+01:14:05,760 --> 01:14:16,239
+It is actually, of course, possible to train classic style word embeddings like Word2Vec over subword tokens as well.
+
+538
+01:14:16,239 --> 01:14:23,840
+But the problem is that these uh subver tokens, many subword tokens don't have a clear meaning by themselves.
+
+539
+01:14:23,840 --> 01:14:36,319
+Many tokens just represent some sort of prefix, suffix, or some typical substring and uh and not actual stem of words, so they don't really have a meaning uh by themselves.
+
+540
+01:14:36,319 --> 01:14:45,519
+So we can of course train a word-to-veck representation over such uh subword tokenizations as well, but they will not really be
+
+541
+01:14:46,800 --> 01:14:49,119
+working very well.
+
+542
+01:14:49,119 --> 01:15:08,319
+Here, by following these links, you can find an interactive visualization of the BPE algorithm, and below here you can find an example from an English BPA dictionary which contains in this case exactly 50,000 tokens.
+
+543
+01:15:08,319 --> 01:15:13,680
+In the final part of this lecture, we will have a look at the transformer network.
+
+544
+01:15:13,680 --> 01:15:24,720
+As we have seen last week, the transformer network is such a neural network architecture in which probably the most important building block is the self-attention layer.
+
+545
+01:15:24,720 --> 01:15:31,439
+The transformer architecture provides the basis of almost all large language models that are used today.
+
+546
+01:15:32,560 --> 01:15:44,479
+Previously, we have already seen the clear advantage of attention based neural network layers in sequence based tasks compared to older approaches like recurrent neural networks.
+
+547
+01:15:44,480 --> 01:16:00,880
+Self attention layers could easily connect more distant parts of longer texts in order to reveal various types of relationship of distant words and thus eventually understand the text much more easily and thoroughly.
+
+548
+01:16:00,880 --> 01:16:10,559
+However, last week we stopped at this point and did not get into details of what other components are needed to construct a transformer network.
+
+549
+01:16:10,560 --> 01:16:16,239
+We will now look into this and we will also discuss how these models can be trained and used.
+
+550
+01:16:16,239 --> 01:16:24,800
+The transformer network was presented in 2017 as an encoder decoder model proposed for the task of meshing translation.
+
+551
+01:16:24,800 --> 01:16:37,679
+This encoder decoder model was taken apart by others and it was shown that the individual parts, the encoder and decoder architecture, separately can be used in various learning setups.
+
+552
+01:16:37,680 --> 01:16:50,800
+So, besides the encoder-decoder variant of the architecture, we will look at two more popular variants of the transformer architecture: the decoder-only and the encoder-only configurations.
+
+553
+01:16:50,800 --> 01:16:56,239
+These are not based on some extremely unique idea that make them absolutely different from each other.
+
+554
+01:16:56,239 --> 01:17:04,880
+In reality, many more variations could be produced by small changes in the architecture or by using different methods for training.
+
+555
+01:17:04,880 --> 01:17:19,039
+However, we make this distinction of these three variants: decoder-only, encoder-only, and encoder-decoder models, because these configurations are well known and these are clearly distinguished in literature.
+
+556
+01:17:19,039 --> 01:17:32,800
+The originally proposed encoder decoder transformer was trained on a machine translation task, on pairs of text sequences, the input in one language and the output with the same meaning in other language.
+
+557
+01:17:32,800 --> 01:17:39,840
+The main problem with this setup was that its training required supervised learning, human translations of text.
+
+558
+01:17:39,840 --> 01:17:52,800
+While we can definitely find such data, as there are a lot of books that are translated sentence by sentence into other languages, scaling up these networks required more and more of such bilingual datasets.
+
+559
+01:17:52,800 --> 01:18:01,279
+Ultimately the amount of such data is limited, however, simple unlabeled text is much more abundant.
+
+560
+01:18:01,279 --> 01:18:07,519
+So one year later in 2018, OpenAI proposed a variant of the transformer.
+
+561
+01:18:07,520 --> 01:18:12,960
+They took the decoder part of the original transformer as a standalone network.
+
+562
+01:18:12,960 --> 01:18:18,159
+This is often referred to as the decoder-only variant of the transformer architecture.
+
+563
+01:18:18,159 --> 01:18:24,239
+OpenAI named this generative pre-trained transformer in short GPT.
+
+564
+01:18:24,239 --> 01:18:32,319
+This was actually GPT version 1, which later evolved into GPT-2, GPT-3, and then to chat GPT.
+
+565
+01:18:33,199 --> 01:18:43,439
+The network was trained in the same n to n manner as n to n type recurrent neural networks for next token prediction.
+
+566
+01:18:43,440 --> 01:18:53,519
+Similarly to how training was done for recurrent neural networks, the label sequence was shifted by one token compared to the input sequence.
+
+567
+01:18:53,520 --> 01:19:03,279
+The model was trained on next token prediction and after training it could be used for text continuation and also text generation.
+
+568
+01:19:03,279 --> 01:19:10,720
+The clear advantage of this decoder-only setup was the possibility for completely unsupervised training.
+
+569
+01:19:10,720 --> 01:19:17,199
+It simply needed unlabeled text instead of bilingual translation datasets.
+
+570
+01:19:17,199 --> 01:19:25,760
+As there is much more unlabeled text available, much larger networks can be trained this way without overfitting.
+
+571
+01:19:25,760 --> 01:19:40,720
+Similarly to the next token prediction training of the N to N style recurrent networks, here as well, the network is not only learning to predict the single continuation token, but it is learning many tasks at once.
+
+572
+01:19:40,720 --> 01:19:52,559
+For example, it is learning to predict the first label token, here the LE token, by seeing only the first input token, which is just a start token.
+
+573
+01:19:52,560 --> 01:20:10,479
+At the same time, it is learning to predict the second label token, now this is the word foo, by looking at only the previous two tokens, the start and the LED token, and so on, multiple of these next token prediction tasks are learned simultaneously.
+
+574
+01:20:10,480 --> 01:20:27,760
+Computing loss over multiple predicted tokens with just a little extra computation is always better and will lead to more accurate parameter updates than just computing loss and updates over a single token, the last token prediction at a time.
+
+575
+01:20:27,760 --> 01:20:48,399
+Again, as it was the case with recurrent networks during training, we force the network to continue the real text and we will not feed in the network predictions as inputs and not allow the network to deviate far away from the real text, simply because we don't know how else to continue the text, so we will forcibly follow the real text.
+
+576
+01:20:48,400 --> 01:20:51,279
+This is called teacher forcing.
+
+577
+01:20:51,279 --> 01:21:06,720
+On the contrary, when we would like to use the train network to generate new text during inference, we will recursively feed the generated tokens back to the network as input and repeatedly predict its continuation token by token.
+
+578
+01:21:06,720 --> 01:21:10,399
+This way we can generate new text sequences.
+
+579
+01:21:13,440 --> 01:21:21,599
+Alright, let's look at now the additional components of the transformer network besides the already known self-attention layers.
+
+580
+01:21:21,600 --> 01:21:31,039
+As we see in this figure before passing the input sequence to the first self-attention layers, we have something called positional encoding here.
+
+581
+01:21:31,039 --> 01:21:32,720
+What can this be?
+
+582
+01:21:32,720 --> 01:21:37,920
+It turns out that we need to provide positional information with each of the input tokens.
+
+583
+01:21:37,920 --> 01:21:39,679
+Why is that?
+
+584
+01:21:40,079 --> 01:21:46,800
+If we have a look at the design of the self-attention layer, which we have already seen, we may notice something.
+
+585
+01:21:46,800 --> 01:21:56,479
+Weights are shared across the sequence, so the same processing steps are used to produce the query key and value vectors for each sequence element.
+
+586
+01:21:56,480 --> 01:22:05,680
+So we have WQ, W key and W V, and these three weight matrices are applied on each input element.
+
+587
+01:22:05,680 --> 01:22:22,079
+Of course, the resulting vectors will be different as the input elements are different too, so q1 will not necessarily be the same as Q2 or Qm, but the parameters, the matrices here, are going to be the same.
+
+588
+01:22:22,079 --> 01:22:37,279
+Similarly, the computation of the attention scores it only depends on the corresponding query and key vectors, and the value, the content of the attention score, will not depend on the position of the element.
+
+589
+01:22:37,279 --> 01:22:44,880
+So if we took the original input sequence and we shuffled it, we reordered it by using a certain permutation.
+
+590
+01:22:44,880 --> 01:22:57,599
+The self attention layer would provide the same results on the output, shuffled consistently, so reordered consistently, but the content of the output is not changed besides this permutation.
+
+591
+01:22:57,600 --> 01:23:03,439
+So, due to this, we can say that the self attention layers are permutation equivariant.
+
+592
+01:23:03,440 --> 01:23:11,519
+We learned about this property in the case of convolutional networks, invariance and equivariance and the difference between the two properties.
+
+593
+01:23:11,520 --> 01:23:15,359
+So self-attention layer is permutation equivariant.
+
+594
+01:23:15,359 --> 01:23:17,359
+That's shuffling the input sequence.
+
+595
+01:23:17,359 --> 01:23:20,720
+We'll shuffle the output sequence consistently.
+
+596
+01:23:20,720 --> 01:23:41,840
+And this permutation equivariance means in this case that the self-attention layer is unable to encode information about the order of the tokens on the input, it cannot encode this information into the content of the actual representations, for example, on the output.
+
+597
+01:23:42,079 --> 01:23:48,319
+For example, we can look at the uh this popular example sentences to demonstrate this problem.
+
+598
+01:23:48,319 --> 01:23:55,920
+One is that the dog beat the man, and the other one is that the man beat the dog.
+
+599
+01:23:55,920 --> 01:24:16,720
+If we imagine that we are applying multiple sub-sequence self-attention layers to process these sentences, then the sequence order in the two cases, the different sequence order, may be maintained throughout these layers, but the problem is that the model is not able to use this information during the processing.
+
+600
+01:24:16,720 --> 01:24:35,199
+So while the order of the tokens will be different in case of the two sentences, but the processed representations that are appearing on the outputs of these self-attention layers, if we only observe the content of the vectors, they are going to be the same in the two cases.
+
+601
+01:24:35,199 --> 01:24:41,199
+So simply the model cannot make a difference between these two example sentences.
+
+602
+01:24:41,199 --> 01:24:46,319
+This is such a problem that did not arise in the case of Likuran networks.
+
+603
+01:24:46,319 --> 01:24:52,559
+So even though that the parameters were also shared across time in recurrent neural networks.
+
+604
+01:24:53,199 --> 01:25:08,159
+Meanwhile, the processing was sequential there in the case of the recurrent networks, and time step T, the representation for time step T was always predicted based on the representation in time step t minus one.
+
+605
+01:25:08,159 --> 01:25:11,359
+So a memory representation was updated repeatedly.
+
+606
+01:25:11,359 --> 01:25:26,000
+So for example, the model could learn to implement some sort of counter mechanism as one of the variables of this latent, this memory representation vector, and it could learn to increment it on each update.
+
+607
+01:25:26,000 --> 01:25:27,600
+This is not the case here.
+
+608
+01:25:27,920 --> 01:25:40,159
+The content of an output vector will not depend on its actual position, only on the content of the input vector at the same position, and of course all other vectors which can be ordered in any way.
+
+609
+01:25:40,159 --> 01:25:56,000
+So, to solve this problem for transformer networks, we need to explicitly pass positional information with each element to the network so it can behave differently when comparing nearby elements than when it compares distant elements.
+
+610
+01:25:56,000 --> 01:25:58,960
+How can we do this?
+
+611
+01:25:59,199 --> 01:26:04,559
+Well, what if we just concatenated the index of the element to each vector?
+
+612
+01:26:04,560 --> 01:26:16,239
+The values zero, ,1 2, and so on could be concatenated to each of the element vector representations.
+
+613
+01:26:16,239 --> 01:26:22,399
+A slight problem with this is that the length of the sequence may vary between examples.
+
+614
+01:26:22,400 --> 01:26:28,159
+It doesn't have to be fixed as the same parameters are used across time in the self-attention layers.
+
+615
+01:26:28,159 --> 01:26:36,319
+It is possible to train the network on shorter sequences and then during inference we may apply it on longer sequences.
+
+616
+01:26:36,319 --> 01:26:47,039
+The problem here is that if the network only sees positional values indices from a certain range during training, for example from, between zero and 1000.
+
+617
+01:26:47,039 --> 01:26:49,439
+Greater values used during inference.
+
+618
+01:26:49,440 --> 01:26:54,559
+For example, if we try to use the network on a sequence length of
+
+619
+01:26:55,359 --> 01:27:06,159
+10,000, then these larger values may break the network as these kind of values would not match the distribution of position values used during training.
+
+620
+01:27:06,159 --> 01:27:11,039
+So during training, the network simply have not seen this large
+
+621
+01:27:11,920 --> 01:27:14,640
+positional values, these large indices.
+
+622
+01:27:14,640 --> 01:27:19,039
+In this case, the behavior of the network is unpredictable.
+
+623
+01:27:19,039 --> 01:27:31,760
+There are also some other problems, for example, that both very small changes and very large changes in this index in this positional value may be equally important during the processing of the sequence.
+
+624
+01:27:31,760 --> 01:27:42,000
+It can also be very important to see if two words are actually neighbors, they are actually adjacent, so the difference between the two positional values is one.
+
+625
+01:27:42,000 --> 01:28:02,399
+And it may be a completely different scenario when, for example, the distance between two words is two, the behavior of the network may be uh very significantly different in this case, because neighboring words may be in completely different relationships regarding syntax and grammatic rules than
+
+626
+01:28:03,199 --> 01:28:04,319
+words that are
+
+627
+01:28:05,760 --> 01:28:09,439
+two words away from each other.
+
+628
+01:28:09,440 --> 01:28:21,760
+And also for pairs of very distant words in the text, this positional value may be very, very different, so the difference between two positional values could be several thousand as well.
+
+629
+01:28:21,760 --> 01:28:36,159
+So it can be equally important if the difference is small and if the difference is large, uh importance, therefore, does not scale by the magnitude of the values, and this is not really ideal.
+
+630
+01:28:36,480 --> 01:28:42,399
+Okay, what if instead we normalize the indices to the range of zero to 1.
+
+631
+01:28:42,400 --> 01:28:50,000
+Every time we could use the length of the current sequence to divide the index integer and get a value between 0 and 1.
+
+632
+01:28:50,000 --> 01:28:59,359
+Now it is not possible to get positional values outside of this range, as for longer sequences we simply use larger divisors.
+
+633
+01:29:00,079 --> 01:29:03,599
+This is not the best approach either, unfortunately.
+
+634
+01:29:03,600 --> 01:29:07,519
+Again, there will be problems when we use sequences of varying lengths.
+
+635
+01:29:07,520 --> 01:29:28,000
+If we have a very short sequence with a length of for example 10 and another much longer sequence of 1000, for example, then in the first case a jump in the positional value of 0.1 would mean that we are jumping between adjacent elements of the sequence when the sequence length is 10.
+
+636
+01:29:28,000 --> 01:29:39,039
+However, in the second case, when the sequence length is 1000, a jump of 0.1 in the positional value would mean a jump length of 100 elements.
+
+637
+01:29:39,039 --> 01:29:45,760
+So the same difference in the position value could mean a completely different distance based on the length of the sequence.
+
+638
+01:29:46,640 --> 01:29:53,840
+This way the network would have a hard time understanding if two words are in the same sentence or not, for example.
+
+639
+01:29:53,840 --> 01:29:59,119
+Also, the second issue mentioned before is still not solved with this.
+
+640
+01:29:59,119 --> 01:30:02,399
+Another approach is needed.
+
+641
+01:30:02,640 --> 01:30:05,039
+A third approach is used usually.
+
+642
+01:30:05,039 --> 01:30:14,880
+We can take simple periodic functions like sine and cosine curves, not just a single one, but many sine or cosine curves with different frequencies.
+
+643
+01:30:14,880 --> 01:30:24,399
+We can evaluate all of these curves with different periods in the index values and take the values of all these all these functions
+
+644
+01:30:25,760 --> 01:30:26,079
+and
+
+645
+01:30:27,039 --> 01:30:33,519
+construct a vector from these to describe the position related to the given index.
+
+646
+01:30:33,520 --> 01:30:35,199
+Why is this beneficial?
+
+647
+01:30:35,199 --> 01:30:44,000
+Because these representations can easily describe distances both inside a smaller local scope and across the full sequence.
+
+648
+01:30:44,000 --> 01:30:59,519
+When the model would like to see if two elements are adjacent or not, it can focus on the higher frequency curves to get more precise differences, while a change in the value of the curves with larger periods indicates larger distances.
+
+649
+01:31:00,480 --> 01:31:14,079
+So, usually the values of many of such curves with different periods are queried in the given positions, and vectors formed by all these values will provide the positional encoding.
+
+650
+01:31:14,079 --> 01:31:27,359
+These vectors can then be concatenated to the vectors of the elements themselves, or even more frequently, they are simply added to the element vector.
+
+651
+01:31:27,359 --> 01:31:33,039
+All rightht, let's get back to how we train this decoder-only transformer model.
+
+652
+01:31:33,039 --> 01:31:40,239
+Looking at it as a black box, it is functionally very similar to the n to n recurrent network.
+
+653
+01:31:40,239 --> 01:31:43,760
+When it is trained for time series prediction.
+
+654
+01:31:43,760 --> 01:31:55,679
+When we trained a unidirectional recurrent neural network like this, the label was simply a sequence shifted by one compared to the original input.
+
+655
+01:31:55,680 --> 01:32:10,000
+Many verbs that were present in the label were also present in the input, but still the recurrent the recurrent neural network could not trivially copy input tokens to the predicted output.
+
+656
+01:32:10,000 --> 01:32:19,199
+As the simple Ricara network was strictly unidirectional, and I'm not talking about bidirectional Ricara networks right now because they cannot be used in this way.
+
+657
+01:32:19,199 --> 01:32:25,439
+So the strictly unidirectional recurrent networks simply could not predict label token number two
+
+658
+01:32:26,880 --> 01:32:31,760
+here by copying input token number three p again.
+
+659
+01:32:31,760 --> 01:32:38,239
+Because the strict directionality of the network did not allow information to flow backwards.
+
+660
+01:32:38,239 --> 01:32:40,639
+So for the prediction of the word ph
+
+661
+01:32:41,600 --> 01:32:46,960
+on the output, only the start and the le tokens could have been used.
+
+662
+01:32:46,960 --> 01:32:55,199
+In each case, the recurrent network was forced to think, it was forced to solve the task in a non-trivial way.
+
+663
+01:32:55,440 --> 01:33:05,039
+Okay, but let's look at the transformer now and try to understand how would the same type of n to n training work for this model.
+
+664
+01:33:05,039 --> 01:33:06,720
+This is different here.
+
+665
+01:33:06,720 --> 01:33:14,159
+We have seen a few minutes ago that a self-attention layer can access any input vector to produce any output vector.
+
+666
+01:33:14,159 --> 01:33:21,199
+There are no such restrictions here as the unidirectionality of the recurrent networks.
+
+667
+01:33:21,199 --> 01:33:38,479
+So without an explicit restriction, the self-attention layer could learn to copy inputs from later time steps to predict labels in earlier time steps in a trivial way, especially if positional information was available.
+
+668
+01:33:38,480 --> 01:33:46,720
+If such a trivial solution is allowed to the network, it will not be forced to learn the structure of the text, to learn to understand it.
+
+669
+01:33:46,720 --> 01:33:51,439
+It could simply just copy tokens from the input to the output.
+
+670
+01:33:51,440 --> 01:34:01,439
+So we need some sort of additional mechanism here which prevents this free information flow between certain pairs of input and output elements.
+
+671
+01:34:01,440 --> 01:34:10,159
+And this will be the role of masking in the masked self-attention layer.
+
+672
+01:34:10,159 --> 01:34:24,720
+The role of the mask will be to prevent information flow backwards in time to make it impossible to predict label tokens in earlier time steps by copying input tokens from later time steps.
+
+673
+01:34:24,720 --> 01:34:31,199
+So this masking will actually simulate the unidirectionality of the recurrent network in the self-attention layer.
+
+674
+01:34:31,199 --> 01:34:34,079
+How can we implement such masking?
+
+675
+01:34:34,960 --> 01:34:42,239
+Well, of course we cannot mask the inputs and the outputs directly as we need to use all inputs and predict all outputs.
+
+676
+01:34:42,239 --> 01:34:48,000
+We just want to prevent information flow between certain pairs of inputs and outputs.
+
+677
+01:34:48,000 --> 01:34:54,880
+So for example, we should not allow x3 to be used in the prediction of y2 or y1.
+
+678
+01:34:55,199 --> 01:34:56,880
+How to do this?
+
+679
+01:34:56,880 --> 01:35:00,479
+What controls information flow in a self-attention layer?
+
+680
+01:35:00,480 --> 01:35:02,880
+Well the attention scores.
+
+681
+01:35:02,880 --> 01:35:17,039
+Actually, if a normalized attention score of zero is predicted for a certain pair of elements, there will be absolutely no flow of information between the two indices in the input and the output.
+
+682
+01:35:17,039 --> 01:35:27,599
+So what we need to do is to set all normalized attention scores explicitly to zero where the affected output index is lower than the connected input index.
+
+683
+01:35:27,600 --> 01:35:30,720
+How do we do this in a vectorized style?
+
+684
+01:35:30,720 --> 01:35:40,239
+We need to set the upper or lower triangle of the attention matrix to zero depending on which index is first.
+
+685
+01:35:40,880 --> 01:35:49,920
+We need to pay attention though that zero attentions before the softmax normalization will be normalized to non zero values which is not good.
+
+686
+01:35:49,920 --> 01:36:06,640
+Instead, if we set the appropriate triangle to negative infinity in the unnormalized tension matrix, then apply softmax, then softmax will be guaranteed to map these negative infinity values to zeros.
+
+687
+01:36:06,640 --> 01:36:16,960
+And as the normalized attention matrix will define the amount of information flow, we need zeros there and not before the softmax normalization.
+
+688
+01:36:16,960 --> 01:36:24,239
+So masked attention here corresponds to self-attention layers which use this kind of triangular masking.
+
+689
+01:36:24,239 --> 01:36:34,880
+There are otheres use cas of masking, for example, padded parts of input or label sequences can be forcibly ignored, but we will not go into details about them.
+
+690
+01:36:34,880 --> 01:36:37,599
+There is, however, one more word here.
+
+691
+01:36:37,600 --> 01:36:42,000
+Th selesef-attention layers are also multi-headed.
+
+692
+01:36:42,000 --> 01:36:47,199
+The concept of multi-headed self-attention layers is very simple.
+
+693
+01:36:47,520 --> 01:37:00,319
+Multi-headed self-attention resembles how we used multiple filters and multiple channels in convolution layers to detect several different image patterns with the different filters.
+
+694
+01:37:00,319 --> 01:37:04,639
+So Matahead itself attention is essentially the same concept.
+
+695
+01:37:04,640 --> 01:37:19,199
+Instead of just one set of the three parameter matrices, we learn multiple sets of these matrices to simultaneously learn to detect and model many different types of relationships in text.
+
+696
+01:37:19,680 --> 01:37:36,880
+For example, one set of these free matrices could learn to connect pronouns to the names of people, and another set of free matrices could learn to connect different people to different activities, which person is doing what currently, for example, in a novel.
+
+697
+01:37:36,880 --> 01:37:48,960
+The different set of parameter matrices produce independent sets of query, key, and value vectors, and thus attention scores and outputs too are going to be independently produced.
+
+698
+01:37:48,960 --> 01:38:03,439
+Only after obtaining the channelwise or headwise outputs, they are going to be combined into a single matrix by a feature-wise linear layer.
+
+699
+01:38:03,440 --> 01:38:07,600
+A few additional components can be found in the original transformer model.
+
+700
+01:38:07,840 --> 01:38:23,519
+Layer normalization is somewhat similar to batch normalization, and these together with the skip connections are applied to improve the stability of the gradient and prevent vanishing or exploding gradients problem during training.
+
+701
+01:38:23,520 --> 01:38:28,559
+These transformer networks can have many self-attention layers.
+
+702
+01:38:28,560 --> 01:38:33,680
+As we see this block of self-attention layer and fully connected layer.
+
+703
+01:38:33,680 --> 01:38:36,720
+These are actually element-wise fully connected layers.
+
+704
+01:38:37,039 --> 01:38:42,720
+So this block can be repeated a number of times in the transformer architecture.
+
+705
+01:38:42,720 --> 01:38:45,760
+So therefore, these networks can be deep as well.
+
+706
+01:38:45,760 --> 01:38:54,559
+There can be many layers, so stabilizing the gradient backpropagation during training is also important.
+
+707
+01:38:54,560 --> 01:38:58,559
+So, what is this decoder-only transformer model good for?
+
+708
+01:38:58,560 --> 01:39:07,279
+It is a language model that can be trained in a completely unsupervised fashion on the task of next token prediction.
+
+709
+01:39:07,279 --> 01:39:23,840
+In some sense, this is an alternative to the Word2Vec embedding, another language model, but this is much more complex as instead of two linear layers, this can have many self attention layers that can model complex relationships.
+
+710
+01:39:23,840 --> 01:39:42,639
+The usage of the two models is of course slightly different, and while a word embedding model learns such a text representation where the words are assigned an independent meaning, in a transformer, the model is absolutely context-aware, it processes a long sequence at once.
+
+711
+01:39:42,640 --> 01:39:46,880
+A train transformer network can be regarded as a pre-trained model.
+
+712
+01:39:46,880 --> 01:39:55,920
+In this state, it is already useful for next token prediction and thus it can be used to continue text and to generate new text.
+
+713
+01:39:55,920 --> 01:40:02,479
+However, we can also choose to fine-tune this transformer on some other possibly supervised task.
+
+714
+01:40:02,480 --> 01:40:06,720
+For this, if needed, the last layer can be of course adapted.
+
+715
+01:40:06,720 --> 01:40:24,319
+The transformer model obtains most of its knowledge during the unsupervised pre-training and the usually very brief supervised fine-tuning part is only regarded as a sort of alignment step where the desired form of output is reinforced in the network.
+
+716
+01:40:24,319 --> 01:40:35,119
+As the transformer itself is a language model and it is usually pre-trained on huge amounts of unlabeled text, it doesn't need to receive the input in a word embedding format.
+
+717
+01:40:35,119 --> 01:40:48,960
+It can simply be used with a one hot form one-hot format input and it can learn an initial context ever word embedding here in an end-to-end fashion together with the other parameters of the network.
+
+718
+01:40:48,960 --> 01:40:58,720
+The input is usually tokenized with a subword tokenizer constructed, for example, using the BPE algorithm.
+
+719
+01:40:58,720 --> 01:41:06,560
+As it was already mentioned, the original decoder-only variant of the transformer network was the first version of the GPT model.
+
+720
+01:41:06,560 --> 01:41:12,479
+A few attributes can be seen here about this network.
+
+721
+01:41:12,480 --> 01:41:21,439
+An alternative to the decoder-only transformer was created by researchers at Google around the same time as GPT in 2018.
+
+722
+01:41:21,440 --> 01:41:26,079
+This was what is since referred to as an encoder-only transformer architecture.
+
+723
+01:41:26,079 --> 01:41:34,399
+They named the model BERT, which is short for bidirectional encoder representations from transformers.
+
+724
+01:41:34,400 --> 01:41:43,279
+The name is quite descriptive as in this model, in contrast to the decoder-only variant, there is no masking in the self-attention layer.
+
+725
+01:41:43,279 --> 01:41:49,840
+Consequently, it is not unidirectional and cannot be trained for next token prediction.
+
+726
+01:41:49,840 --> 01:42:01,199
+Instead, the researchers who developed this variant of the transformer network trained this network on a combination of two tasks, both were unsupervised.
+
+727
+01:42:01,199 --> 01:42:04,800
+One of the tasks was text denoising.
+
+728
+01:42:04,800 --> 01:42:08,880
+We take a slice of text and randomly hide some of the tokens.
+
+729
+01:42:08,880 --> 01:42:12,319
+The network is trained to reconstruct the original text.
+
+730
+01:42:12,319 --> 01:42:17,279
+So in other, words, it is essentially learning to denoise text.
+
+731
+01:42:17,279 --> 01:42:25,680
+The difference here compared to the decoder-only GPT is that the model can access tokens in both directions to restore missing tokens
+
+732
+01:42:26,640 --> 01:42:30,720
+as it is in the name, it is bidirectional.
+
+733
+01:42:30,720 --> 01:42:35,680
+Another pre-training task was used here: a simple binary classification task.
+
+734
+01:42:35,680 --> 01:42:50,720
+Two slices were taken from text, sometimes they were taken in a consecutive fashion, one uh of the slice slices directly following the other, and sometimes these slices were taken from completely different parts of the text.
+
+735
+01:42:50,720 --> 01:42:59,119
+The model needed to learn to predict whether the two text sequences were following each other in the original text or not.
+
+736
+01:42:59,119 --> 01:43:10,960
+The advantage of the original BERT model compared to the decoder-only GPT was a slightly better understanding of the input text due to this unrestricted bidirectional access to it.
+
+737
+01:43:10,960 --> 01:43:24,639
+The encoder-only model was not directly useful after pre-training, but it could be fine-tuned to various n to n or n to 1 type of tasks.
+
+738
+01:43:24,640 --> 01:43:30,079
+Here a figure can be seen describing the implementation of the two pre-training tasks.
+
+739
+01:43:30,239 --> 01:43:32,640
+One is N to N.
+
+740
+01:43:32,640 --> 01:43:36,000
+This is the text denoising pre-training task.
+
+741
+01:43:36,000 --> 01:43:49,199
+And the other one is N to 1, essentially a binary classification task, deciding whether the two text sequences are following each other directly in the original source of the text.
+
+742
+01:43:49,199 --> 01:44:00,239
+This way, this BERT model with the same architecture can implement both the n to n and the n to one pre-training tasks at the same time.
+
+743
+01:44:00,239 --> 01:44:06,639
+Some attributes of the original BERT model.
+
+744
+01:44:06,640 --> 01:44:22,559
+Here some results can be seen comparing a simple email content classifier, a spam classifier working on Word2Vec representations compared with a BERT model fine-tuned for spam classification.
+
+745
+01:44:22,560 --> 01:44:30,800
+Accuracy of the fine-tuned transformer is much better, but not surprisingly, its evaluation is much slower.
+
+746
+01:44:30,800 --> 01:44:38,559
+It takes about a thousand times longer to complete on the same hardware.
+
+747
+01:44:38,560 --> 01:44:53,760
+And finally, besides the GPT style decoder-only architecture and the birth style encoder-only architecture, we have the original transformer network which is uh which was proposed in this encoder decoder form.
+
+748
+01:44:53,760 --> 01:45:09,680
+And as we have two separate parts here, the encoder and the decoder, they can work on sequences of different lengths, so the model is applicable to the M to N type tasks, for example to machine translation.
+
+749
+01:45:09,680 --> 01:45:16,880
+The encoder gets the source language text and the decoder predicts the target language text.
+
+750
+01:45:16,880 --> 01:45:22,640
+The decoder can get the shifted by one labels as input as help.
+
+751
+01:45:22,640 --> 01:45:37,039
+During training, we of course use teacher forcing in the decoder part, and during inference, the previous predictions can be fed back instead as input to the decoder part.
+
+752
+01:45:37,039 --> 01:45:42,319
+A specialty of this model is how the connection is implemented between the two networks.
+
+753
+01:45:42,319 --> 01:45:56,880
+If we observe the figure carefully, we can see that these blocks, both in the encoder and in the decoder, can be repeated many times, and between each pair of these blocks, there can be connections between the encoder and the decoder.
+
+754
+01:45:56,880 --> 01:46:04,639
+So usually we have multiple connections between the two parts of the network.
+
+755
+01:46:04,560 --> 01:46:08,960
+Those layers in the decoder where a connection from the encoder is coming in.
+
+756
+01:46:08,960 --> 01:46:12,960
+These layers are not self-attention layers, but they are slightly different.
+
+757
+01:46:12,960 --> 01:46:15,600
+They are called cross-attention layers.
+
+758
+01:46:15,600 --> 01:46:30,399
+The only difference here is that instead of the query key and the value vectors being computed from the same input sequence, here we have two input sequences, and the query vectors and the key vectors must be computed
+
+759
+01:46:31,199 --> 01:46:33,359
+from different input sources.
+
+760
+01:46:33,360 --> 01:46:43,279
+So a cross-attention layer is actually comparing pairs of elements coming from two input sequences with each possible pairing.
+
+761
+01:46:43,760 --> 01:47:00,559
+So in a cross-attention layer, the keys and value vectors can be computed, for example, from a sequence that is coming from the encoder part, while the query vectors can be computed from another sequence coming from a previous layer in the same decoder part.
+
+762
+01:47:06,720 --> 01:47:16,640
+Here we can see the three variants of the transformer architecture with the related applications and masking properties.
+
+763
+01:47:16,640 --> 01:47:20,000
+These are the different things they are originally designed for.
+
+764
+01:47:20,000 --> 01:47:33,359
+The decoder only model is of course designed for text generation, the encoder-only model for text understanding as a pre-trained model, which can be fine-tuned to various downstream tasks.
+
+765
+01:47:33,360 --> 01:47:42,159
+And finally, the encoder-decoder model specifically suitable for these M to N tasks like machine translation.
+
+766
+01:47:42,159 --> 01:47:49,680
+This distinction of purposes, however, should not be taken very seriously anymore.
+
+767
+01:47:49,680 --> 01:48:03,199
+And that is because almost all large language models nowadays evolved from the GPT-1, GPT-2, GPT-3, and ChatGPT models, and these are all decoder-only type models.
+
+768
+01:48:03,199 --> 01:48:25,359
+So while the original encoder decoder model was developed specifically for such tasks as machine translation, it was quickly found out that training this model in a supervised fashion is a serious obstacle, as it was difficult to obtain enough supervised data to train really large encoder-decoder models.
+
+769
+01:48:26,239 --> 01:48:35,119
+But on the contrary, the decoder-only models could be trained in an unsupervised way, and thus it was much easier to scale them up.
+
+770
+01:48:35,119 --> 01:48:52,000
+And it turned out that a sufficiently scaled up, sufficiently large decoder only model by default with minimal supervised fine-tuning, or even without any fine-tuning, so even without being trained on actual translation tasks, it was able to perform translation tasks better
+
+771
+01:48:52,880 --> 01:48:59,199
+than an encoder decoder model which was directly trained on such tasks.
+
+772
+01:48:59,199 --> 01:49:05,359
+Using the decoder-only model on translation tasks or any other question-answering task is possible.
+
+773
+01:49:05,360 --> 01:49:22,559
+For example, we can just input the following sequence to the model, the translation of the sentence, and then the sentence there, is, and then let the model continue the input and generate the translation as a continuation.
+
+774
+01:49:22,560 --> 01:49:34,880
+So it turned out that by scaling these models up, which was allowed by the enormous amount of unsupervised training, these models acquired emergent capabilities, signs of intelligence.
+
+775
+01:49:34,880 --> 01:49:44,800
+Many of these very large language models had not been trained on bilingual translation tasks, but instead on a mixture of text in various languages.
+
+776
+01:49:44,800 --> 01:50:04,960
+And given that their complexity reached a certain threshold, they were able to automatically separate and understand the distinct languages in their training data, and also understand what a translation task means just from understanding the language and not because they had ever been trained on translation tasks directly.
+
+777
+01:50:04,960 --> 01:50:15,519
+And this is how accurate machine translation was actually solved through forming general intelligence and not through direct supervised training.
+
+778
+01:50:15,520 --> 01:50:20,960
+Here are the visualizations of the attention scores which were already shown last week.
+
+779
+01:50:20,960 --> 01:50:27,279
+These were coming from a GPT two model.
+
+780
+01:50:27,279 --> 01:50:34,880
+Finally, an example of the quality of GPT three generated text.
+
+781
+01:50:37,680 --> 01:50:43,279
+And GPT three provided the basis of the first chat GPT version.
+
+782
+01:50:43,279 --> 01:50:55,199
+Simply a pre trained decoder only model similar to GPT 3 was, fine tuned on some supervised examples and then on some human feedback trained through reinforcement learning.
+
+783
+01:50:55,199 --> 01:50:58,399
+And this became the original chat GPT.
+
+784
+01:50:59,520 --> 01:51:04,720
+So today's models gain almost all their knowledge from the pre-training part.
+
+785
+01:51:04,720 --> 01:51:08,960
+This pre-training part became larger and larger throughout the years.
+
+786
+01:51:08,960 --> 01:51:19,920
+Now, a typical frontier model pre-training involves all the data that is practically obtainable from human literature, from the entire accessible content of the internet.
+
+787
+01:51:19,920 --> 01:51:30,159
+There are various fine-tuning steps following the pre-training part, but in their scale, they are absolutely insignificant compared to the unsupervised pre-training part.
