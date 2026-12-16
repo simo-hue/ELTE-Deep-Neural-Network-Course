@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DND theory test 2 practice</title>
+<meta name="claude:search" content="Practice quiz for the Deep Network Development theory test 2. Tick the true statements in each multiple-choice question, check your answer, and read why every statement is true or false. Covers the 20 distinct questions from the mock papers: convolution, pooling, RNNs, attention, tokenization, autoencoders, confusion matrices and unstable gradients. A plain exam-paper style page with a numbered answer strip and a score.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow exam-paper column; a sticky numbered answer strip on top; verdicts and reasons open in place under each statement. */
+:root{--bg:#f3f4f8;--surface:#fff;--ink:#171a22;--muted:#5a6172;--line:#d8dce6;--accent:#2242b8;--good:#17703f;--good-bg:#e5f3ea;--bad:#b3261e;--bad-bg:#fbe8e6;--warn:#7a5200;--warn-bg:#fcf1d6;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111318;--surface:#191c25;--ink:#e7e9ef;--muted:#9aa1b3;--line:#2b303f;--accent:#93a9ff;--good:#62cf92;--good-bg:#13301f;--bad:#ff8d83;--bad-bg:#3a1917;--warn:#efc266;--warn-bg:#33280e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111318;--surface:#191c25;--ink:#e7e9ef;--muted:#9aa1b3;--line:#2b303f;--accent:#93a9ff;--good:#62cf92;--good-bg:#13301f;--bad:#ff8d83;--bad-bg:#3a1917;--warn:#efc266;--warn-bg:#33280e}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+.wrap{max-width:740px;margin:0 auto;padding:0 16px}
+button{font:500 14px/1 var(--ui);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+i{font-family:var(--serif)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{padding:28px 0 8px}
+.head h1{font:600 26px/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+.head p{margin:0 0 10px;color:var(--muted);font-size:14.5px;max-width:65ch}
+.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+</style>
+<header class="wrap head">
+  <h1>Deep Network Development: theory test 2 practice</h1>
+  <p>The scanned papers are shuffles of one question pool: 10 topics, each in two versions. That gives the 20 distinct questions used here, word for word. The answers were worked out from the lecture slides (7 to 12), not from the students' marks.</p>
+  <p>In each question, tick exactly the statements that are true, then check it. At least one statement is always true.</p>
+  <div class="modes">
+    <div class="seg" role="group" aria-label="Question set">
+      <button type="button" id="mode-mock" aria-pressed="true">Mock test, 10 questions</button>
+      <button type="button" id="mode-all" aria-pressed="false">All 20 questions</button>
+    </div>
+    <button type="button" id="restart">Start again</button>
+  </div>
+</header>
+
+<style>
+.strip{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.strip .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.cells{display:flex;gap:4px;flex-wrap:wrap}
+.cells a{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--muted);font:500 12px/1 var(--ui);text-decoration:none;font-variant-numeric:tabular-nums}
+.cells a.picked{border-color:var(--accent);color:var(--accent)}
+.cells a.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.cells a.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.score{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink);font-weight:600}
+</style>
+<div class="strip"><div class="wrap">
+  <nav class="cells" id="cells" aria-label="Questions"></nav>
+  <div class="score" id="score" aria-live="polite"></div>
+</div></div>
+
+<style>
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 20px 16px;margin:16px 0}
+.q h2{font:600 17px/1.45 var(--serif);margin:0 0 12px}
+.q h2 .n{color:var(--accent);margin-right:4px}
+.m{white-space:nowrap;font-family:var(--serif)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.25}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .35em}
+.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.opt{border-radius:6px;padding:8px 10px;border-left:3px solid transparent}
+.opt label{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:start;cursor:pointer;font:400 16px/1.45 var(--serif)}
+.opt .l{font-weight:600;min-width:1.1em}
+.opt input{width:17px;height:17px;margin:3px 0 0;accent-color:var(--accent)}
+.opt .chip{display:none;font:600 11px/1 var(--ui);letter-spacing:.05em;text-transform:uppercase;padding:4px 6px;border-radius:4px;border:1px solid currentColor;margin-top:2px}
+.q:not(.done) .opt:hover{background:var(--bg)}
+.q.done .opt label{cursor:default}
+.q.done .chip{display:inline-block}
+.opt.t .chip{color:var(--good)}.opt.f .chip{color:var(--bad)}
+.opt.hit{background:var(--good-bg);border-left-color:var(--good)}
+.opt.miss{background:var(--warn-bg);border-left-color:var(--warn)}
+.opt.slip{background:var(--bad-bg);border-left-color:var(--bad)}
+.why{display:none;margin:6px 0 2px 56px;font-size:14.5px;line-height:1.55;max-width:62ch}
+.q.done .why{display:block}
+.why .you{display:block;font-weight:600;margin-bottom:2px}
+.hit .you,.ok .you{color:var(--good)}.miss .you{color:var(--warn)}.slip .you{color:var(--bad)}
+.why .note{display:block;margin-top:6px;padding-left:10px;border-left:2px solid var(--warn);color:var(--muted)}
+.foot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.verdict{font-weight:600;font-size:14.5px}
+.verdict.right{color:var(--good)}.verdict.wrong{color:var(--bad)}
+.src{font-size:13px;color:var(--muted)}
+.end{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 12px}
+.small{font-size:13px;color:var(--muted);max-width:65ch;margin:0 0 48px}
+@media (max-width:480px){.q{padding:16px 12px 12px}.why{margin-left:8px}.opt label{gap:8px}}
+</style>
+<main class="wrap">
+  <div id="list"></div>
+  <div class="end">
+    <button type="button" class="primary" id="checkall">Check all remaining questions</button>
+    <button type="button" id="restart2">Start again</button>
+  </div>
+  <p class="small">A question counts only when your ticks match the true statements exactly. The paper gives 1.5 points per question and a pass mark of 6 of 15, but does not say whether partial credit exists, so none is given here.</p>
+</main>
+
+<script>
+const v=(a,b)=>'<i>'+a+'</i>'+(b?'<sub>'+b+'</sub>':'');
+const M=s=>'<span class="m">'+s+'</span>';
+const NONE='None of the other statements are True.';
+const SEL=' Select exactly those statements that are true:';
+const PLAIN='Select exactly those statements that are true:';
+const RNN='Consider the equations of a Vanilla Recurrent Neural Network: '+M(v('h','t')+' = '+v('σ','h')+'('+v('W','h')+v('h','t−1')+' + '+v('W','x')+v('x','t')+' + '+v('b','h')+')')+' and '+M(v('ŷ','t')+' = '+v('σ','y')+'('+v('W','y')+v('h','t')+' + '+v('b','y')+')')+'.'+SEL;
+const ATT='We use the following formula to compute (normalized) attention score '+M(v('α','i,j')+' ∈ ℝ')+' in a standard self-attention layer: '+M(v('α','i,j')+' = softmax<sub>i</sub>( <span class="frac"><span>⟨'+v('q','i')+', '+v('k','j')+'⟩</span><span>√'+v('d','q')+'</span></span> )')+'.'+SEL;
+const qi=v('q','i'),kj=v('k','j'),dq=v('d','q'),ht=v('h','t'),bh=v('b','h'),Wx=v('W','x'),Wh=v('W','h');
+
+/* Each topic has two versions. Option = [statement, isTrue, why, optional note]. "None of the other…" is added automatically. */
+const TOPICS=[
+{src:'Lecture 7, measuring model performance (confusion matrix)',v:[
+ {stem:PLAIN,o:[
+  ['The sum of the elements of a (unnormalized) confusion matrix is equal to the number of elements predicted to be in the positive category.',0,'Every evaluated data point lands in exactly one cell (its true category against its predicted category), so all cells together add up to the total number of data points. The points predicted positive are only one part of the table: TP + FP.'],
+  ['A confusion matrix is always a square matrix.',1,'One axis lists the true categories, the other the predicted categories, and both run over the same <i>K</i> categories. The table is therefore <i>K</i> × <i>K</i>: 2 × 2 for binary classification, 10 × 10 for MNIST digits.'],
+  ['A confusion matrix is suitable to describe binary classification models.',1,'With two categories it is the 2 × 2 table of TP, FP, FN and TN, the numbers from which accuracy, precision and recall are computed.'],
+  ['A confusion matrix is suitable to describe multi-class classification models.',1,'The lecture introduces it under "Binary / multi-class classification". With <i>K</i> categories, cell (<i>a</i>, <i>b</i>) counts the points of true category <i>a</i> that were predicted as <i>b</i>, and a perfect model gives a diagonal matrix.']]},
+ {stem:PLAIN,o:[
+  ['A confusion matrix is suitable to describe regression models.',0,'The table needs discrete categories on both axes. A regression model outputs continuous values, so there is nothing to count per cell. Regression is measured with RMSE or mean absolute error instead.'],
+  ['The sum of the elements of a (unnormalized) confusion matrix is equal to the number of elements in the positive category.',0,'The sum of all cells is the total number of evaluated data points. The points that really are positive are only TP + FN.'],
+  ['The sum of the elements of a (unnormalized) confusion matrix is equal to the number of elements classified correctly.',0,'The sum of all cells is every data point, right or wrong. The correctly classified points are only the cells on the main diagonal.'],
+  ['The sum of the diagonal elements of a (unnormalized) confusion matrix divided by the sum of all elements in the matrix gives the accuracy metric.',1,'Diagonal cells are the points whose predicted category equals the true one. Accuracy is correct predictions divided by all predictions, which is exactly diagonal sum over total sum. In the binary case: (TP + TN) / (TP + FP + FN + TN).']]}]},
+
+{src:'Lecture 10, self-attention layer (query, key, value)',v:[
+ {stem:ATT,o:[
+  [v('j')+' iterates through the different sequences of the dataset, while '+v('i')+' iterates through the elements of a sequence.',0,'Both indices run over the elements of the same single sequence. '+v('i')+' is the element that asks (the query) and '+v('j')+' is the element being asked about (the key). For a sequence of length <i>M</i> the scores form an <i>M</i> × <i>M</i> matrix. No index here refers to the dataset.'],
+  [kj+' is an element of the input sequence to the layer.',0,'The elements of the input sequence are the vectors '+v('h','j')+'. The key is computed from one of them with a learned matrix: '+M(kj+' = '+v('W','k')+v('h','j'))+'. So '+kj+' is a projection of an input element, not the element itself.'],
+  [qi+' is a learnable parameter of the layer.',0,'The learnable parameters are the matrices '+v('W','q')+', '+v('W','k')+' and '+v('W','v')+'. The query '+M(qi+' = '+v('W','q')+v('h','i'))+' is recomputed for every input, so it changes with the content of the sequence.'],
+  [qi+' is a scalar.',0,qi+' is a vector of length '+dq+'. The scalars in the formula are the dot product ⟨'+qi+', '+kj+'⟩, the length '+dq+' and the score '+v('α','i,j')+' itself.']]},
+ {stem:ATT,o:[
+  [v('i')+' iterates through the different sequences of the dataset, while '+v('j')+' iterates through the elements of a sequence.',0,'Both indices run over the elements of the same single sequence. '+v('i')+' is the element that asks (the query) and '+v('j')+' is the element being asked about (the key). No index here refers to the dataset.'],
+  [kj+' is a learnable parameter of the layer.',0,'The learnable parameter is the matrix '+v('W','k')+'. The key '+M(kj+' = '+v('W','k')+v('h','j'))+' is computed from the current input, so it is different for every sequence. The slides draw this line explicitly: the <i>W</i> matrices are "learned model parameters", everything computed from the data is not.'],
+  [qi+' is an element of the input sequence to the layer.',0,'The elements of the input sequence are the vectors '+v('h','i')+'. The query is computed from one of them: '+M(qi+' = '+v('W','q')+v('h','i'))+'. It is a projection of an input element, not the element itself.'],
+  [dq+' is a scalar.',1,dq+' is the length (number of dimensions) of the vectors '+v('q')+' and '+v('k')+', so it is one number. Dividing by √'+dq+' is the "scaled" part of scaled dot-product attention: longer vectors give larger dot products, and a softmax fed with large values has a derivative close to zero.']]}]},
+
+{src:'Lecture 12, autoencoders',v:[
+ {stem:'We train an autoencoder with two fully-connected layers for the task of denoising.'+SEL,o:[
+  ['The loss function is usually defined as the mean of the squared per-variable differences between the input and the output of the network.',0,'In a denoising autoencoder the network\'s input is the noisy image '+v('x′')+', but the loss compares the output '+v('x̂')+' with the original, noise-free image '+v('x')+': '+M(v('J')+' = (1/'+v('n')+') ‖'+v('x̂')+' − '+v('x')+'‖²')+'. Comparing with the input would reward the network for reproducing the noise. The slide says it directly: training requires the original, noise-free sample.','Wording caveat: this is the one statement in the pool whose intended key I could not confirm from the slides alone. The sentence is true for a plain compression autoencoder, where input and target are the same image. If your lecturer reads "the input" loosely as the clean image, the expected answer flips to true.'],
+  ['The number of input and output variables of the network should be equal.',1,'The output is a cleaned-up version of the input, so it has the same size: '+v('n')+' variables in, '+v('n')+' variables out. Only the middle representation '+v('z')+' has a different size.'],
+  ['The denoised images are the outputs of the second layer.',1,'With two fully-connected layers, the first (encoder) produces the internal representation '+v('z')+' and the second (decoder) produces '+v('x̂')+', which is the denoised image.']],none:0},
+ {stem:'We train an undercomplete autoencoder with two fully-connected layers for the task of image compression.'+SEL,o:[
+  ['The compressed images are the outputs of the first layer.',1,'The first layer is the encoder: it maps the image '+v('x')+' to the small representation '+v('z')+', which is the compressed form. The second layer (decoder) turns '+v('z')+' back into an image. The lecture\'s analogy is zip for the encoder and unzip for the decoder.'],
+  ['The loss function is usually defined as the squared sum of the compressed representation.',0,'The loss is the reconstruction error: the mean squared difference between the input '+v('x')+' and the reconstructed output '+v('x̂')+'. The compressed representation '+v('z')+' does not appear in the loss at all.'],
+  ['The number of variables in the output of the first layer should be smaller than the number of input variables.',1,'That is what "undercomplete" means: '+M('|'+v('z')+'| &lt; |'+v('x')+'|')+'. The narrow middle is the constraint that forces real compression. Without it the two linear layers could simply learn the identity mapping, which gives zero loss and nothing useful.']],none:0}]},
+
+{src:'Lectures 8 to 11, network families',v:[
+ {stem:PLAIN,o:[
+  ['Residual networks are a type of attention-based neural network models.',0,'A residual network is a deep (typically convolutional) network whose blocks add their input to their output. It computes no attention scores. The link goes the other way: Transformers borrow skip connections from residual networks.'],
+  ['Recurrent neural networks are suitable for learning sequence-based tasks.',1,'This is what they were built for. An RNN reads one element per step, keeps a hidden state as memory and reuses the same weights at every step, so it can handle sequences of any length.'],
+  ['Convolutional neural networks are suitable for the processing of tabular datasets (e.g., the dataset of the Coding test).',0,'Convolution assumes the variables can be indexed along an axis, play an equivalent role, and that neighbours belong together (pixels, audio samples). In a table every column has its own fixed meaning (weight, age) and the column order is arbitrary. The lecture assigns that kind of data to the MLP.'],
+  ['Attention-based models can be applied to image processing tasks.',1,'Lecture 10 shows image captioning with an attention model placed on top of a convolutional network: for each generated word, the model focuses on the relevant patches of the image.']]},
+ {stem:PLAIN,o:[
+  ['An LSTM network is a type of recurrent neural network model.',1,'An LSTM is a recurrent cell with an extra cell state and gates (forget, input, output). It was designed to mitigate the unstable gradient problem of the vanilla RNN.'],
+  ['Attention-based models can be applied to sequence-based tasks.',1,'Attention was introduced for sequence-to-sequence machine translation, and self-attention layers (the Transformer) are sequence-processing layers.'],
+  ['Residual networks are a type of recurrent neural network models.',0,'A residual network is feed-forward: no hidden state carried through time, no weights shared across time steps. The only relation is the shared idea of a "gradient highway", which the LSTM cell state provides in a recurrent setting.'],
+  ['A Transformer network is a type of convolutional neural network model.',0,'A Transformer is built from (multi-head) self-attention layers and fully-connected layers, with skip connections and LayerNorm. It contains no convolution filters.']]}]},
+
+{src:'Lecture 11, tokenization and masked self-attention',v:[
+ {stem:PLAIN,o:[
+  ['Word-level tokenization with stemming will usually drop more information from the text compared to Byte Pair Encoding.',1,'Stemming replaces every form of a word with one token ("turned" becomes "turn"), and the usual preprocessing also drops stopwords and punctuation. BPE keeps everything: the original text can be rebuilt exactly from its tokens. The slides list "not dropping any information" as a BPE advantage.'],
+  ['Byte Pair Encoding will usually represent a given text with a longer sequence of tokens compared to character-level text representation.',0,'BPE starts from the character sequence and repeatedly merges the most frequent neighbouring pair into one token. Every merge shortens the sequence, so the result is shorter than the character-level one.'],
+  ['In masked self-attention, the elements outside of the main diagonal of the normalized attention matrix have zero values.',0,'Only the scores pointing to later positions are zeroed, which is one triangle of the matrix. Each token still attends to all earlier tokens, so the other triangle is non-zero. If everything off the diagonal were zero, each token would see only itself and no context.'],
+  ['Masking in masked self-attention can be used to prevent the trivial prediction of such target tokens that also appear in the input sequence.',1,'In next-token training the target is the input shifted by one, so almost every target token is also present in the input, one position later. Without a mask the model could just copy it. Masking hides the later positions and makes the task a real prediction.']]},
+ {stem:PLAIN,o:[
+  ['Word-level tokenization with stemming will usually keep more information from the text compared to Byte Pair Encoding.',0,'It is the other way round. Stemming merges all forms of a word into one token and usually drops stopwords and punctuation, while BPE loses nothing: the text can be rebuilt exactly from its tokens.'],
+  ['In masked self-attention where masking is used to prevent look-ahead, the main diagonal of the normalized attention matrix may have non-zero elements.',1,'The mask removes only attention to later positions. A token may attend to itself and to everything before it, so the diagonal stays available. Seeing its own input is harmless because the target at position <i>t</i> is the next token, <i>t</i> + 1.'],
+  ['Byte Pair Encoding will usually represent a given text with a longer sequence of tokens compared to word-level text representation.',1,'BPE splits many words into several pieces: "fogam" becomes [_fog, am] and "fagyitól" becomes [_fagy, it, ól]. In the lecture example the word-level version has 5 tokens while the 1000-token BPE dictionary gives 16.'],
+  ['In masked self-attention we apply masking by randomly dropping a portion of the input sequence elements.',0,'The mask is fixed, not random: it sets the attention scores towards later positions to zero. Randomly zeroing values is dropout, and randomly hiding tokens is BERT\'s pre-training task, which is a different thing from the masked self-attention layer.']]}]},
+
+{src:'Lecture 7, convolutional layer',v:[
+ {stem:'We apply a 2D convolutional layer with a 5 × 5 sized single filter on a single channel input image of size 20 × 25. No padding is used, stride (step size) is 1.'+SEL,o:[
+  ['The layer has a total of (5 × 5 + 1) × 20 × 25 = 13000 learnable parameters.',0,'The parameters belong to the filter, not to the image positions. The same 5 × 5 filter slides over the whole image (weight sharing), so the layer has 5 × 5 weights + 1 bias = 26 parameters, whatever the image size.'],
+  ['The output image is often called a heatmap.',1,'The lecture calls the output of a convolution a heatmap (or feature map): its values are high where the image matches the pattern stored in the filter.'],
+  ['The resolution of the output image is 16 × 21.',1,'Without padding and with stride 1, a filter of size 5 fits in 20 − 5 + 1 = 16 positions along one axis and 25 − 5 + 1 = 21 along the other.'],
+  ['The output image will have 5 x 5 + 1 = 26 channels',0,'The number of output channels equals the number of filters, and there is one filter, so the output has 1 channel. 26 is the number of parameters.']]},
+ {stem:'We apply a 2D convolutional layer with a 5 × 5 sized single filter on a single channel input image of size 15 × 20. No padding is used, stride (step size) is 1.'+SEL,o:[
+  ['The layer has a total of (5 × 5 + 1) × 15 × 20 = 7800 learnable parameters.',0,'Parameters are not multiplied by the image size. One shared 5 × 5 filter plus one bias gives 26 parameters.'],
+  ['The layer has a total of 15 × 20 + 1 = 301 learnable parameters.',0,'One weight per input pixel plus a bias describes a single fully-connected neuron, not a convolution. The filter has only 5 × 5 weights + 1 bias = 26 parameters.'],
+  ['The layer has a total of (5 × 5 + 1) × 11 × 16 = 4576 learnable parameters.',0,'11 × 16 is the correct output resolution, but the filter is not learned again for each output position. It is the same 26 parameters everywhere.'],
+  ['The resolution of the output image is 10 × 15.',0,'15 − 5 + 1 = 11 and 20 − 5 + 1 = 16, so the output is 11 × 16. The value 10 × 15 comes from forgetting the + 1.']],noneWhy:'All four statements above are false: the layer has 5 × 5 + 1 = 26 parameters and the output is 11 × 16. That leaves this option as the only true one.'}]},
+
+{src:'Lecture 7, pooling layers and translation equivariance',v:[
+ {stem:PLAIN,o:[
+  ['A 2D Average pooling layer with a block size of 3 × 3 applied to an image of size 15 × 20 will have 3 × 3 × 15 × 20 = 2700 learnable parameters.',0,'A pooling layer has no learnable parameters. Average pooling is a fixed operation: it takes the mean of each block.'],
+  ['A convolutional layer is translation (shift) equivariant.',1,'Shift the input and the heatmap shifts by the same amount, because the same filter is applied at every position. The lecture states it in these words. Invariance, where the output does not change at all, is what a whole trained ConvNet ideally reaches.'],
+  ['A 2D Average pooling layer with a block size of 3 × 3 applied to an image of size 15 × 20 will have 3 × 3 = 9 learnable parameters.',0,'It may look like a 3 × 3 filter, but its weights are fixed (each is 1/9) and never trained. The count is 0.'],
+  ['Inside a convolutional neural network, activation functions can only be present in the fully-connected layers.',0,'The definition of the convolutional layer includes an activation function <i>g</i>, for example ReLU. In the LeNet-5 code, every <code>Conv2d</code> is followed by <code>ReLU</code>.']]},
+ {stem:PLAIN,o:[
+  ['A 2D Max pooling layer with a block size of 2 × 2 applied to an image of size 10 × 15 will have 2 × 2 = 4 learnable parameters.',0,'A pooling layer has no learnable parameters. Max pooling just takes the largest value of each 2 × 2 block.'],
+  ['A 2D Max pooling layer with a block size of 2 × 2 applied to an image of size 10 × 15 will have 2 × 2 × 10 × 15 = 600 learnable parameters.',0,'A pooling layer has no learnable parameters, so neither the block size nor the image size produces any.'],
+  ['A convolutional layer is translation (shift) invariant.',0,'The lecture separates the two words: a convolutional layer is translation <b>equivariant</b> (shift the input and the heatmap shifts with it), while a whole trained ConvNet is, ideally, translation <b>invariant</b> (its final answer stays the same).'],
+  ['We usually use activation functions in convolutional neural networks.',1,'Yes. The convolutional layer is defined with an activation function, and the LeNet-5 example has ReLU after each convolution and between the fully-connected layers. Without non-linearities the stacked layers would collapse into one linear map.']]}]},
+
+{src:'Lecture 9, vanilla RNN',v:[
+ {stem:RNN,o:[
+  [bh+' is the hidden representation of the network that (ideally) stores information about the contents of previous input elements.',0,bh+' is a bias vector: a learned constant that is the same at every time step. The hidden representation, the memory of the network, is '+ht+'.'],
+  [bh+' and '+ht+' are vectors of the same length.',1,bh+' is added to '+M(Wh+v('h','t−1')+' + '+Wx+v('x','t'))+', and the result, after an element-wise activation, is '+ht+'. Vectors can only be added if they have the same length.'],
+  [Wx+' must be a square matrix.',0,Wx+' maps an input element '+v('x','t')+' to the hidden size. Input size and hidden size are generally different (for example a 26-long one-hot letter and a 100-long hidden state), so '+Wx+' is rectangular. It is square only by coincidence.'],
+  [v('σ','y')+' is an activation function.',1,'It is the output activation, applied to '+M(v('W','y')+ht+' + '+v('b','y'))+'. Which function it is depends on the task, for example softmax for classification.']]},
+ {stem:RNN,o:[
+  [ht+' is a learnable parameter (vector) of the network.',0,ht+' is computed at every step from '+v('h','t−1')+' and '+v('x','t')+', so it changes with the input. The learnable parameters are the three weight matrices '+Wx+', '+Wh+', '+v('W','y')+' and the two bias vectors '+bh+', '+v('b','y')+'.'],
+  [Wh+' must be a square matrix.',1,Wh+' multiplies '+v('h','t−1')+' and the product is added into '+ht+'. Both vectors have the hidden size, so '+Wh+' maps hidden size to hidden size: it is hidden × hidden.'],
+  [v('σ','h')+' is an activation function.',1,'It is the activation of the hidden update. In a vanilla RNN it is typically tanh.'],
+  [Wh+' is a learnable parameter (matrix) of the network.',1,'It is one of the three weight matrices of the RNN, learned by backpropagation through time and shared across all time steps.']]}]},
+
+{src:'Lecture 9, sequence task types and Seq2seq',v:[
+ {stem:PLAIN,o:[
+  ['A Seq2seq model is a recurrent neural network architecture that is specifically designed to solve <i>M</i> → <i>N</i> tasks.',1,'Seq2seq is the lecture\'s <i>M</i> → <i>N</i> RNN variant. An encoder RNN reads the whole <i>M</i>-long input into one vector, then a decoder RNN generates an output of a different, unknown length <i>N</i>. It was built for machine translation.'],
+  ['Following the categorization of sequence-based tasks on the lecture, text sentiment analysis is considered an <i>N</i> → <i>N</i>-type task.',0,'Sentiment analysis takes a variable-length text and returns one label, so it is <i>N</i> → 1.'],
+  ['Following the categorization of sequence-based tasks on the lecture, machine translation is considered an <i>M</i> → <i>N</i>-type task.',1,'Variable-length text in, variable-length text out, and the two lengths generally differ. That is the <i>M</i> → <i>N</i> case.'],
+  ['Following the categorization of sequence-based tasks on the lecture, image captioning is considered an <i>N</i> → 1-type task.',0,'It is the reverse: one image in, a variable-length text out, so image captioning is 1 → <i>N</i>.']]},
+ {stem:PLAIN,o:[
+  ['An LSTM is a recurrent neural network that is specifically designed to solve <i>M</i> → <i>N</i> tasks.',0,'The LSTM is a recurrent cell designed to mitigate the unstable gradient problem, using a cell state and gates. It can be used in any of the variants. The architecture made for <i>M</i> → <i>N</i> is Seq2seq.'],
+  ['Following the categorization of sequence-based tasks on the lecture, image captioning is considered an 1 → <i>N</i>-type task.',1,'One input (the image) and a variable-length output (the caption text).'],
+  ['Following the categorization of sequence-based tasks on the lecture, machine translation is considered an <i>N</i> → <i>N</i>-type task.',0,'Source and target sentences generally have different lengths, so translation is <i>M</i> → <i>N</i>. The lecture\'s <i>N</i> → <i>N</i> example is labelling every frame of a video.'],
+  ['Following the categorization of sequence-based tasks on the lecture, text sentiment analysis is considered an <i>N</i> → 1-type task.',1,'A variable-length text goes in and a single sentiment label comes out.']]}]},
+
+{src:'Lecture 8, unstable gradients, batch normalization, residual networks',v:[
+ {stem:PLAIN,o:[
+  ['In residual networks, a residual block is a series of neural network layers where the input of the first layer is added to the output of the last layer.',1,'That is the definition: '+M(v('y')+' = '+v('F')+'('+v('x')+') + '+v('x'))+'. The "+ '+v('x')+'" skip connection is the gradient highway along which the gradient flows back undisturbed.'],
+  ['When applying batch normalization to the outputs of a neural network layer, a randomly selected portion of the output variables are set to zero.',0,'That describes dropout. Batch normalization standardizes each variable with the mean and standard deviation of the batch, then applies a learned scaling.'],
+  ['Generally, a neural network with fewer layers is less likely to suffer from the unstable gradients problem, than one with more layers.',1,'The backpropagated gradient is a product with one factor per layer (activation derivative times weight). With fewer factors the product has less chance to shrink towards zero or blow up.'],
+  ['Generally, a neural network with no activation functions is more likely to suffer from the unstable gradients problem, than one with activation functions.',0,'During backpropagation each layer multiplies the gradient by the weight <b>and</b> by the derivative of the activation function. Activation functions add a factor, often a small one (the sigmoid derivative is close to zero away from 0), so they are one of the causes, not a protection. Without them only the weights scale the gradient. We still need activations, but for non-linearity.']]},
+ {stem:PLAIN,o:[
+  ['Generally, applying activation functions after each layer reduces the effects of the unstable gradients problem.',0,'Each activation function multiplies the backpropagated gradient by its derivative, which for sigmoid and tanh is close to zero for most inputs. Several of them in a row shrink the gradient exponentially. Activations are a source of the problem, not a remedy. The remedies in the lecture are batch normalization and residual connections.'],
+  ['Generally, a neural network with more layers is more likely to suffer from the unstable gradients problem, than one with fewer layers.',1,'The gradient reaching the early layers is a product of one factor per layer. The more factors, the less likely the product stays near 1, so it vanishes or explodes. This is why training VGG-19 from scratch is hard.'],
+  ['When applying batch normalization to the outputs of a neural network layer, each output variable is independently standardized, then scaled.',1,'The slide says the variables are standardized individually (mean and standard deviation over the batch), and then an additional learned scaling is applied, since we do not necessarily want mean 0 and deviation 1.'],
+  ['In residual networks, a residual block is a series of neural network layers where the parameters of the layers are added to the outputs of the layers.',0,'What is added is the block\'s <b>input</b> (data), not its parameters: '+M(v('y')+' = '+v('F')+'('+v('x')+') + '+v('x'))+'.']]}]}
+];
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let mode='mock',items=[];
+
+function build(){
+  const picks=mode==='mock'
+    ? shuffle(TOPICS.map((t,ti)=>[ti,Math.floor(Math.random()*2)]))
+    : TOPICS.flatMap((t,ti)=>[[ti,0],[ti,1]]);
+  items=picks.map(([ti,vi])=>{
+    const q=TOPICS[ti].v[vi];
+    const allFalse=q.o.every(o=>!o[1]);
+    const opts=shuffle(q.o.map(o=>({text:o[0],ok:!!o[1],why:o[2],note:o[3]})));
+    opts.push({text:NONE,ok:allFalse,why:q.noneWhy||(allFalse?'All the statements above are false, so this is the only true option.':'At least one statement above is true, so this one is false.')});
+    return {stem:q.stem,src:TOPICS[ti].src,opts,done:false};
+  });
+  render();
+}
+
+function render(){
+  $('cells').innerHTML=items.map((q,i)=>'<a href="#q'+(i+1)+'" id="c'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+'</a>').join('');
+  $('list').innerHTML=items.map((q,i)=>
+    '<section class="q" id="q'+(i+1)+'"><h2><span class="n">Q'+(i+1)+'.</span> '+q.stem+'</h2><ul class="opts">'+
+    q.opts.map((o,k)=>'<li class="opt '+(o.ok?'t':'f')+'" id="q'+i+'-r'+k+'"><label for="q'+i+'-o'+k+'"><span class="l">'+'ABCDE'[k]+'.</span><input type="checkbox" id="q'+i+'-o'+k+'" data-q="'+i+'"><span>'+o.text+'</span><span class="chip">'+(o.ok?'True':'False')+'</span></label><div class="why"><span class="you"></span>'+o.why+(o.note?'<span class="note">'+o.note+'</span>':'')+'</div></li>').join('')+
+    '</ul><div class="foot"><button type="button" class="primary" data-check="'+i+'">Check this question</button><span class="src"></span></div></section>').join('');
+  score();
+}
+
+function check(i){
+  const q=items[i];if(q.done)return;q.done=true;
+  let exact=true;
+  q.opts.forEach((o,k)=>{
+    const box=$('q'+i+'-o'+k),row=$('q'+i+'-r'+k),you=row.querySelector('.you');
+    box.disabled=true;
+    if(box.checked&&o.ok){row.classList.add('hit');you.textContent='You ticked it, and it is true.'}
+    else if(!box.checked&&o.ok){row.classList.add('miss');you.textContent='You left it out, but it is true.';exact=false}
+    else if(box.checked&&!o.ok){row.classList.add('slip');you.textContent='You ticked it, but it is false.';exact=false}
+    else{row.classList.add('ok');you.textContent='You left it out, and it is false.'}
+  });
+  q.right=exact;
+  const sec=$('q'+(i+1)),foot=sec.querySelector('.foot');
+  sec.classList.add('done');
+  foot.querySelector('button').remove();
+  foot.insertAdjacentHTML('afterbegin','<span class="verdict '+(exact?'right':'wrong')+'">'+(exact?'✓ Exactly right':'✗ Not an exact match')+'</span>');
+  foot.querySelector('.src').textContent='Source: '+q.src;
+  const c=$('c'+i);c.classList.remove('picked');c.classList.add(exact?'right':'wrong');c.textContent=exact?'✓':'✗';
+  c.setAttribute('aria-label','Question '+(i+1)+(exact?', right':', wrong'));
+  score();
+}
+
+function score(){
+  const done=items.filter(q=>q.done).length,right=items.filter(q=>q.right).length,n=items.length;
+  let s='<b>'+done+'</b> of '+n+' checked';
+  if(done)s+=' · <b>'+right+'</b> exactly right';
+  if(done===n&&mode==='mock'){const p=right*1.5;s+=' · <b>'+p+'</b> of 15 points, '+(p>=6?'pass':'below the 6-point pass mark')}
+  $('score').innerHTML=s;
+  $('checkall').hidden=done===n;
+}
+
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-check]');if(b)check(+b.dataset.check)});
+$('list').addEventListener('change',e=>{const i=e.target.dataset.q;if(i===undefined)return;
+  const any=items[i].opts.some((o,k)=>$('q'+i+'-o'+k).checked);$('c'+i).classList.toggle('picked',any)});
+$('checkall').addEventListener('click',()=>{items.forEach((q,i)=>check(i));window.scrollTo({top:0})});
+function setMode(m){mode=m;$('mode-mock').setAttribute('aria-pressed',m==='mock');$('mode-all').setAttribute('aria-pressed',m==='all');build()}
+$('mode-mock').addEventListener('click',()=>setMode('mock'));
+$('mode-all').addEventListener('click',()=>setMode('all'));
+const again=()=>{build();window.scrollTo({top:0})};
+$('restart').addEventListener('click',again);$('restart2').addEventListener('click',again);
+build();
+</script>
+</body>
+</html>
